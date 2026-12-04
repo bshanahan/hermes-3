@@ -70,6 +70,9 @@ private:
   BoutReal conductivity_factor; ///< Multiplies the parallel conductivity (for tests)
   bool ion_pressure_term, exb_advection, magnetic_drift, electron_current, diagnose;
   BoutReal exb_wall_density; ///< Normalised: E x B wall outflow fades below this density
+  /// E x B flow through wall faces crossed by the magnetic field (targets)? If not, the Bohm
+  /// sheath flux is the total flux into the target (parallel plus drift), as in SOLPS-ITER
+  bool exb_into_targets;
   bool second_order_exb; ///< Second-order face values for E x B as well as the magnetic drift?
   BoutReal drift_density; ///< Normalised: drift flows fade out below this density
   BoutReal Tnorm, Nnorm, Omega_ci;

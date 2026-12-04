@@ -72,6 +72,14 @@ DriftsUnstructured::DriftsUnstructured(std::string name, Options& alloptions,
                      / Nnorm;
   exb_advection =
       options["exb_advection"].doc("Include E x B advection?").withDefault<bool>(true);
+  exb_into_targets =
+      options["exb_into_targets"]
+          .doc("Let the E x B drift carry plasma through wall faces that the magnetic field "
+               "crosses (the targets), on top of the Bohm sheath flux? If not (the default), "
+               "the sheath's Bohm flux is the total flux into a target, parallel plus drift, "
+               "as in the SOLPS-ITER target boundary condition; E x B flow into the other "
+               "walls is kept")
+          .withDefault<bool>(false);
   magnetic_drift = options["magnetic_drift"]
                        .doc("Include the magnetic (grad-B and curvature) drifts and "
                             "their current?")
@@ -278,6 +286,17 @@ void DriftsUnstructured::transform_impl(GuardedOptions& state) {
                               : nL;
       fade[f] = nf / (nf + drift_density);
       flowE[f] *= fade[f];
+    }
+  }
+  if (!exb_into_targets) {
+    // Targets: the Bohm condition holds for the total flux into the target (the sheath's
+    // parallel flux), so the drift adds no flux of its own through these faces. Letting
+    // it through as well counts the flux twice and, where v_E points into the target,
+    // drains the flux tubes next to the strike point (reversed field, TCV-X21)
+    for (int f = 0; f < us.nfaces; f++) {
+      if ((us.face_kind[f] == Unstructured::wall) and (us.face_up[f] >= 0)) {
+        flowE[f] = 0.0;
+      }
     }
   }
   if (exb_wall_density > 0.0) {
