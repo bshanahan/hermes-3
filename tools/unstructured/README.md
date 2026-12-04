@@ -54,20 +54,28 @@ are interpolated (a least-squares linear fit). With
     skew_correction = true            # default if the grid file has the data
     skew_correction_neutrals = true   # default: same as skew_correction
     skew_limit = 1.0                  # correction <= this multiple of the two-point term
-    skew_smooth = 0.05                # smoothing of that bound
+    skew_smooth = 1.0                 # floor of that bound, relative to the field size
+    skew_harmonic_mean = true         # field size by kind of field (see below)
+    skew_bound_power = 2              # sharpness p of the bound
 
 the cross-field operators of the plasma (`anomalous_diffusion`) and of the
 neutrals (`neutral_mixed`) add that term. A linear field then has exact flows,
 and the flow error on a skewed grid falls at second order
-(`tests/unstructured`).
+(`tests/unstructured`, `us_runs/numerics/op_convergence.py`).
 
-The correction is bounded by `skew_limit` times the two-point term, so that
-the flow between two cells cannot run strongly from the lower to the higher
-value; without a bound the neutral density goes negative on the TCV-X21 case.
-The bound is smoothed: `skew_smooth` times the mean size of the field counts
-as a difference between the two cells. With `skew_smooth = 0` the bound has a
-kink wherever two cells hold the same value and the implicit solver takes very
-small steps once the neutrals are corrected.
+The correction C is bounded as C / (1 + |C/M|^p)^(1/p), so that the flow
+between two cells cannot run strongly from the lower to the higher value;
+without a bound the neutral density goes negative on the TCV-X21 case. M is
+`skew_limit` times the two-point term, but at least `skew_smooth` times the
+size of the field times the transmissibility of the face. The size of the
+field is the harmonic mean of |f| for densities, temperatures and pressures
+(it goes to zero when either cell empties, which keeps them positive), 1 for
+logarithms, and the root mean square for velocities and potentials. With
+`skew_smooth = 0` the bound has a kink wherever two cells hold the same value
+and the implicit solver takes very small steps once the neutrals are
+corrected. The first version used `skew_smooth = 0.05` with the arithmetic
+mean (`skew_harmonic_mean = false`); that kept the correction pre-asymptotic
+on triangles, with errors stuck at 6-9 %.
 
 ## Cross-field loss to the wall
 

@@ -322,6 +322,10 @@ def test_second_order_face_value_of_a_linear_field():
 
 
 if __name__ == "__main__":
+    if hasattr(pytest, "main"):
+        # The real pytest is installed: its parametrize marks do not set
+        # fn.cases, so let pytest run the file
+        sys.exit(pytest.main([__file__, "-q"]))
     failed = 0
     for name, fn in sorted(globals().items()):
         if not name.startswith("test_") or not callable(fn):

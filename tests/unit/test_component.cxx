@@ -805,6 +805,11 @@ const Options ConcreteComponentTests::required_params{
 // Check the result of the Component::typeName() function is the
 // same as the type name used to create the component.
 TEST_P(ConcreteComponentTests, CheckComponentTypeName) {
+  // Components that can only be built on a flat-cell (unstructured) grid,
+  // which the fake mesh is not
+  if (typname == "drifts_unstructured") {
+    GTEST_SKIP() << typname << " needs a flat-cell (unstructured) grid";
+  }
   auto component =
       ComponentFactory::getInstance().create(typname, objname, options, &solver);
   EXPECT_EQ(component->typeName(), typname);
