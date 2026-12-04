@@ -99,6 +99,11 @@ def solve(g, kpar, kperp=1.0, parallel="two_point"):
         bn = np.einsum("ij,ij->i", b, nrm)
         c = kperp * g["face_tiso"] + np.where(interior, kpar * fb * bn / g["face_dn"], 0.0)
         vpar = np.where(interior, kpar * fb * np.einsum("ij,ij->i", b, beta_vectors(g)), 0.0)
+    if parallel == "grid":
+        # the coefficients of the grid file, as the C++ operator uses them: diamond gradient
+        # beside cells that are not quadrilaterals, two-point elsewhere
+        c = kperp * g["face_tiso"] + np.where(interior, kpar * g["face_kparn"], 0.0)
+        vpar = np.where(interior, kpar * g["face_vpar"], 0.0)
     for f in range(len(L)):
         if c[f] == 0 and g["face_viso"][f] == 0 and vpar[f] == 0:
             continue
@@ -134,4 +139,11 @@ if __name__ == "__main__":
                     errs = [solve(g, k, parallel=par) for k in RATIOS]
                     out["cases"][key + ("" if par == "two_point" else ", diamond parallel")] = errs
                     print(key, par, " ".join("%.1e" % e for e in errs), flush=True)
+    # a fifth of the quadrilaterals split into triangles: the mixture a wall-conforming grid has
+    for n in (16, 32):
+        g = annuli.build(n, 4 * n, skew=0.4, mixed=0.2)
+        for par, tag in (("two_point", ""), ("grid", ", diamond beside triangles")):
+            errs = [solve(g, k, parallel=par) for k in RATIOS]
+            out["cases"]["mixed, snapped, n=%d%s" % (n, tag)] = errs
+            print("mixed n=%d" % n, par, " ".join("%.1e" % e for e in errs), flush=True)
     json.dump(out, open(sys.argv[1], "w"), indent=1)

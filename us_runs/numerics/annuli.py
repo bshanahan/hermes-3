@@ -28,7 +28,9 @@ from annulus import R0, R_IN, R_OUT, PSI0, RBT  # noqa: E402,F401
 
 
 def build(nr=8, ntheta=32, skew=0.0, jitter=0.0, triangles=False, psi_noise=0.0,
-          outer="wall", seed=1):
+          outer="wall", seed=1, mixed=0.0):
+    """`mixed`: fraction of the quadrilaterals that is split into two triangles
+    (as where a wall-conforming grid changes its number of cells)"""
     rng = np.random.default_rng(seed)
     r = np.linspace(R_IN, R_OUT, nr + 1)
     dth = 2 * np.pi / ntheta
@@ -52,7 +54,37 @@ def build(nr=8, ntheta=32, skew=0.0, jitter=0.0, triangles=False, psi_noise=0.0,
         face_cells.append(c)
         kind.append(k)
 
-    if not triangles:
+    if mixed > 0:
+        split = rng.uniform(size=(nr, ntheta)) < mixed
+        first = np.zeros((nr, ntheta), int)      # first cell of each quadrilateral
+        k = 0
+        for i in range(nr):
+            row = []
+            for j in range(ntheta):
+                first[i, j] = k
+                if split[i, j]:
+                    cells.append(np.array([vid[i, j], vid[i + 1, j], vid[i + 1, jp[j]]]))
+                    cells.append(np.array([vid[i, j], vid[i + 1, jp[j]], vid[i, jp[j]]]))
+                    row += [k, k + 1]
+                    k += 2
+                else:
+                    cells.append(np.array([vid[i, j], vid[i + 1, j], vid[i + 1, jp[j]], vid[i, jp[j]]]))
+                    row += [k]
+                    k += 1
+            tubes.append(np.array(row))
+        last = first + split                     # cell holding the edge at j+1 and the inner edge
+        for i in range(nr):
+            for j in range(ntheta):
+                if split[i, j]:
+                    face((vid[i, j], vid[i + 1, jp[j]]), (first[i, j], last[i, j]), flatgrid.KIND_INTERIOR)
+                face((vid[i, jp[j]], vid[i + 1, jp[j]]), (last[i, j], first[i, jp[j]]), flatgrid.KIND_INTERIOR)
+                if i + 1 < nr:
+                    face((vid[i + 1, j], vid[i + 1, jp[j]]), (first[i, j], last[i + 1, j]), flatgrid.KIND_INTERIOR)
+                else:
+                    face((vid[i + 1, j], vid[i + 1, jp[j]]), (first[i, j], -1), outer_kind)
+        for j in range(ntheta):
+            face((vid[0, j], vid[0, jp[j]]), (last[0, j], -1), flatgrid.KIND_CORE)
+    elif not triangles:
         cid = np.arange(nr * ntheta).reshape(nr, ntheta)
         cells = [np.array([vid[i, j], vid[i + 1, j], vid[i + 1, jp[j]], vid[i, jp[j]]])
                  for i in range(nr) for j in range(ntheta)]

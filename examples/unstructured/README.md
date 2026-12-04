@@ -210,8 +210,8 @@ directory (a run overwrites its restart files) and continue from it:
     $WORK/venv/bin/python summary.py $WORK/runs/sample sparc_lmode.grd.nc \
         --json $WORK/runs/sample/summary.json --compare sparc-lmode/reference_summary.json
 
-This runs 300 ms of plasma time (60 outputs, 5 ms apart). Measured: 2 min 38 s on
-8 cores of a shared workstation. The last line of `summary.py` must read
+This runs 300 ms of plasma time (60 outputs, 5 ms apart). Measured: 86 s on 8
+idle cores, 2 min 38 s on a busy workstation. The last line of `summary.py` must read
 `largest relative difference: 0.0%` (up to a few tenths of a percent on another
 machine): the run stays on the stored steady state.
 
@@ -251,20 +251,22 @@ Measured (8 processes unless stated, machine shared):
 Process counts: any divisor of 48. `TIMEOUT` (seconds, default 3600) stops a run
 that has gone wrong.
 
-### 7c. Cold start (not under 10 minutes)
+### 7c. Cold start (about 9 minutes on 8 idle cores)
 
     mkdir -p $WORK/runs/cold && cp sparc-lmode/BOUT.inp $WORK/runs/cold/
     mpirun -np 8 $WORK/hermes-3-unstructured/build/hermes-3 -d $WORK/runs/cold \
-        mesh:file=$PWD/sparc_lmode.grd.nc > $WORK/runs/cold/run.log 2>&1
+        mesh:file=$PWD/sparc_lmode.grd.nc nout=60 timestep=478940 > $WORK/runs/cold/run.log 2>&1
 
-starts from the uniform values in the input. It reached 5.5 ms of plasma time
-after 10 minutes. The first milliseconds are the expensive part: 17 MW goes into
-a cold plasma at rest, and until the flows and the divertor have settled the
-solver takes steps of 5 to 30 microseconds. Starting from other uniform values,
-from profiles in psi, or with charge exchange switched off at first does not
-shorten it (tested). The stored state took 2.8 s of plasma time to reach,
-through a detached phase. Use a cold start only for a device or set-up for which
-no converged state exists.
+starts from the uniform values in the input. On 8 otherwise idle cores it came
+within 1 % of the stored steady state after 8.8 minutes (235 ms of plasma time)
+and later matched it exactly. The first 50 ms take most of that (7.8 minutes):
+17 MW goes into a cold plasma at rest, and until the flows and the divertor have
+settled the solver takes steps of 5 to 30 microseconds. A machine whose cores are
+busy with other jobs slows this phase by 10 times or more (on a workstation at a
+load of 30 on 24 cores it reached only 5.5 ms in 10 minutes). Without the neutral
+parallel momentum (`evolve_momentum = false` in `[d]` and `[t]`, and remove
+`[NVd]`, `[NVt]`) the cold start took 6.5 minutes, but the inner-target power
+rose from 1.6 to 2.9 MW and the neutral content fell by 69 %.
 
 ### What a run prints
 
