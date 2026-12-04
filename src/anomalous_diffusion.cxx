@@ -73,6 +73,26 @@ AnomalousDiffusion::AnomalousDiffusion(std::string name, Options& alloptions, So
           .withDefault<BoutReal>(0.0);
   us_wall_inv_length = (wall_decay_length > 0.0) ? rho_s0 / wall_decay_length : 0.0;
 
+  // Numerical safeguard for cells that hold no plasma (the equivalent on flat-cell
+  // grids of low_n_diffuse_perp in evolve_density and evolve_pressure)
+  const BoutReal low_n_floor_si =
+      alloptions[name]["us_low_density_floor"]
+          .doc("Unstructured grids: density [m^-3] below which extra "
+               "cross-field diffusion keeps near-empty cells from "
+               "draining further. The extra diffusivity is "
+               "us_low_density_D * floor / n (n limited from below at "
+               "floor / 1000), for particles, momentum and heat. Zero: off")
+          .withDefault<BoutReal>(0.0);
+  // Note: The density unit is read only when the safeguard is on
+  us_low_n_floor = (low_n_floor_si > 0.0)
+                       ? low_n_floor_si / units["inv_meters_cubed"].as<BoutReal>()
+                       : 0.0;
+  us_low_n_D = alloptions[name]["us_low_density_D"]
+                   .doc("Unstructured grids: the diffusivity [m^2/s] of the low-density "
+                        "safeguard at the floor density")
+                   .withDefault<BoutReal>(1.0)
+               / diffusion_norm;
+
   diagnose = alloptions[name]["diagnose"]
                  .doc("Output additional diagnostics?")
                  .withDefault<bool>(false);
@@ -134,8 +154,14 @@ void AnomalousDiffusion::transform_impl(GuardedOptions& state) {
     // Energy that leaves the plasma through each core face, for evolve_pressure
     // (core_power_total): held in the ghost cell of the face
     Field3D core_flow{zeroFrom(N)};
+    // Low-density safeguard: us_low_n_D * floor / n, negligible where there is plasma
+    // (1e-7 of us_low_n_D at 1e19 m^-3 with a floor of 1e12 m^-3)
+    Field3D Dlow{zeroFrom(N)};
+    if (us_low_n_floor > 0.0) {
+      Dlow = us_low_n_D * us_low_n_floor / floor(N, 1e-3 * us_low_n_floor);
+    }
     if (include_D) {
-      const Field3D D{anomalous_D};
+      const Field3D D = Field3D{anomalous_D} + Dlow;
       add(species["density_source"], us.Div_a_Grad_perp_upwind(D, N, iso));
       const BoutReal AA = get<BoutReal>(species["AA"]);
       add(species["momentum_source"], us.Div_a_Grad_perp_upwind(AA * V3 * D, N, iso));
@@ -144,7 +170,8 @@ void AnomalousDiffusion::transform_impl(GuardedOptions& state) {
     }
     if (include_chi) {
       add(species["energy_source"],
-          us.Div_a_Grad_perp_upwind(Field3D{anomalous_chi} * N, T3, iso, &core_flow));
+          us.Div_a_Grad_perp_upwind((Field3D{anomalous_chi} + Dlow) * N, T3, iso,
+                                     &core_flow));
     }
     if (include_D or include_chi) {
       add(species["core_energy_flow"], core_flow);

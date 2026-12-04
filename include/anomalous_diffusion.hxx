@@ -34,6 +34,8 @@ private:
 
   bool us_radial_only; ///< Unstructured grids: radial diffusion only
   BoutReal us_wall_inv_length{0.0}; ///< Unstructured grids: 1 / (decay length at the wall), normalised; 0 = no loss
+  BoutReal us_low_n_floor{0.0}; ///< Unstructured grids: density below which the low-density safeguard acts, normalised; 0 = off
+  BoutReal us_low_n_D{0.0};     ///< Unstructured grids: diffusivity of the safeguard at the floor density, normalised
   bool diagnose;                           ///< Outputting diagnostics?
   bool include_D, include_chi, include_nu; ///< Which terms should be included?
   Coordinates::FieldMetric anomalous_D;    ///< Anomalous density diffusion coefficient
