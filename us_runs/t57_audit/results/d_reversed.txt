@@ -1,5 +1,5 @@
 # SOLPS-ITER column recomputed 14 Dec 2026 16:00: his cells are labelled by the flux surfaces through their vertices (tcvx21/solps.py); the earlier values are in d_reversed_before_1600.txt
-tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (-0.03 cm): n_e 4.59e+18 m^-3, Te 26.1 eV, Ti 33.3 eV
+tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.37e+18 m^-3, Te 33.7 eV, Ti 35.3 eV
                               SOLPS-ITER       draft  +all three +flux limit +target flu   all Carli all Carli,  turbulence  turbulence  turbulence, Bohm (draft
 FHRP density                        0.93        0.59        0.96        0.64        0.63        0.66        0.64        1.70        1.52        1.50        0.72
 FHRP electron_temp                  0.23        0.21        0.21        0.21        0.22        0.21        0.21        0.53        0.51        0.52        0.62

@@ -85,3 +85,5 @@ LFS-LP current                      2.60        2.71
 HFS-LP current                      3.61        3.52
 mean of 12 profiles                 1.88        1.79
 mean of 6 drift observables         2.65        2.71
+
+structured (hypnotoad) grid 32x128: flux label at the midplane cell centres minus that at the outer-target row, scrape-off-layer x indices: largest 0.0000 cm (cell centres lie on the flux surfaces there)

@@ -1,0 +1,15 @@
+Electron temperature and density at the separatrix, outboard midplane (profile interpolated to R - R_sep = 0)
+tcvx21/solps_carli2026/calibration/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.38e+18 m^-3, Te 30.4 eV, Ti 37.1 eV
+  SOLPS-ITER Model 1, forward    Te  31.7 eV   ne 6.56e+18 m^-3
+  Hermes-3 draft, forward        Te  34.7 eV   ne 5.21e+18 m^-3
+  Hermes-3 baseline, forward     Te  32.6 eV   ne 5.45e+18 m^-3
+  Hermes-3 reference, forward    Te  33.8 eV   ne 5.17e+18 m^-3
+tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.37e+18 m^-3, Te 33.7 eV, Ti 35.3 eV
+  SOLPS-ITER Model 1, reversed   Te  35.3 eV   ne 5.51e+18 m^-3
+  Hermes-3 draft, reversed       Te  37.0 eV   ne 4.75e+18 m^-3
+  Hermes-3 baseline, reversed    Te  36.2 eV   ne 4.93e+18 m^-3
+  Hermes-3 reference, reversed   Te  38.0 eV   ne 4.72e+18 m^-3
+tcvx21/solps_carli2026/calibration/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (-0.03 cm): n_e 5.42e+18 m^-3, Te 24.5 eV, Ti 34.3 eV
+  SOLPS-ITER Model 1, forward    Te  23.9 eV   ne 5.30e+18 m^-3   (cells placed at the flux of their centres, as before 14 Dec)
+tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (-0.03 cm): n_e 4.59e+18 m^-3, Te 26.1 eV, Ti 33.3 eV
+  SOLPS-ITER Model 1, reversed   Te  25.4 eV   ne 4.52e+18 m^-3   (cells placed at the flux of their centres, as before 14 Dec)
