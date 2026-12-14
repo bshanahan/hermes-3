@@ -1,0 +1,4 @@
+  nx = 400, ny = 600
+129
+t57_audit/fineO@@grids/tcvx21_goat_fine_v2.grd.nc t 300 ms (31 outputs) | change over last 50 ms: n 1.1e-03 Te 1.3e-03 Ti 9.3e-05 | heating 123.7 kW | Ee_sheath -48.7 Ei_sheath -41.7 Rd+_ex -17.4 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 2.0 Ed_target_refl -14.7
+t57_audit/fineA@@grids/tcvx21_goat_fine_v2.grd.nc t 300 ms (31 outputs) | change over last 50 ms: n 9.5e-04 Te 2.6e-05 Ti 8.4e-05 | heating 123.7 kW | Ee_sheath -49.8 Ei_sheath -41.7 Rd+_ex -17.1 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 1.9 Ed_target_refl -14.7

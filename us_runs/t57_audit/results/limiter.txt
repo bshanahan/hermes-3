@@ -1,0 +1,42 @@
+== t55_carli/ref
+e   r = q_cond / (n T v_t): median 0.043, 90% 0.198, 99% 11.109, max 162.553 | weighted by |q|V: median 0.134, 90% 0.313
+    limiter alpha = 0.2 would multiply kappa by: median 0.82, 10% lowest 0.50, lowest 0.00 | |q|V-weighted mean 0.61; cells with factor < 0.5: 9.9 %
+d+  r = q_cond / (n T v_t): median 0.328, 90% 0.737, 99% 7.077, max 88.603 | weighted by |q|V: median 0.648, 90% 2.314
+    limiter alpha = 10 would multiply kappa by: median 0.97, 10% lowest 0.93, lowest 0.10 | |q|V-weighted mean 0.92; cells with factor < 0.5: 0.6 %
+== t57_audit/sheath
+e   r = q_cond / (n T v_t): median 0.049, 90% 0.219, 99% 324.465, max 1067744.021 | weighted by |q|V: median 0.383, 90% 0.732
+    limiter alpha = 0.2 would multiply kappa by: median 0.80, 10% lowest 0.48, lowest 0.00 | |q|V-weighted mean 0.40; cells with factor < 0.5: 10.7 %
+d+  r = q_cond / (n T v_t): median 0.354, 90% 31.183, 99% 45204.182, max 1372092.993 | weighted by |q|V: median 0.740, 90% 2.296
+    limiter alpha = 10 would multiply kappa by: median 0.97, 10% lowest 0.24, lowest 0.00 | |q|V-weighted mean 0.91; cells with factor < 0.5: 12.2 %
+== t57_audit/rev
+e   r = q_cond / (n T v_t): median 0.041, 90% 0.312, 99% 481.696, max 4112510.322 | weighted by |q|V: median 0.622, 90% 1.192
+    limiter alpha = 0.2 would multiply kappa by: median 0.83, 10% lowest 0.39, lowest 0.00 | |q|V-weighted mean 0.30; cells with factor < 0.5: 14.2 %
+d+  r = q_cond / (n T v_t): median 0.444, 90% 7.911, 99% 110912.699, max 4460421.753 | weighted by |q|V: median 1.070, 90% 3.273
+    limiter alpha = 10 would multiply kappa by: median 0.96, 10% lowest 0.56, lowest 0.00 | |q|V-weighted mean 0.87; cells with factor < 0.5: 9.7 %
+== t57_audit/lim_fwd
+e   r = q_cond / (n T v_t): median 0.049, 90% 0.264, 99% 188.718, max 193343.933 | weighted by |q|V: median 0.386, 90% 0.735
+    limiter alpha = 0.2 would multiply kappa by: median 0.80, 10% lowest 0.43, lowest 0.00 | |q|V-weighted mean 0.41; cells with factor < 0.5: 12.4 %
+d+  r = q_cond / (n T v_t): median 0.353, 90% 2.972, 99% 19086.974, max 899899.719 | weighted by |q|V: median 0.754, 90% 2.175
+    limiter alpha = 10 would multiply kappa by: median 0.97, 10% lowest 0.77, lowest 0.00 | |q|V-weighted mean 0.91; cells with factor < 0.5: 8.4 %
+== t57_audit/lim_rev
+e   r = q_cond / (n T v_t): median 0.049, 90% 0.361, 99% 137.506, max 366895.620 | weighted by |q|V: median 0.615, 90% 1.229
+    limiter alpha = 0.2 would multiply kappa by: median 0.80, 10% lowest 0.36, lowest 0.00 | |q|V-weighted mean 0.30; cells with factor < 0.5: 13.8 %
+d+  r = q_cond / (n T v_t): median 0.375, 90% 2.664, 99% 30182.704, max 1203386.819 | weighted by |q|V: median 1.120, 90% 3.216
+    limiter alpha = 10 would multiply kappa by: median 0.96, 10% lowest 0.79, lowest 0.00 | |q|V-weighted mean 0.88; cells with factor < 0.5: 7.8 %
+== t57_audit/turb_fwd
+e   r = q_cond / (n T v_t): median 0.044, 90% 0.147, 99% 67.540, max 109170.983 | weighted by |q|V: median 0.703, 90% 1.122
+    limiter alpha = 0.2 would multiply kappa by: median 0.82, 10% lowest 0.58, lowest 0.00 | |q|V-weighted mean 0.30; cells with factor < 0.5: 7.9 %
+d+  r = q_cond / (n T v_t): median 0.282, 90% 9.838, 99% 21947.352, max 1514352.901 | weighted by |q|V: median 0.379, 90% 0.769
+    limiter alpha = 10 would multiply kappa by: median 0.97, 10% lowest 0.50, lowest 0.00 | |q|V-weighted mean 0.95; cells with factor < 0.5: 10.0 %
+== t57_audit/turb_fwd_lim
+e   r = q_cond / (n T v_t): median 0.046, 90% 0.184, 99% 32.449, max 20434.903 | weighted by |q|V: median 0.710, 90% 1.119
+    limiter alpha = 0.2 would multiply kappa by: median 0.81, 10% lowest 0.52, lowest 0.00 | |q|V-weighted mean 0.30; cells with factor < 0.5: 9.5 %
+d+  r = q_cond / (n T v_t): median 0.260, 90% 1.855, 99% 9526.699, max 726058.883 | weighted by |q|V: median 0.412, 90% 0.773
+    limiter alpha = 10 would multiply kappa by: median 0.97, 10% lowest 0.84, lowest 0.00 | |q|V-weighted mean 0.95; cells with factor < 0.5: 7.1 %
+== t57_audit/klim
+/home/shanahan/hermes-3-unstructured/us_runs/tcvx21/limiter_estimate.py:28: RuntimeWarning: invalid value encountered in divide
+  ratio = np.abs(K * gT) / (N[:n] * T[:n] * np.sqrt(T[:n] / AA))
+e   r = q_cond / (n T v_t): median 0.056, 90% 0.276, 99% 343.448, max 1392444.167 | weighted by |q|V: median 0.383, 90% 0.732
+    limiter alpha = 0.2 would multiply kappa by: median 0.78, 10% lowest 0.42, lowest 0.00 | |q|V-weighted mean 0.40; cells with factor < 0.5: 13.8 %
+d+  r = q_cond / (n T v_t): median nan, 90% nan, 99% nan, max nan | weighted by |q|V: median 0.741, 90% 2.156
+    limiter alpha = 10 would multiply kappa by: median nan, 10% lowest nan, lowest nan | |q|V-weighted mean nan; cells with factor < 0.5: 11.8 %

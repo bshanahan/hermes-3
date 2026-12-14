@@ -1,0 +1,188 @@
+{
+ "quadrilaterals": [
+  {
+   "n": 4,
+   "cells": 64,
+   "h": 0.07576444737128588,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.32359354135643015,
+   "div_par_mod_mc": 0.3021599519929897,
+   "div_par_mod_first_order": 0.47896470301472593,
+   "div_par_fvv_van_albada": 0.23326061917695776,
+   "div_par_fvv_mc": 0.2175122696588814,
+   "div_par_fvv_first_order": 0.3673361916790126
+  },
+  {
+   "n": 8,
+   "cells": 256,
+   "h": 0.03825150212894864,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.10494819572071627,
+   "div_par_mod_mc": 0.08452013483043576,
+   "div_par_mod_first_order": 0.24787052269124313,
+   "div_par_fvv_van_albada": 0.08316548756909288,
+   "div_par_fvv_mc": 0.06966442980434903,
+   "div_par_fvv_first_order": 0.21340022253057367
+  },
+  {
+   "n": 16,
+   "cells": 1024,
+   "h": 0.0191719658938736,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.038403747044362106,
+   "div_par_mod_mc": 0.026524929593319663,
+   "div_par_mod_first_order": 0.1252184294480468,
+   "div_par_fvv_van_albada": 0.030772633223497603,
+   "div_par_fvv_mc": 0.02143307530351123,
+   "div_par_fvv_first_order": 0.11243252109117742
+  },
+  {
+   "n": 32,
+   "cells": 4096,
+   "h": 0.009591761536021879,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.013687080852591437,
+   "div_par_mod_mc": 0.009678665159635447,
+   "div_par_mod_first_order": 0.06295380130507226,
+   "div_par_fvv_van_albada": 0.010938475274099862,
+   "div_par_fvv_mc": 0.007937846939274983,
+   "div_par_fvv_first_order": 0.05695232567776858
+  },
+  {
+   "n": 64,
+   "cells": 16384,
+   "h": 0.004796603146001374,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.004803859605212514,
+   "div_par_mod_mc": 0.0033861828440858,
+   "div_par_mod_first_order": 0.03152247336618763,
+   "div_par_fvv_van_albada": 0.0038706883325640012,
+   "div_par_fvv_mc": 0.0028094399294231673,
+   "div_par_fvv_first_order": 0.028653380339785883
+  }
+ ],
+ "triangles": [
+  {
+   "n": 4,
+   "cells": 128,
+   "h": 0.05357355450908753,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.3959713427163062,
+   "div_par_mod_mc": 0.3893966935447488,
+   "div_par_mod_first_order": 0.4413860861266002,
+   "div_par_fvv_van_albada": 0.3588696199542184,
+   "div_par_fvv_mc": 0.3568625677067032,
+   "div_par_fvv_first_order": 0.3870781265783576
+  },
+  {
+   "n": 8,
+   "cells": 512,
+   "h": 0.027047896545951248,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.3922539252127075,
+   "div_par_mod_mc": 0.38505580400733663,
+   "div_par_mod_first_order": 0.40347154585850986,
+   "div_par_fvv_van_albada": 0.37417274547051255,
+   "div_par_fvv_mc": 0.36935295594314277,
+   "div_par_fvv_first_order": 0.3823422905791952
+  },
+  {
+   "n": 16,
+   "cells": 2048,
+   "h": 0.013556627092235232,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.40179802418848015,
+   "div_par_mod_mc": 0.39774949158044565,
+   "div_par_mod_first_order": 0.40620085004372003,
+   "div_par_fvv_van_albada": 0.39190779209273313,
+   "div_par_fvv_mc": 0.38884905717024426,
+   "div_par_fvv_first_order": 0.39538344640672496
+  },
+  {
+   "n": 32,
+   "cells": 8192,
+   "h": 0.006782399625645366,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.41204208731770864,
+   "div_par_mod_mc": 0.40999441006519927,
+   "div_par_mod_first_order": 0.41401879053473306,
+   "div_par_fvv_van_albada": 0.40099202450896587,
+   "div_par_fvv_mc": 0.39943219117989676,
+   "div_par_fvv_first_order": 0.4025763496462024
+  },
+  {
+   "n": 64,
+   "cells": 32768,
+   "h": 0.003391710611198299,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.41790030690115454,
+   "div_par_mod_mc": 0.41688958165340634,
+   "div_par_mod_first_order": 0.41885435031781576,
+   "div_par_fvv_van_albada": 0.4075266437493694,
+   "div_par_fvv_mc": 0.406743616870611,
+   "div_par_fvv_first_order": 0.4082992977075637
+  }
+ ],
+ "mixed": [
+  {
+   "n": 4,
+   "cells": 75,
+   "h": 0.06998819853570422,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.3530206823228417,
+   "div_par_mod_mc": 0.34697212924733983,
+   "div_par_mod_first_order": 0.4478818825566892,
+   "div_par_fvv_van_albada": 0.2733427266342214,
+   "div_par_fvv_mc": 0.27234685242013634,
+   "div_par_fvv_first_order": 0.3503833687526649
+  },
+  {
+   "n": 8,
+   "cells": 305,
+   "h": 0.035044394246463,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.226407515139132,
+   "div_par_mod_mc": 0.22546497179815303,
+   "div_par_mod_first_order": 0.3201906263943805,
+   "div_par_fvv_van_albada": 0.21330523456904169,
+   "div_par_fvv_mc": 0.21375514309862456,
+   "div_par_fvv_first_order": 0.3003524062537588
+  },
+  {
+   "n": 16,
+   "cells": 1232,
+   "h": 0.017478786281042828,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.18878875697108222,
+   "div_par_mod_mc": 0.19647451457188042,
+   "div_par_mod_first_order": 0.27655505363301713,
+   "div_par_fvv_van_albada": 0.17796491222329863,
+   "div_par_fvv_mc": 0.18349080604185655,
+   "div_par_fvv_first_order": 0.2557486531459681
+  },
+  {
+   "n": 32,
+   "cells": 4881,
+   "h": 0.008786662459181992,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.17631159020787918,
+   "div_par_mod_mc": 0.18590475665270925,
+   "div_par_mod_first_order": 0.25884589603472113,
+   "div_par_fvv_van_albada": 0.1738621452844337,
+   "div_par_fvv_mc": 0.1810708304534081,
+   "div_par_fvv_first_order": 0.2467045283681137
+  },
+  {
+   "n": 64,
+   "cells": 19622,
+   "h": 0.0043830065727365,
+   "cells_with_two_tube_neighbours": 1.0,
+   "div_par_mod_van_albada": 0.18772155463168014,
+   "div_par_mod_mc": 0.1984961246653704,
+   "div_par_mod_first_order": 0.27135769298309365,
+   "div_par_fvv_van_albada": 0.18468975534746895,
+   "div_par_fvv_mc": 0.1928693827071428,
+   "div_par_fvv_first_order": 0.26152105783397145
+  }
+ ]
+}

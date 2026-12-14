@@ -1,0 +1,2 @@
+t57_audit/crad_fwd@@t54_bohm/b70_fwd_c3.5/g5.grd.nc t 6396 ms (21 outputs) | change over last 25 ms: n 3.2e-04 Te 6.9e-05 Ti 4.7e-05 | heating 121.2 kW | Ee_sheath -58.4 Ei_sheath -35.4 Rd+_ex -16.4 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 2.0 Ed_target_refl -7.8
+t57_audit/crad_rev@@t54_bohm/b70_rev_c3.5/g4.grd.nc t 6582 ms (21 outputs) | change over last 25 ms: n 4.6e-05 Te 1.6e-05 Ti 7.6e-06 | heating 121.7 kW | Ee_sheath -60.8 Ei_sheath -38.3 Rd+_ex -12.2 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 1.4 Ed_target_refl -7.6

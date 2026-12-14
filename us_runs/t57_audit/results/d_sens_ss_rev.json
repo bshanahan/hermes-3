@@ -1,0 +1,24 @@
+{
+ "reference": {
+  "FHRP density": 0.6223082904145466,
+  "FHRP electron_temp": 0.22038016554799258,
+  "FHRP jsat": 1.1500908753902936,
+  "TS density": 1.1117615899006954,
+  "TS electron_temp": 1.6782304704627051,
+  "LFS-LP density": 1.6599353012830784,
+  "LFS-LP electron_temp": 1.0587993225407852,
+  "LFS-LP jsat": 1.9451064305243848,
+  "LFS-IR q_parallel": 5.578316073717733,
+  "HFS-LP density": 1.2461423446487498,
+  "HFS-LP electron_temp": 1.3783437055331913,
+  "HFS-LP jsat": 2.178725263790612,
+  "FHRP potential": 1.1997939109008309,
+  "FHRP mach_number": 4.273977549397635,
+  "LFS-LP potential": 1.8860044455586455,
+  "HFS-LP potential": 1.9730596364667448,
+  "LFS-LP current": 2.4963448966307973,
+  "HFS-LP current": 3.236571911531848,
+  "mean of 12 profiles": 1.6523449861462305,
+  "mean of 6 drift observables": 2.5109587250810836
+ }
+}

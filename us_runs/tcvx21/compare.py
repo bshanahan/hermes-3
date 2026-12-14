@@ -93,6 +93,18 @@ def load(run, grid=None):
     fb = g["face_flux"]/g["face_B"]; sign = np.where(fb >= 0, 1.0, -1.0)
     gam = np.where(wall, Ni[R]*np.maximum(sign*Vi[R], 0), 0.0)          # parallel ion flux density at the sheath edge
     qpar = np.where(wall, (GAMMA_E*Te[R] + GAMMA_I*Ti[R])*qe*gam, 0.0)
+    qpar_ambipolar = qpar
+    if r.has("Ee_sheath") and r.has("Ei_sheath"):
+        # The heat the run itself puts through the sheath (its diagnostics, W/m^3 in the cell
+        # next to the wall), over the wall area of that cell perpendicular to B: the run's own
+        # transmission coefficients, and the electron heat carried by a net current.
+        # (Until 13 Dec 2026 this was GAMMA_E, GAMMA_I above with no current, whatever the run used.)
+        src = -(r("Ee_sheath", True)[it] + r("Ei_sheath", True)[it])
+        nc = len(src)
+        area = np.bincount(L[wall], np.abs(fb[wall]), minlength=nc)[:nc]
+        vol = np.zeros(nc); vol[:n] = g["vol"][:n]
+        qcell = np.where(area > 0, src*vol/np.maximum(area, 1e-300), 0.0)
+        qpar = np.where(wall, qcell[L], 0.0)
     # Electron density: deuterium ions plus the charge of any carbon ions in the run
     # (their ghost cells hold sheath-edge values too). J_sat and q_par keep the deuterium flow only.
     Ne = Ni.copy()
@@ -101,7 +113,16 @@ def load(run, grid=None):
             Ne = Ne + k*r("N" + name, True)[it]
     psin = psin_RZ(g["R"], g["Z"])                                       # cells and ghosts (ghosts sit on their face)
     grid_psin = 1 + g["psi"]*twopi/q["simagx"]   # grid file: Wb/rad, sign flipped; this eqdsk: Wb
-    return dict(r=r, g=g, n=n, t=r.t[it], Ne=Ne, Te=Te, Ti=Ti, gam=gam, qpar=qpar, psin=psin, grid_psin=grid_psin, wall=wall, L=L, R=R, fb=fb)
+    out = dict(r=r, g=g, n=n, t=r.t[it], Ne=Ne, Te=Te, Ti=Ti, gam=gam, qpar=qpar, qpar_ambipolar=qpar_ambipolar, psin=psin, grid_psin=grid_psin, wall=wall, L=L, R=R, fb=fb, Vi=Vi)
+    if r.has("phi"):
+        # runs with drifts: potential, sheath current and the direction of the toroidal field
+        Ve = r("Ve", True)[it]
+        out["phi"] = r("phi", True)[it]
+        out["jpar"] = np.where(wall, qe*Ni[R]*(np.maximum(sign*Vi[R], 0) - np.maximum(sign*Ve[R], 0)), 0.0)   # into the wall
+        import re
+        m = re.search(r"^field_sign\s*=\s*(-?[0-9.]+)", open(run + "/BOUT.settings").read(), re.M)
+        out["field_sign"] = float(m.group(1)) if m else 1.0
+    return out
 
 
 def load_structured(run, gridfile):
@@ -153,16 +174,47 @@ def load_structured(run, gridfile):
     return dict(struct=True, prof=prof, t=t)
 
 
+def load_any(path):
+    """'<dir>' or '<dir>@@<flat grid>': flat-cell run; '<dir>::<grid>': structured run;
+    'solps:<dir>::<b2fgmtry>': SOLPS-ITER output (see solps.py)"""
+    if path.startswith("solps:"):
+        import solps
+        run, geometry = path[6:].split("::")
+        return solps.profiles(run, geometry, sys.modules[__name__])
+    return load_structured(*path.split("::")) if "::" in path else load(path)
+
+
 def sim_profile(d, diag, obs):
     """(R^u - R^u_sep [cm], value) of the simulation for one observable, sorted"""
     if d.get("struct"):
+        if (diag, obs) not in d["prof"]:
+            return np.array([]), np.array([])
         x, val = d["prof"][diag, obs]; o = np.argsort(x)
-        return np.asarray(x)[o], np.asarray(val)[o]
+        x, val = np.asarray(x)[o], np.asarray(val)[o]
+        return single_valued(x, val) if diag == "TS" else (x, val)
     g, n = d["g"], d["n"]
+    if obs in ("potential", "mach_number", "current") and "phi" not in d and not (obs == "mach_number"):
+        return np.array([]), np.array([])
     if diag == "FHRP":
         sel = midplane_cells(g, n)
         cs = np.sqrt(qe*(d["Te"] + d["Ti"])/(2*1.67262192e-27))
-        val = {"density": d["Ne"], "electron_temp": d["Te"], "jsat": 0.5*qe*d["Ne"]*cs}[obs][sel]   # probe: J_sat = 0.5 e n c_s
+        if obs == "mach_number":
+            # dataset convention: positive = counter-clockwise seen from above = towards the outer
+            # target. Taken to hold in both field directions: the dataset paper speaks of one
+            # ("standard") helicity, i.e. the plasma current was reversed with the toroidal field.
+            outer = d["wall"] & (g["face_Zmid"] < -0.749) & (g["face_Rmid"] > 0.69)
+            s_out = np.sign(np.median(np.where(d["fb"] >= 0, 1.0, -1.0)[outer]))
+            # A cell that touches the wall is left out: the outboard wall is tangent to a flux
+            # surface at the height of the probe and takes part of the cross-section of the
+            # outermost tube there, so the flow in that cell is set by the sheath of this
+            # contact (it speeds up as in a nozzle) and is not that of the free scrape-off layer.
+            sel = sel[~np.isin(sel, d["L"][d["wall"]])]
+            val = (d["Vi"]/cs*s_out)[sel]
+        elif obs == "potential":
+            val = d["phi"][sel]
+        else:
+            val = {"density": d["Ne"], "electron_temp": d["Te"], "ion_temp": d["Ti"],
+                   "jsat": 0.5*qe*d["Ne"]*cs}[obs][sel]   # probe: J_sat = 0.5 e n c_s
         x = rsep_of_psin(d["psin"][sel])
     elif diag == "TS":
         sel = line_cells(g, n, g["R"][:n] - 0.9, (g["Z"][:n] < -0.2) & (g["Z"][:n] > -0.70))   # lowest Thomson point is at Z = -0.692
@@ -177,10 +229,27 @@ def sim_profile(d, diag, obs):
         gh = d["R"][sel]
         psif = psin_RZ(fR[sel], fZ[sel])
         x = rsep_of_psin(psif)
-        val = {"density": d["Ne"][gh], "electron_temp": d["Te"][gh], "jsat": qe*d["gam"][sel],
-               "q_parallel": d["qpar"][sel] + 13.6*qe*d["gam"][sel]}[obs]
+        if obs == "potential":
+            val = d["phi"][d["L"][sel]]
+        elif obs == "current":
+            val = d["jpar"][sel]
+        else:
+            val = {"density": d["Ne"][gh], "electron_temp": d["Te"][gh], "jsat": qe*d["gam"][sel],
+                   "q_parallel": d["qpar"][sel] + 13.6*qe*d["gam"][sel]}[obs]
     o = np.argsort(x)
     return x[o], val[o]
+
+
+def single_valued(x, v, width=0.05):
+    """Mean of the points that share a flux surface (x within `width` cm): the Thomson chord
+    crosses the outermost surfaces of a grid that ends on a flux surface more than once"""
+    x, v = np.asarray(x), np.asarray(v)
+    o = np.argsort(x); x, v = x[o], v[o]
+    xs, vs, k = [], [], 0
+    while k < len(x):
+        m = k + np.flatnonzero(x[k:] - x[k] < width)
+        xs.append(x[m].mean()); vs.append(v[m].mean()); k = m[-1] + 1
+    return np.array(xs), np.array(vs)
 
 
 def exp_profile(field, diag, obs):

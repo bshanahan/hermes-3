@@ -1,0 +1,6 @@
+t57_audit/limw_fwd: 3555 cells, 242 of them at the wall or the core boundary
+   d+  V b.Grad(P): relative L2 difference, interior cells 6.0e-16, cells at a boundary 4.8e-16; largest difference / largest value (interior) 4.0e-16
+   e   V b.Grad(P): relative L2 difference, interior cells 5.7e-16, cells at a boundary 4.5e-16; largest difference / largest value (interior) 4.2e-16
+t57_audit/limw_rev: 3555 cells, 242 of them at the wall or the core boundary
+   d+  V b.Grad(P): relative L2 difference, interior cells 6.2e-16, cells at a boundary 2.9e-16; largest difference / largest value (interior) 3.7e-16
+   e   V b.Grad(P): relative L2 difference, interior cells 7.0e-16, cells at a boundary 4.1e-16; largest difference / largest value (interior) 3.2e-16

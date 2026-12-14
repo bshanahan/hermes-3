@@ -1,0 +1,23 @@
+/home/shanahan/hermes-3-unstructured/us_runs/tcvx21/dtable.py:35: RuntimeWarning: Mean of empty slice
+  out["mean of 6 drift observables"] = float(np.nanmean([out["%s %s" % k] for k in DRIFT]))
+                                GOAT old orthogonal  GOAT correc orthogonal  GOAT, targe GOAT, flux  orthogonal,
+FHRP density                        0.61        1.24        0.69        1.09        0.64        0.64        1.38
+FHRP electron_temp                  0.33        0.37        0.28        0.39        0.28        0.28        0.32
+FHRP jsat                           1.62        2.47        1.14        1.36        1.20        1.42        2.54
+TS density                          0.74        2.04        0.56        0.84        0.69        0.66        1.80
+TS electron_temp                    2.36        1.80        2.13        1.00        1.84        1.98        1.31
+LFS-LP density                      3.87       41.03        1.89        7.16        1.90        2.29       19.51
+LFS-LP electron_temp                0.96        4.73        2.48        1.56        2.32        1.48        3.50
+LFS-LP jsat                         3.65       18.39        2.50        4.88        2.62        2.78       10.99
+LFS-IR q_parallel                   6.62        3.67        7.39        3.91        6.16        6.80        3.78
+HFS-LP density                      2.70        2.91        3.38        1.94        2.97        3.14        1.96
+HFS-LP electron_temp                4.29        1.09        5.05        1.71        4.53        4.27        1.30
+HFS-LP jsat                         1.65        1.87        2.02        1.52        1.93        1.92        1.68
+FHRP potential                       nan         nan         nan         nan         nan         nan         nan
+FHRP mach_number                    6.63         nan        6.46         nan        6.59        6.69         nan
+LFS-LP potential                     nan         nan         nan         nan         nan         nan         nan
+HFS-LP potential                     nan         nan         nan         nan         nan         nan         nan
+LFS-LP current                       nan         nan         nan         nan         nan         nan         nan
+HFS-LP current                       nan         nan         nan         nan         nan         nan         nan
+mean of 12 profiles                 2.45        6.80        2.46        2.28        2.26        2.30        4.17
+mean of 6 drift observables         6.63         nan        6.46         nan        6.59        6.69         nan

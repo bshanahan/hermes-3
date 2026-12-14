@@ -1,0 +1,21 @@
+                               reference sound speed electron sp
+FHRP density                        0.63        0.65        0.62
+FHRP electron_temp                  0.22        0.22        0.22
+FHRP jsat                           1.13        1.12        1.15
+TS density                          1.11        1.12        1.11
+TS electron_temp                    1.70        1.70        1.68
+LFS-LP density                      2.06        1.72        1.66
+LFS-LP electron_temp                1.11        1.04        1.06
+LFS-LP jsat                         2.49        2.09        1.95
+LFS-IR q_parallel                   5.58        5.62        5.58
+HFS-LP density                      1.50        1.33        1.25
+HFS-LP electron_temp                1.68        1.37        1.38
+HFS-LP jsat                         2.40        2.09        2.18
+FHRP potential                      1.26        1.19        1.20
+FHRP mach_number                    4.29        4.33        4.27
+LFS-LP potential                    2.14        1.91        1.89
+HFS-LP potential                    2.24        2.03        1.97
+LFS-LP current                      2.71        2.70        2.50
+HFS-LP current                      3.52        3.27        3.24
+mean of 12 profiles                 1.80        1.67        1.65
+mean of 6 drift observables         2.69        2.57        2.51

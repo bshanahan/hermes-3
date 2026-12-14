@@ -1,0 +1,6 @@
+  nx = 400, ny = 600
+129
+t57_audit/stest_own    t 4574 ms (21 outputs) | change over last 25 ms: n 2.3e-04 Te 7.1e-06 Ti 3.2e-05 | heating 123.7 kW | Ee_sheath -50.1 Ei_sheath -42.3 Rd+_ex -16.3 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 1.9 Ed_target_refl -15.4
+  nx = 400, ny = 600
+129
+t57_audit/stest_rev    t 2570 ms (21 outputs) | change over last 25 ms: n 4.1e-06 Te 5.8e-06 Ti 4.7e-06 | heating 124.0 kW | Ee_sheath -47.0 Ei_sheath -43.3 Rd+_ex -13.3 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 1.5 Ed_target_refl -16.3

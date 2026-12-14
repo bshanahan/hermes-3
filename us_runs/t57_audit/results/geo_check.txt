@@ -1,0 +1,9 @@
+option off: 0 of 8 restart files of gchk_off (v33, new grid file) identical to pchk_lim_v30 (v30, original grid file)
+Unstructured grid: 3555 cells, 242 ghost cells, 7124 faces in total; 480 cells, 141 halo cells and 922 faces on this processor. Skew correction on (bound: limit 1, smooth 1, per-field scale, power 2). Parallel conduction from the diamond gradient. Reconstruction along flux tubes as on a structured g
+Unstructured grid: 3555 cells, 242 ghost cells, 7124 faces in total; 480 cells, 141 halo cells and 922 faces on this processor. Skew correction on (bound: limit 1, smooth 1, per-field scale, power 2). Parallel conduction from the diamond gradient. Reconstruction along flux tubes from the geometry in
+t57_audit/gchk_on, output -1: 3555 cells, 242 at the wall or the core boundary; reference with the geometric reconstruction
+   ion density                residual / advection term (L2): cells away from the boundary 1.0e-14, cells at a boundary 2.0e-15, all 3.2e-15; for scale: first-order values instead 2.1e-01, MC limiter instead 6.2e-02, the tube reconstruction instead 1.2e-01
+   d+ pressure                residual / advection term (L2): cells away from the boundary 1.8e-14, cells at a boundary 6.6e-15, all 9.5e-15; for scale: the other reconstruction 1.1e+00
+   e pressure                 residual / advection term (L2): cells away from the boundary 3.1e-14, cells at a boundary 7.3e-14, all 4.0e-14; for scale: the other reconstruction 4.8e+00
+   ion momentum               residual / advection term (L2): cells away from the boundary 3.8e-13, cells at a boundary 2.1e-14, all 1.5e-13; for scale: boundary flux without the penalty 1.4e+00, the other reconstruction 9.4e-02
+                              the same in the 3096 cells with density above 100 floors: 1.5e-13

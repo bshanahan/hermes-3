@@ -1,0 +1,16 @@
+t54_bohm/b70_fwd_c3.5/final  cells 3555, closed 364 (grid psiN < 1: 803; closed with psiN >= 1: 0)
+    Rc   total    -7.93 kW   closed flux tubes    -2.54 kW (32.0 %)   open    -5.39 kW
+    Rd+_ex   total   -16.17 kW   closed    -4.45 kW
+    Rd+_rec  total    -0.00 kW   closed    -0.00 kW
+t57_audit/crad_fwd@@t54_bohm/b70_fwd_c3.5/g5.grd.nc cells 3555, closed 364 (grid psiN < 1: 803; closed with psiN >= 1: 0)
+    Rc   total    -5.38 kW   closed flux tubes     0.00 kW (-0.0 %)   open    -5.38 kW
+    Rd+_ex   total   -16.42 kW   closed    -4.42 kW
+    Rd+_rec  total    -0.00 kW   closed    -0.00 kW
+t54_bohm/b70_rev_c3.5/final  cells 3555, closed 364 (grid psiN < 1: 803; closed with psiN >= 1: 0)
+    Rc   total    -3.37 kW   closed flux tubes    -1.30 kW (38.5 %)   open    -2.07 kW
+    Rd+_ex   total   -12.12 kW   closed    -4.12 kW
+    Rd+_rec  total    -0.00 kW   closed    -0.00 kW
+t57_audit/crad_rev@@t54_bohm/b70_rev_c3.5/g4.grd.nc cells 3555, closed 364 (grid psiN < 1: 803; closed with psiN >= 1: 0)
+    Rc   total    -2.05 kW   closed flux tubes     0.00 kW (-0.0 %)   open    -2.05 kW
+    Rd+_ex   total   -12.16 kW   closed    -4.11 kW
+    Rd+_rec  total    -0.00 kW   closed    -0.00 kW

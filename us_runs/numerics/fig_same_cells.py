@@ -2,12 +2,15 @@
 
 usage (from us_runs/): python numerics/fig_same_cells.py <structured run> <flat run> <flat grid> <out stem>
 
-The orthogonal TCV-X21 grid (32 x 104 cells) is run by the structured
-operators, and recast as a list of flat cells (with the structured metric)
-for the flat-cell operators. Same inputs: no drifts, no skew correction,
-fixed core density and temperature, recycling 0.99, no pumping.
-(a) cumulative distribution of the relative difference per cell
-(b) outer midplane, (c) outer target: electron density and temperature
+The orthogonal TCV-X21 grid is run by the structured operators, and recast as
+a list of flat cells (with the structured metric) for the flat-cell operators.
+Paper figure: the standard set-up on the 32 x 128 grid,
+    python numerics/fig_same_cells.py t39_meshes/struct t39_meshes/flat_same_bc \
+        grids/tcvx21_struct128_flat_metric.grd.nc numerics/fig_same_cells
+(same inputs in both codes: the particle source of the structured run in the first
+cell layer, neutrals meet the targets over their surface area).
+Outer midplane and outer target: electron density and temperature. The relative
+difference per cell of every field is printed.
 """
 import sys
 from pathlib import Path
@@ -61,29 +64,20 @@ yj = np.asarray(_g["structured_y"][:n]).astype(int)
 qe = 1.602176634e-19
 
 fields = [("Nd+", r"ion density", ps.BLUE, "-"), ("Te", r"electron temperature", ps.ORANGE, "--"),
-          ("Td+", r"ion temperature", ps.AQUA, "-."), ("Nd", r"atom density", ps.YELLOW, ":")]
+          ("Td+", r"ion temperature", ps.AQUA, "-."), ("Nd", r"neutral density", ps.YELLOW, ":")]
 vals = {}
 for name, label, color, ls in fields:
     s = structured(name)[xi, yj]
     u = np.asarray(r(name))[-1][:n]
     vals[name] = (s, u)
 
-fig = plt.figure(figsize=(ps.WIDTH, 3.9))
-gs = fig.add_gridspec(2, 3, width_ratios=[1.25, 1, 1], hspace=0.55, wspace=0.42)
-ax = fig.add_subplot(gs[:, 0])
 for name, label, color, ls in fields:
-    s, u = vals[name]
-    diff = np.sort(np.abs(u / s - 1))
-    frac = np.arange(1, len(diff) + 1) / len(diff)
-    ax.plot(np.maximum(diff, 1e-7), frac, color=color, ls=ls, lw=1.4, label=label)
+    s_, u_ = vals[name]
+    diff = np.sort(np.abs(u_ / s_ - 1))
     print("%-22s median %.2e  90%% %.2e  max %.2e" % (label, np.median(diff), np.percentile(diff, 90), diff.max()))
-ax.set_xscale("log")
-ax.set_xlim(1e-5, 1)
-ax.set_ylim(0, 1.02)
-ax.set_xlabel(r"relative difference per cell")
-ax.set_ylabel(r"fraction of cells")
-ax.legend(loc="upper left", fontsize=7.5, handlelength=2.0)
-ax.set_title(r"(a) All %d cells" % n, loc="left", fontsize=9, pad=4)
+
+fig = plt.figure(figsize=(ps.WIDTH * 0.72, 3.9))
+gs = fig.add_gridspec(2, 2, hspace=0.55, wspace=0.42)
 
 # outer midplane and outer target: the structured row through the outer
 # midplane (largest R near Z = 0) and the last row of the outer leg
@@ -92,26 +86,26 @@ R, Z = g["R"][:n], g["Z"][:n]
 ny = yj.max() + 1
 cand = np.flatnonzero(np.abs(Z) < 0.03)
 j_omp = yj[cand[np.argmax(R[cand])]]
-panels = [(0, 1, j_omp, "Nd+", 1e-19, r"$n_e$ [$10^{19}\,$m$^{-3}$]", r"(b) Outer midplane"),
-          (1, 1, j_omp, "Te", 1.0, r"$T_e$ [eV]", r"(c) Outer midplane"),
-          (0, 2, ny - 1, "Nd+", 1e-19, r"$n_e$ [$10^{19}\,$m$^{-3}$]", r"(d) Outer target"),
-          (1, 2, ny - 1, "Te", 1.0, r"$T_e$ [eV]", r"(e) Outer target")]
+panels = [(0, 0, j_omp, "Nd+", 1e-19, r"$n_e$ [$10^{19}\,$m$^{-3}$]", r"(a) Outer midplane"),
+          (1, 0, j_omp, "Te", 1.0, r"$T_e$ [eV]", r"(b) Outer midplane"),
+          (0, 1, ny - 1, "Nd+", 1e-19, r"$n_e$ [$10^{19}\,$m$^{-3}$]", r"(c) Outer target"),
+          (1, 1, ny - 1, "Te", 1.0, r"$T_e$ [eV]", r"(d) Outer target")]
 for row, col, j, name, scale, ylabel, title in panels:
     ax = fig.add_subplot(gs[row, col])
     sel = np.flatnonzero(yj == j)
     sel = sel[np.argsort(xi[sel])]
     x = R[sel] if "midplane" in title else Z[sel]
-    color = ps.BLUE if name == "Nd+" else ps.ORANGE
+    color = ps.BLACK
     ax.plot(x, vals[name][0][sel] * scale, color=color, lw=1.4)
-    ax.plot(x, vals[name][1][sel] * scale, ls="none", marker="o", ms=3.0, mfc="white", mec=color, mew=0.9)
+    ax.plot(x, vals[name][1][sel] * scale, ls="none", marker="o", ms=3.0, mfc=ps.PAPER, mec=color, mew=0.9)
     ax.set_ylabel(ylabel)
     if row == 1:
         ax.set_xlabel(r"$R$ [m]" if "midplane" in title else r"$Z$ [m]")
     ax.set_title(title, loc="left", fontsize=9, pad=4)
     ax.set_ylim(bottom=0)
-handles = [Line2D([], [], color=ps.SECONDARY, lw=1.4, label=r"structured code"),
-           Line2D([], [], color=ps.SECONDARY, ls="none", marker="o", ms=3.0, mfc="white", mec=ps.SECONDARY,
+handles = [Line2D([], [], color=ps.BLACK, lw=1.4, label=r"structured code"),
+           Line2D([], [], color=ps.BLACK, ls="none", marker="o", ms=3.0, mfc=ps.PAPER, mec=ps.BLACK, mew=0.9,
                   label=r"flat-cell code, same cells")]
-fig.legend(handles=handles, loc="upper center", ncol=2, bbox_to_anchor=(0.62, 1.04))
+fig.legend(handles=handles, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.04))
 ps.save(fig, stem)
 print("wrote", stem)

@@ -1,0 +1,51 @@
+quadrilaterals
+   div_par_mod | old                                  error 3.24e-01 1.05e-01 3.84e-02 1.37e-02 4.80e-03   order  1.65  1.46  1.49  1.51
+   div_par_mod | old | max                            error 5.25e-01 4.01e-01 1.99e-01 1.13e-01 5.61e-02   order  0.39  1.01  0.82  1.01
+   div_par_mod | geometric                            error 3.24e-01 1.05e-01 3.84e-02 1.37e-02 4.80e-03   order  1.65  1.46  1.49  1.51
+   div_par_mod | geometric | max                      error 5.25e-01 4.01e-01 1.99e-01 1.13e-01 5.61e-02   order  0.39  1.01  0.82  1.01
+   div_par_mod | geometric, all cells                 error 3.17e-01 1.05e-01 3.86e-02 1.37e-02 4.81e-03   order  1.62  1.45  1.49  1.51
+   div_par_mod | geometric, all cells | max           error 5.25e-01 4.02e-01 2.00e-01 1.13e-01 5.61e-02   order  0.39  1.01  0.82  1.01
+   div_par_mod | geometric, MC limiter                error 3.02e-01 8.45e-02 2.65e-02 9.68e-03 3.39e-03   order  1.86  1.68  1.46  1.52
+   div_par_mod | geometric, MC limiter | max          error 5.08e-01 3.96e-01 1.71e-01 1.02e-01 4.99e-02   order  0.36  1.22  0.75  1.03
+   div_par_fvv | old                                  error 2.33e-01 8.32e-02 3.08e-02 1.09e-02 3.87e-03   order  1.51  1.44  1.49  1.50
+   div_par_fvv | old | max                            error 4.50e-01 3.35e-01 1.62e-01 9.59e-02 4.93e-02   order  0.43  1.05  0.76  0.96
+   div_par_fvv | geometric                            error 2.33e-01 8.32e-02 3.08e-02 1.09e-02 3.87e-03   order  1.51  1.44  1.49  1.50
+   div_par_fvv | geometric | max                      error 4.50e-01 3.35e-01 1.62e-01 9.59e-02 4.93e-02   order  0.43  1.05  0.76  0.96
+   div_par_fvv | geometric, all cells                 error 2.27e-01 8.30e-02 3.09e-02 1.10e-02 3.88e-03   order  1.47  1.43  1.49  1.50
+   div_par_fvv | geometric, all cells | max           error 4.38e-01 3.33e-01 1.61e-01 9.59e-02 4.94e-02   order  0.40  1.05  0.75  0.96
+   div_par_fvv | geometric, MC limiter                error 2.18e-01 6.97e-02 2.14e-02 7.94e-03 2.81e-03   order  1.67  1.71  1.43  1.50
+   div_par_fvv | geometric, MC limiter | max          error 4.54e-01 3.52e-01 1.50e-01 8.74e-02 4.52e-02   order  0.37  1.23  0.78  0.95
+triangles
+   div_par_mod | old                                  error 3.96e-01 3.92e-01 4.02e-01 4.12e-01 4.18e-01   order  0.01 -0.03 -0.04 -0.02
+   div_par_mod | old | max                            error 1.16e+00 1.17e+00 1.05e+00 1.00e+00 9.84e-01   order -0.01  0.16  0.06  0.03
+   div_par_mod | geometric                            error 1.68e-01 7.77e-02 3.76e-02 1.90e-02 9.55e-03   order  1.13  1.05  0.99  0.99
+   div_par_mod | geometric | max                      error 5.19e-01 2.92e-01 1.61e-01 8.93e-02 4.47e-02   order  0.84  0.86  0.85  1.00
+   div_par_mod | geometric, all cells                 error 1.68e-01 7.77e-02 3.76e-02 1.90e-02 9.55e-03   order  1.13  1.05  0.99  0.99
+   div_par_mod | geometric, all cells | max           error 5.19e-01 2.92e-01 1.61e-01 8.93e-02 4.47e-02   order  0.84  0.86  0.85  1.00
+   div_par_mod | geometric, MC limiter                error 1.70e-01 7.69e-02 3.76e-02 1.90e-02 9.54e-03   order  1.16  1.04  0.99  0.99
+   div_par_mod | geometric, MC limiter | max          error 4.56e-01 2.61e-01 1.50e-01 7.69e-02 4.20e-02   order  0.82  0.80  0.97  0.87
+   div_par_fvv | old                                  error 3.59e-01 3.74e-01 3.92e-01 4.01e-01 4.08e-01   order -0.06 -0.07 -0.03 -0.02
+   div_par_fvv | old | max                            error 1.11e+00 1.06e+00 1.02e+00 1.02e+00 1.02e+00   order  0.06  0.06  0.00  0.00
+   div_par_fvv | geometric                            error 1.46e-01 7.29e-02 3.66e-02 1.84e-02 9.26e-03   order  1.02  1.00  0.99  0.99
+   div_par_fvv | geometric | max                      error 3.74e-01 2.56e-01 1.56e-01 7.95e-02 4.36e-02   order  0.55  0.72  0.97  0.87
+   div_par_fvv | geometric, all cells                 error 1.46e-01 7.29e-02 3.66e-02 1.84e-02 9.26e-03   order  1.02  1.00  0.99  0.99
+   div_par_fvv | geometric, all cells | max           error 3.74e-01 2.56e-01 1.56e-01 7.95e-02 4.36e-02   order  0.55  0.72  0.97  0.87
+   div_par_fvv | geometric, MC limiter                error 1.60e-01 7.43e-02 3.69e-02 1.84e-02 9.27e-03   order  1.12  1.01  1.00  0.99
+   div_par_fvv | geometric, MC limiter | max          error 4.31e-01 2.24e-01 1.46e-01 7.61e-02 4.14e-02   order  0.96  0.62  0.94  0.88
+mixed
+   div_par_mod | old                                  error 3.53e-01 2.26e-01 1.89e-01 1.76e-01 1.88e-01   order  0.64  0.26  0.10 -0.09
+   div_par_mod | old | max                            error 1.05e+00 1.10e+00 8.23e-01 9.97e-01 9.69e-01   order -0.06  0.42 -0.28  0.04
+   div_par_mod | geometric                            error 2.69e-01 1.05e-01 4.23e-02 1.89e-02 8.80e-03   order  1.35  1.31  1.18  1.10
+   div_par_mod | geometric | max                      error 4.83e-01 3.74e-01 1.99e-01 1.39e-01 7.33e-02   order  0.37  0.91  0.53  0.91
+   div_par_mod | geometric, all cells                 error 2.65e-01 1.05e-01 4.23e-02 1.89e-02 8.79e-03   order  1.33  1.31  1.18  1.10
+   div_par_mod | geometric, all cells | max           error 4.77e-01 3.77e-01 1.99e-01 1.39e-01 7.33e-02   order  0.34  0.92  0.53  0.91
+   div_par_mod | geometric, MC limiter                error 2.49e-01 8.45e-02 3.29e-02 1.60e-02 8.03e-03   order  1.56  1.36  1.05  0.99
+   div_par_mod | geometric, MC limiter | max          error 4.49e-01 3.72e-01 1.85e-01 1.39e-01 7.08e-02   order  0.27  1.01  0.41  0.97
+   div_par_fvv | old                                  error 2.73e-01 2.13e-01 1.78e-01 1.74e-01 1.85e-01   order  0.36  0.26  0.03 -0.09
+   div_par_fvv | old | max                            error 7.51e-01 9.10e-01 8.63e-01 9.43e-01 9.37e-01   order -0.28  0.08 -0.13  0.01
+   div_par_fvv | geometric                            error 2.09e-01 8.61e-02 3.61e-02 1.68e-02 8.41e-03   order  1.28  1.25  1.11  1.00
+   div_par_fvv | geometric | max                      error 4.27e-01 3.27e-01 1.70e-01 1.25e-01 7.43e-02   order  0.39  0.94  0.45  0.75
+   div_par_fvv | geometric, all cells                 error 2.05e-01 8.63e-02 3.60e-02 1.68e-02 8.41e-03   order  1.25  1.26  1.11  1.00
+   div_par_fvv | geometric, all cells | max           error 4.18e-01 3.34e-01 1.70e-01 1.25e-01 7.43e-02   order  0.32  0.97  0.45  0.75
+   div_par_fvv | geometric, MC limiter                error 1.99e-01 7.30e-02 2.94e-02 1.50e-02 7.97e-03   order  1.45  1.31  0.98  0.91
+   div_par_fvv | geometric, MC limiter | max          error 4.06e-01 3.45e-01 1.50e-01 1.29e-01 7.30e-02   order  0.24  1.19  0.22  0.81

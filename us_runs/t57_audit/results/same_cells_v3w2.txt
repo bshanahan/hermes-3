@@ -1,0 +1,5 @@
+ion density            median 2.66e-02  90% 1.29e-01  max 7.54e-01
+electron temperature   median 8.65e-03  90% 1.47e-02  max 6.49e-02
+ion temperature        median 2.28e-02  90% 9.35e-02  max 3.94e-01
+neutral density        median 2.42e-02  90% 4.84e-02  max 9.88e-02
+wrote figs_audit/fig_same_cells_v3w2

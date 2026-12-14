@@ -1,0 +1,21 @@
+                             standard, o standard, o fine, own s fine, one s
+FHRP density                        0.89        0.89        0.80        0.80
+FHRP electron_temp                  0.35        0.35        0.34        0.34
+FHRP jsat                           1.36        1.37        1.31        1.32
+TS density                          0.94        0.92        0.98        0.95
+TS electron_temp                    1.62        1.67        1.64        1.66
+LFS-LP density                      2.16        2.35        2.42        2.56
+LFS-LP electron_temp                1.04        0.92        0.95        0.85
+LFS-LP jsat                         2.06        2.46        2.08        2.51
+LFS-IR q_parallel                   5.31        5.49        5.34        5.48
+HFS-LP density                      1.64        1.75        1.61        1.57
+HFS-LP electron_temp                2.30        2.44        2.00        2.14
+HFS-LP jsat                         1.05        1.23        0.99        1.20
+FHRP potential                      0.85        0.81        0.89        0.86
+FHRP mach_number                    2.78        2.73        2.70        2.65
+LFS-LP potential                    1.71        1.71        1.80        1.77
+HFS-LP potential                    2.48        2.39        2.71        2.62
+LFS-LP current                      2.76        2.72        2.72        2.70
+HFS-LP current                      3.73        3.93        3.78        3.95
+mean of 12 profiles                 1.73        1.82        1.70        1.78
+mean of 6 drift observables         2.39        2.38        2.43        2.43

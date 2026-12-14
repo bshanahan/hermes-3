@@ -1,0 +1,54 @@
+t57_audit/limw_fwd: 2962 regular faces between tube neighbours (of 6882 interior faces)
+   electron heating 62 kW; sum of |energy flow| over the faces [kW]
+   faces                              number     total  temperature    density   mismatch   median |n_L - n_R| / n
+   touching the last cell of a tube      107      19.9         16.7       36.6       35.8   0.1497
+   one cell further                      104       3.9          0.5        4.2        4.1   0.0158
+   two cells further                     136       0.7          0.6        0.9        0.9   0.0068
+   3 to 5 cells from the end             407       1.4          1.2        1.3        1.3   0.0043
+   6 to 10                               580       5.2          4.4        7.1        6.9   0.0055
+   more than 10, open field lines       1326      59.5         13.0       62.0       60.7   0.0008
+   closed field lines                    302     255.6          8.7      262.9      257.6   0.0007
+   all                                  2962     346.2         45.2      375.1      367.4   0.0018
+   net heat that the mismatch part puts into cells [kW] (positive: heats):
+      last cell of a tube            162 cells  net  -12.46 kW   heating  11.69 kW   cooling  24.15 kW
+      second                         161 cells  net  +15.59 kW   heating  26.39 kW   cooling  10.80 kW
+      third                          160 cells  net   -2.48 kW   heating   0.72 kW   cooling   3.20 kW
+      4th to 6th                     472 cells  net   -1.01 kW   heating   0.38 kW   cooling   1.38 kW
+      further, open field lines     2236 cells  net   +0.36 kW   heating  56.66 kW   cooling  56.30 kW
+      closed field lines             364 cells  net   +0.00 kW   heating 200.54 kW   cooling 200.54 kW
+t57_audit/fineO: 5617 regular faces between tube neighbours (of 12835 interior faces)
+   electron heating 62 kW; sum of |energy flow| over the faces [kW]
+   faces                              number     total  temperature    density   mismatch   median |n_L - n_R| / n
+   touching the last cell of a tube       92      18.5         18.4       36.9       36.1   0.0913
+   one cell further                       91       3.0          0.3        3.1        3.1   0.0079
+   two cells further                     117       0.7          0.2        0.8        0.8   0.0030
+   3 to 5 cells from the end             396       1.0          1.0        1.2        1.2   0.0015
+   6 to 10                               639       4.4          3.0        4.9        4.8   0.0023
+   more than 10, open field lines       3675      34.6         10.7       35.5       34.8   0.0004
+   closed field lines                    607     186.1         19.4      174.9      171.4   0.0001
+   all                                  5617     248.4         53.1      257.3      252.1   0.0005
+   net heat that the mismatch part puts into cells [kW] (positive: heats):
+      last cell of a tube            162 cells  net  -18.75 kW   heating   8.66 kW   cooling  27.41 kW
+      second                         162 cells  net  +20.07 kW   heating  28.24 kW   cooling   8.16 kW
+      third                          162 cells  net   -0.80 kW   heating   1.11 kW   cooling   1.91 kW
+      4th to 6th                     480 cells  net   -0.74 kW   heating   0.41 kW   cooling   1.14 kW
+      further, open field lines     4905 cells  net   +0.22 kW   heating  32.46 kW   cooling  32.24 kW
+      closed field lines             724 cells  net   -0.00 kW   heating 147.11 kW   cooling 147.11 kW
+t57_audit/limw_rev: 2962 regular faces between tube neighbours (of 6882 interior faces)
+   electron heating 62 kW; sum of |energy flow| over the faces [kW]
+   faces                              number     total  temperature    density   mismatch   median |n_L - n_R| / n
+   touching the last cell of a tube      107      20.8         39.5       60.3       59.2   0.0939
+   one cell further                      104       2.1          0.2        2.2        2.2   0.0079
+   two cells further                     136       0.8          0.2        1.0        1.0   0.0062
+   3 to 5 cells from the end             407       2.0          0.7        2.0        2.0   0.0026
+   6 to 10                               580       5.6          1.6        6.0        5.9   0.0038
+   more than 10, open field lines       1326      44.5          9.6       47.4       46.3   0.0007
+   closed field lines                    302     160.3          5.4      163.4      160.1   0.0006
+   all                                  2962     236.2         57.3      282.3      276.5   0.0015
+   net heat that the mismatch part puts into cells [kW] (positive: heats):
+      last cell of a tube            162 cells  net  -42.88 kW   heating   8.17 kW   cooling  51.05 kW
+      second                         161 cells  net  +43.81 kW   heating  51.40 kW   cooling   7.59 kW
+      third                          160 cells  net   -0.44 kW   heating   0.89 kW   cooling   1.32 kW
+      4th to 6th                     472 cells  net   -0.52 kW   heating   0.81 kW   cooling   1.33 kW
+      further, open field lines     2236 cells  net   +0.03 kW   heating  40.74 kW   cooling  40.71 kW
+      closed field lines             364 cells  net   +0.00 kW   heating 119.63 kW   cooling 119.63 kW

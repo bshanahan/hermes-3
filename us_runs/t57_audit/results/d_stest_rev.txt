@@ -1,0 +1,21 @@
+                              own speeds sound speed electron sp own speeds,
+FHRP density                        0.63        0.65        0.62        0.65
+FHRP electron_temp                  0.22        0.22        0.22        0.22
+FHRP jsat                           1.13        1.12        1.15        1.12
+TS density                          1.11        1.12        1.11        1.12
+TS electron_temp                    1.70        1.70        1.68        1.69
+LFS-LP density                      2.06        1.72        1.66        1.72
+LFS-LP electron_temp                1.11        1.04        1.06        1.05
+LFS-LP jsat                         2.49        2.09        1.95        2.11
+LFS-IR q_parallel                   5.58        5.62        5.58        5.63
+HFS-LP density                      1.50        1.33        1.25        1.33
+HFS-LP electron_temp                1.68        1.37        1.38        1.36
+HFS-LP jsat                         2.40        2.09        2.18        2.09
+FHRP potential                      1.26        1.19        1.20        1.19
+FHRP mach_number                    4.29        4.33        4.27        4.34
+LFS-LP potential                    2.14        1.91        1.89        1.90
+HFS-LP potential                    2.24        2.03        1.97        2.02
+LFS-LP current                      2.71        2.70        2.50        2.69
+HFS-LP current                      3.52        3.27        3.24        3.28
+mean of 12 profiles                 1.80        1.67        1.65        1.67
+mean of 6 drift observables         2.69        2.57        2.51        2.57

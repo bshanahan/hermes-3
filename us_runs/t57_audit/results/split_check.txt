@@ -1,0 +1,7 @@
+t57_audit/schk_off against t57_audit/pchk_lim_v30: 480 numeric arrays identical; different: none
+EXPERIMENT: electron pressure flux with the density part of the dissipation at the wave speed of the d+ density equation
+t57_audit/schk_on: electron pressure equation, C++ against numpy (residual / advection term)
+   density part of the dissipation at the ion speed (density Ne ): 1.2e-14
+   density part of the dissipation at the ion speed (density Nd+): 1.2e-14
+   standard flux:                                                  2.4e-01
+   the two fluxes differ by 24 % of the standard advection term

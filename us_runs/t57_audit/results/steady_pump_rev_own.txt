@@ -1,0 +1,2 @@
+t57_audit/limw_rev     t 2470 ms (21 outputs) | change over last 25 ms: n 1.6e-05 Te 4.0e-06 Ti 3.0e-06 | heating 124.0 kW | Ee_sheath -45.5 Ei_sheath -43.6 Rd+_ex -13.2 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 1.5 Ed_target_refl -16.2
+t57_audit/pumpw_rev    t 2640 ms (35 outputs) | change over last 25 ms: n 2.0e-05 Te 4.9e-06 Ti 2.3e-06 | heating 119.4 kW | Ee_sheath -45.5 Ei_sheath -45.1 Rd+_ex -11.8 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 1.4 Ed_target_refl -15.4

@@ -1,0 +1,16 @@
+  nx = 400, ny = 600
+129
+Traceback (most recent call last):
+  File "/home/shanahan/hermes-3-unstructured/us_runs/t57_audit/steady.py", line 13, in <module>
+    d = c.load(run)
+        ^^^^^^^^^^^
+  File "/home/shanahan/hermes-3-unstructured/us_runs/tcvx21/compare.py", line 91, in load
+    Ni = r("Nd+", True)[it]; Vi = r("Vd+", True)[it]; Ti = r("Td+", True)[it]; Te = r("Te", True)[it]
+         ^^^^^^^^^^^^^^
+  File "/home/shanahan/hermes-3-unstructured/us_runs/../tools/unstructured/usdata.py", line 31, in __call__
+    a = self.raw(name)
+        ^^^^^^^^^^^^^^
+  File "/home/shanahan/hermes-3-unstructured/us_runs/../tools/unstructured/usdata.py", line 27, in raw
+    return a[:, self.g["storage_index"]]
+           ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 694 is out of bounds for axis 1 with size 128

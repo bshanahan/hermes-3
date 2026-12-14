@@ -1,0 +1,21 @@
+                               reference
+FHRP density                        0.62
+FHRP electron_temp                  0.22
+FHRP jsat                           1.15
+TS density                          1.11
+TS electron_temp                    1.68
+LFS-LP density                      1.66
+LFS-LP electron_temp                1.06
+LFS-LP jsat                         1.95
+LFS-IR q_parallel                   5.58
+HFS-LP density                      1.25
+HFS-LP electron_temp                1.38
+HFS-LP jsat                         2.18
+FHRP potential                      1.20
+FHRP mach_number                    4.27
+LFS-LP potential                    1.89
+HFS-LP potential                    1.97
+LFS-LP current                      2.50
+HFS-LP current                      3.24
+mean of 12 profiles                 1.65
+mean of 6 drift observables         2.51

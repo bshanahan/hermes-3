@@ -1,0 +1,24 @@
+  out["mean of 6 drift observables"] = float(np.nanmean([out["%s %s" % k] for k in DRIFT]))
+t57_audit/structL (structured): t = 20775.5 ms | midplane row Z = 0.007 m | either side of the separatrix: n_e 6.69e+18 / 6.34e+18 m^-3, Te 36.5 / 32.5 eV, Ti 65.8 / 60.3 eV
+t57_audit/structLs (structured): t = 28178.6 ms | midplane row Z = 0.007 m | either side of the separatrix: n_e 6.88e+18 / 6.50e+18 m^-3, Te 36.3 / 32.3 eV, Ti 64.9 / 59.4 eV
+                             GOAT, flux  orthogonal, GOAT, one w orthogonal,
+FHRP density                        0.64        1.38        0.63        1.31
+FHRP electron_temp                  0.28        0.32        0.28        0.32
+FHRP jsat                           1.42        2.54        1.46        2.36
+TS density                          0.66        1.80        0.66        1.76
+TS electron_temp                    1.98        1.31        2.01        1.27
+LFS-LP density                      2.29       19.51        2.16       18.33
+LFS-LP electron_temp                1.48        3.50        1.62        3.46
+LFS-LP jsat                         2.78       10.99        2.73       10.56
+LFS-IR q_parallel                   6.80        3.78        6.79        3.79
+HFS-LP density                      3.14        1.96        3.18        1.99
+HFS-LP electron_temp                4.27        1.30        4.38        1.33
+HFS-LP jsat                         1.92        1.68        1.94        1.75
+FHRP potential                       nan         nan         nan         nan
+FHRP mach_number                    6.69         nan        6.68         nan
+LFS-LP potential                     nan         nan         nan         nan
+HFS-LP potential                     nan         nan         nan         nan
+LFS-LP current                       nan         nan         nan         nan
+HFS-LP current                       nan         nan         nan         nan
+mean of 12 profiles                 2.30        4.17        2.32        4.02
+mean of 6 drift observables         6.69         nan        6.68         nan

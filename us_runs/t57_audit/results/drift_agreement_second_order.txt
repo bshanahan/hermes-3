@@ -1,0 +1,6 @@
+t57_audit/limw_fwd: 3555 cells, 364 in closed flux tubes; second-order weight > 0.5 on 645 of 6882 interior faces
+E x B electron source          relative L2 difference 1.5e-14 (cells at the wall 1.4e-15, others 3.3e-14), largest difference / largest value 2.9e-15 | for scale, upwind values instead: 1.3e-01
+magnetic-drift electron source relative L2 difference 8.0e-15 (cells at the wall 4.8e-16, others 8.0e-15), largest difference / largest value 2.6e-14 | for scale, upwind values instead: 1.4e-01
+t57_audit/limw_rev: 3555 cells, 364 in closed flux tubes; second-order weight > 0.5 on 645 of 6882 interior faces
+E x B electron source          relative L2 difference 1.6e-14 (cells at the wall 9.8e-16, others 4.2e-14), largest difference / largest value 3.6e-15 | for scale, upwind values instead: 4.5e-02
+magnetic-drift electron source relative L2 difference 6.7e-15 (cells at the wall 5.5e-16, others 6.7e-15), largest difference / largest value 1.9e-14 | for scale, upwind values instead: 1.6e-01

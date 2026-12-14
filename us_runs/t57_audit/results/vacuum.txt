@@ -1,0 +1,23 @@
+  nx = 400, ny = 600
+129
+== t57_audit/sheath: 3555 cells, n_e from 3.83e+08 to 1.03e+19 m^-3
+   n_e < 1e+13:  331 cells ( 9.3 %), 19.4 % of the volume; median neutral density there 8.1e+15, median T_e 1.02 eV, psi_N 0.56 to 1.99
+   n_e < 1e+14:  532 cells (15.0 %), 29.8 % of the volume; median neutral density there 8.1e+15, median T_e 0.92 eV, psi_N 0.56 to 1.99
+   n_e < 1e+15:  738 cells (20.8 %), 36.8 % of the volume; median neutral density there 8.0e+15, median T_e 1.02 eV, psi_N 0.56 to 1.99
+   n_e < 1e+16:  983 cells (27.7 %), 43.2 % of the volume; median neutral density there 8.0e+15, median T_e 1.23 eV, psi_N 0.56 to 1.99
+   n_e < 1e+17: 1316 cells (37.0 %), 53.9 % of the volume; median neutral density there 8.1e+15, median T_e 1.69 eV, psi_N 0.56 to 1.99
+   n_e < 1e+18: 1781 cells (50.1 %), 72.7 % of the volume; median neutral density there 8.4e+15, median T_e 2.26 eV, psi_N 0.56 to 1.99
+== t57_audit/rev: 3555 cells, n_e from 1.66e+07 to 8.36e+18 m^-3
+   n_e < 1e+13:  264 cells ( 7.4 %), 15.7 % of the volume; median neutral density there 1.4e+16, median T_e 0.84 eV, psi_N 0.56 to 1.99
+   n_e < 1e+14:  429 cells (12.1 %), 25.5 % of the volume; median neutral density there 1.4e+16, median T_e 0.59 eV, psi_N 0.56 to 1.99
+   n_e < 1e+15:  572 cells (16.1 %), 31.9 % of the volume; median neutral density there 1.4e+16, median T_e 0.80 eV, psi_N 0.56 to 1.99
+   n_e < 1e+16:  719 cells (20.2 %), 37.2 % of the volume; median neutral density there 1.4e+16, median T_e 1.06 eV, psi_N 0.56 to 1.99
+   n_e < 1e+17: 1061 cells (29.8 %), 46.8 % of the volume; median neutral density there 1.5e+16, median T_e 2.03 eV, psi_N 0.56 to 1.99
+   n_e < 1e+18: 1819 cells (51.2 %), 69.2 % of the volume; median neutral density there 1.9e+16, median T_e 3.97 eV, psi_N 0.56 to 1.99
+== t55_carli/ref: 3555 cells, n_e from 1.01e+11 to 9.64e+18 m^-3
+   n_e < 1e+13:  141 cells ( 4.0 %), 10.0 % of the volume; median neutral density there 6.1e+15, median T_e 0.04 eV, psi_N 0.56 to 1.99
+   n_e < 1e+14:  299 cells ( 8.4 %), 19.0 % of the volume; median neutral density there 6.1e+15, median T_e 0.07 eV, psi_N 0.56 to 1.99
+   n_e < 1e+15:  561 cells (15.8 %), 30.5 % of the volume; median neutral density there 6.1e+15, median T_e 0.22 eV, psi_N 0.56 to 1.99
+   n_e < 1e+16: 1069 cells (30.1 %), 43.5 % of the volume; median neutral density there 6.0e+15, median T_e 1.05 eV, psi_N 0.56 to 1.99
+   n_e < 1e+17: 1386 cells (39.0 %), 58.3 % of the volume; median neutral density there 6.0e+15, median T_e 1.48 eV, psi_N 0.56 to 1.99
+   n_e < 1e+18: 1777 cells (50.0 %), 74.0 % of the volume; median neutral density there 6.2e+15, median T_e 1.85 eV, psi_N 0.56 to 1.99

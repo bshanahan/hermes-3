@@ -59,7 +59,7 @@ ROWS = [(None, r"Jacobian"),
         ("example_settings_mc", r"its solver settings and the MC limiter")]
 NOTES = {"coulomb_orig": r"identical run: no cell cools below 0.1\,eV here"}
 EXTRA = {"no_ew": lambda r: r"; within 0.1\,\%% only after %.0f\,s" % r["wall_01pct_s"]}
-BOX = dict(boxstyle="square,pad=0.08", fc="white", ec="none")
+BOX = dict(boxstyle="square,pad=0.08", fc=ps.PAPER, ec="none")
 present = [r for r in ROWS if r[0] is None or r[0] in runs]
 ROWS = [r for i, r in enumerate(present)
         if r[0] is not None or (i + 1 < len(present) and present[i + 1][0] is not None)]
@@ -84,7 +84,7 @@ for name, label in ROWS:
         t = r["wall_1pct_s"]
         color = ps.MUTED if abs(t / t_ref - 1) <= SPREAD else (ps.ORANGE if t > t_ref else ps.BLUE)
         ax.plot([t_ref, t], [y, y], color=color, lw=1.5, solid_capstyle="butt", zorder=2)
-        ax.plot([t], [y], marker="o", ms=5.5, color=color, mec="white", mew=0.8, zorder=3)
+        ax.plot([t], [y], marker="o", ms=5.5, color=color, mec=ps.PAPER, mew=0.8, zorder=3)
         fac = r"$\times%.1f$" % (t / t_ref) if t >= t_ref else r"$\times%.2f$" % (t / t_ref)
         if abs(t / t_ref - 1) <= SPREAD:
             fac = r"no change (within the run-to-run spread)"
@@ -100,12 +100,12 @@ for name, label in ROWS:
                     arrowprops=dict(arrowstyle="-|>", color=ps.ORANGE, lw=1.5, mutation_scale=8), zorder=3)
         ax.text(80, y - 0.05, r"no steady state in 1\,h (reached %.2g\,ms)" % r["t_last_ms"],
                 va="center", ha="left", fontsize=7.2, color=ps.INK,
-                bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none"))
+                bbox=dict(boxstyle="square,pad=0.1", fc=ps.PAPER, ec="none"))
     else:
         # the solver gave up
         t = r["wall_run_s"]
         ax.plot([t_ref, t], [y, y], color=ps.ORANGE, lw=1.5, solid_capstyle="butt", zorder=2)
-        ax.plot([t], [y], marker="X", ms=6.5, color=ps.ORANGE, mec="white", mew=0.6, zorder=3)
+        ax.plot([t], [y], marker="X", ms=6.5, color=ps.ORANGE, mec=ps.PAPER, mew=0.6, zorder=3)
         ax.text(t * 1.18, y, r"aborted after %.0f\,min at %.2g\,ms" % (t / 60, r["t_last_ms"]),
                 va="center", ha="left", fontsize=7.2, color=ps.INK, bbox=BOX, zorder=4)
     # effect on the steady state, in its own column

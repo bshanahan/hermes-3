@@ -1,0 +1,21 @@
+                              own speeds sound speed electron sp own speeds, sound speed electron sp
+FHRP density                        0.89        0.89        0.88        0.89        0.89        0.88
+FHRP electron_temp                  0.35        0.35        0.34        0.35        0.34        0.34
+FHRP jsat                           1.36        1.37        1.41        1.35        1.36        1.39
+TS density                          0.94        0.92        0.93        0.94        0.92        0.93
+TS electron_temp                    1.62        1.67        1.66        1.65        1.68        1.68
+LFS-LP density                      2.16        2.35        2.11        2.15        2.34        2.11
+LFS-LP electron_temp                1.04        0.92        0.96        1.02        0.92        0.94
+LFS-LP jsat                         2.06        2.46        2.34        2.06        2.46        2.33
+LFS-IR q_parallel                   5.31        5.49        5.51        5.31        5.50        5.54
+HFS-LP density                      1.64        1.75        1.76        1.63        1.76        1.73
+HFS-LP electron_temp                2.30        2.44        2.55        2.29        2.45        2.52
+HFS-LP jsat                         1.05        1.23        1.19        1.04        1.23        1.17
+FHRP potential                      0.85        0.81        0.79        0.84        0.81        0.79
+FHRP mach_number                    2.78        2.73        2.72        2.76        2.74        2.67
+LFS-LP potential                    1.71        1.71        1.66        1.71        1.71        1.66
+HFS-LP potential                    2.48        2.39        2.36        2.49        2.38        2.36
+LFS-LP current                      2.76        2.72        2.75        2.75        2.72        2.73
+HFS-LP current                      3.73        3.93        3.86        3.73        3.93        3.86
+mean of 12 profiles                 1.73        1.82        1.80        1.72        1.82        1.80
+mean of 6 drift observables         2.39        2.38        2.36        2.38        2.38        2.35

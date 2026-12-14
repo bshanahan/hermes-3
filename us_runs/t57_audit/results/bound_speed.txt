@@ -1,0 +1,3 @@
+t57_audit/geo_fwd        13.2 of 100 ms in  908 steps, 24 of them after a failure, last time step 490 units   (hard bound, bin/v33, stopped after 5.5 min)
+t57_audit/gtest_soft      7.0 of 100 ms in  392 steps, 43 of them after a failure, last time step 3351 units   (par_overshoot = 0.5, at most 240 s)
+t57_audit/gtest_none      0.0 of 100 ms in  433 steps, 32 of them after a failure, last time step 0 units   (par_overshoot = -1, at most 240 s)

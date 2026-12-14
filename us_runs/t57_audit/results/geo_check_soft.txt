@@ -1,0 +1,12 @@
+t57_audit/gtest_soft, output -1: 3555 cells, 242 at the wall or the core boundary; reference with the geometric reconstruction
+   ion density                residual / advection term (L2): cells away from the boundary 9.6e-15, cells at a boundary 2.2e-15, all 3.2e-15; for scale: first-order values instead 2.2e-01, MC limiter instead 6.3e-02, the tube reconstruction instead 1.3e-01
+   d+ pressure                residual / advection term (L2): cells away from the boundary 1.5e-14, cells at a boundary 8.4e-15, all 9.9e-15; for scale: the other reconstruction 1.2e+00
+   e pressure                 residual / advection term (L2): cells away from the boundary 2.3e-14, cells at a boundary 6.2e-14, all 3.2e-14; for scale: the other reconstruction 4.3e+00
+   ion momentum               residual / advection term (L2): cells away from the boundary 3.8e-13, cells at a boundary 1.9e-14, all 1.5e-13; for scale: boundary flux without the penalty 1.4e+00, the other reconstruction 1.0e-01
+                              the same in the 3098 cells with density above 100 floors: 1.5e-13
+t57_audit/gtest_none, output -1: 3555 cells, 242 at the wall or the core boundary; reference with the geometric reconstruction
+   ion density                residual / advection term (L2): cells away from the boundary 7.9e-15, cells at a boundary 2.4e-15, all 3.2e-15; for scale: first-order values instead 2.4e-01, MC limiter instead 6.2e-02, the tube reconstruction instead 1.7e-01
+   d+ pressure                residual / advection term (L2): cells away from the boundary 9.4e-15, cells at a boundary 8.4e-15, all 8.8e-15; for scale: the other reconstruction 1.3e+00
+   e pressure                 residual / advection term (L2): cells away from the boundary 1.2e-14, cells at a boundary 2.6e-14, all 1.6e-14; for scale: the other reconstruction 2.3e+00
+   ion momentum               residual / advection term (L2): cells away from the boundary 4.2e-13, cells at a boundary 1.6e-14, all 1.6e-13; for scale: boundary flux without the penalty 1.3e+00, the other reconstruction 1.2e-01
+                              the same in the 3096 cells with density above 100 floors: 1.6e-13

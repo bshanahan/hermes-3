@@ -1,0 +1,19 @@
+t57_audit/wtest_own: 1046 of 6882 interior faces have an irregular cell
+   d+  pressure, reference without the wave speed at irregular faces: residual / advection term 9.4e-15
+   d+  pressure, reference with it at every face:                     residual / advection term 7.5e-01
+   e   pressure, reference without the wave speed at irregular faces: residual / advection term 5.2e-14
+   e   pressure, reference with it at every face:                     residual / advection term 9.9e-01
+   state against t57_audit/limw_fwd (relative difference, cells above 1e17 m^-3):
+      Nd+  median 6.7e-04, 99th percentile 1.2e-02, largest 3.9e-02 | irregular cells: median 2.2e-03, largest 3.9e-02
+      Te   median 2.5e-03, 99th percentile 3.3e-02, largest 5.4e-02 | irregular cells: median 3.7e-03, largest 5.4e-02
+      Td+  median 5.2e-04, 99th percentile 4.1e-03, largest 1.2e-02 | irregular cells: median 6.3e-04, largest 1.2e-02
+t57_audit/wtest_one: 1046 of 6882 interior faces have an irregular cell
+   state against t57_audit/laxA (relative difference, cells above 1e17 m^-3):
+      Nd+  median 4.5e-04, 99th percentile 1.0e-02, largest 5.1e-02 | irregular cells: median 2.3e-03, largest 5.1e-02
+      Te   median 3.8e-04, 99th percentile 1.6e-03, largest 2.2e-03 | irregular cells: median 4.0e-04, largest 2.2e-03
+      Td+  median 7.4e-04, 99th percentile 2.2e-03, largest 4.0e-03 | irregular cells: median 7.8e-04, largest 4.0e-03
+t57_audit/wtest_oneC: 1046 of 6882 interior faces have an irregular cell
+   state against t57_audit/laxC (relative difference, cells above 1e17 m^-3):
+      Nd+  median 5.3e-03, 99th percentile 4.9e-02, largest 2.1e-01 | irregular cells: median 1.2e-02, largest 2.1e-01
+      Te   median 2.5e-03, 99th percentile 1.9e-02, largest 3.2e-02 | irregular cells: median 2.4e-03, largest 3.2e-02
+      Td+  median 6.0e-03, 99th percentile 2.6e-02, largest 5.6e-02 | irregular cells: median 7.1e-03, largest 5.6e-02

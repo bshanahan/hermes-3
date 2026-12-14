@@ -1,0 +1,21 @@
+                                   draft       fixed   draft rev   fixed rev
+FHRP density                        0.88        0.87        0.71        0.71
+FHRP electron_temp                  0.39        0.41        0.58        0.61
+FHRP jsat                           2.96        2.95        2.13        2.12
+TS density                          1.26        1.27        0.88        0.87
+TS electron_temp                    2.13        2.18        2.26        2.32
+LFS-LP density                      3.23        3.19        3.22        3.28
+LFS-LP electron_temp                1.88        1.95        2.57        2.66
+LFS-LP jsat                         3.43        3.42        4.28        4.34
+LFS-IR q_parallel                   7.23        7.38        6.89        6.98
+HFS-LP density                      5.67        6.16        1.24        1.26
+HFS-LP electron_temp                3.56        3.67        2.16        2.24
+HFS-LP jsat                         2.25        2.31        2.22        2.21
+FHRP potential                      0.70        0.69        0.44        0.42
+FHRP mach_number                    6.24        6.32        4.63        4.70
+LFS-LP potential                    2.39        2.39        1.74        1.72
+HFS-LP potential                    2.70        2.64        1.48        1.44
+LFS-LP current                      2.44        2.43        2.35        2.39
+HFS-LP current                      5.60        5.72        2.78        2.81
+mean of 12 profiles                 2.91        2.98        2.43        2.47
+mean of 6 drift observables         3.35        3.36        2.24        2.25

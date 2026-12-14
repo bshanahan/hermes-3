@@ -1,0 +1,9 @@
+  nx = 400, ny = 600
+129
+== wall-conforming grid, t57_audit/nodrift: 3555 cells
+   whole grid         volume 0.4743 (grid units)  neutrals 1.827e+16  plasma 5.689e+17  mean neutral density 3.852e+16 m^-3  mean n_e 1.199e+18 m^-3  median T_e 9.8 eV
+   below the X-point  volume 0.1245 (grid units)  neutrals 1.159e+16  plasma 7.260e+16  mean neutral density 9.306e+16 m^-3  mean n_e 5.830e+17 m^-3  median T_e 7.8 eV
+== orthogonal grid, t57_audit/struct: 3584 cells
+   whole grid         volume 0.1614 (grid units)  neutrals 1.844e+16  plasma 6.149e+17  mean neutral density 1.143e+17 m^-3  mean n_e 3.810e+18 m^-3  median T_e 11.8 eV
+   below the X-point  volume 0.0517 (grid units)  neutrals 1.449e+16  plasma 1.426e+17  mean neutral density 2.803e+17 m^-3  mean n_e 2.758e+18 m^-3  median T_e 8.1 eV
+below the X-point: volume ratio (wall-conforming / orthogonal) 2.41, neutral content ratio 0.80, mean neutral density ratio (orthogonal / wall-conforming) 3.01

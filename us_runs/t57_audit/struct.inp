@@ -1,0 +1,163 @@
+# AUDIT (13 Dec 2026): t38_standard/struct.inp with sheath_boundary (not sheath_boundary_simple),
+# Braginskii conduction and parallel ion viscosity; pair of t57_audit/goat_nodrift.inp
+# TCV-X21 (TCV discharge 65402, lower single null Ohmic L-mode), standard set-up of the paper
+# (tcvx21/make_std_inputs.py; settings after the SOLPS-ITER case of Carli et al., arXiv:2609.27435):
+# ORTHOGONAL hypnotoad grid 32x128. Zero-gradient core boundary; particles (core_flux, tuned by
+# struct_case.sh to the wanted boundary density) and power enter in the first cell layer
+neutral_limiter = 1.0    # diffusive neutral flux at most this fraction of n vbar/4
+electron_share = 0.75    # of the power through the core boundary
+D_perp = 0.388         # m^2/s
+chi_e = 2.142          # m^2/s
+chi_i = 0.9885         # m^2/s
+core_flux = 5.6e20     # ions/s
+power_core = 125e3     # W
+recycle = 0.99
+# 3/2 * source * volume = power: the heating goes into the first cell layer
+# inside the core boundary (0.0182 m^3 on this grid), as on the GOAT grid
+core_layer = H(1/28 - x) * H(y) * H(2*pi - y)   # first cell layer; in BOUT++ the core rows are 0 < y < 2 pi
+core_layer_volume = 0.0182   # m^3
+
+nout = 300
+timestep = 95788      # 1 ms
+MZ = 1
+
+[mesh]
+file = "tcvx21/structured8/tcvx21_32x128.grd.nc"
+extrapolate_y = false
+
+[mesh:paralleltransform]
+type = shifted
+
+[solver]
+type = snes
+pc_type = lu
+max_nonlinear_iterations = 7
+atol = 1e-6
+rtol = 1e-5
+stol = 1e-12
+maxl = 260
+matrix_free_operator = true
+lag_jacobian = 50
+jacobian_reuse = 10        # re-use the Jacobian for up to 10 steps (rebuilt after a failure)
+timestep = 0.1
+max_snes_failures = 30
+scale_vars = true
+timestep_control = threshold_nonlinear_its
+target_its = 4
+kP = 0.7
+kI = 0.3
+kD = 0.0
+diagnose = true
+
+[petsc]
+snes_type = newtonls
+ksp_type = fgmres
+pc_factor_mat_solver_type = mumps
+snes_linesearch_type = basic
+snes_ksp_ew
+
+[hermes]
+components = (d+, d, e, sheath_boundary, braginskii_collisions,
+              braginskii_ion_viscosity,
+              braginskii_friction, braginskii_heat_exchange, braginskii_thermal_force,
+              reactions, electron_force_balance, braginskii_conduction, recycling)
+Nnorm = 1e19
+Bnorm = 1
+Tnorm = 50
+
+[sheath_boundary]
+secondary_electron_coef = 0.5
+
+[d+]
+conduction_collisions_mode = braginskii
+type = evolve_density, evolve_momentum, evolve_pressure, anomalous_diffusion
+diagnose = true
+AA = 2
+charge = 1
+recycle_as = d
+anomalous_nu = 0.2
+target_recycle = true
+target_recycle_multiplier = recycle
+sol_recycle = true
+sol_recycle_multiplier = recycle
+pfr_recycle = true
+pfr_recycle_multiplier = recycle
+neutral_pump = true                  # is_pump = 1 on every radial edge cell of the grid file
+pump_recycle_multiplier = recycle
+anomalous_D = D_perp
+anomalous_chi = chi_i
+thermal_conduction = true
+kappa_limit_alpha = -1
+
+[Nd+]
+function = 0.5
+bndry_all = neumann
+source = core_flux / core_layer_volume * core_layer   # m^-3 s^-1
+
+[Pd+]
+function = 0.5 * 0.4
+bndry_all = neumann
+source = (1 - electron_share) * power_core / (1.5 * core_layer_volume) * core_layer   # Pa/s
+
+[NVd+]
+function = 0
+bndry_all = neumann
+
+[d]
+type = neutral_mixed, neutral_boundary
+AA = 2
+evolve_momentum = true
+flux_limit = neutral_limiter
+limiter_gradient_floor = 0.1
+lag_limiter_gradient = true
+diagnose = true
+neutral_boundary_sol = true
+neutral_boundary_pfr = true
+
+[Nd]
+function = 0.001     # 1e16 m^-3
+bndry_all = neumann
+
+[Pd]
+function = 0.001 * 0.06   # 3 eV
+bndry_all = neumann
+
+[NVd]
+function = 0
+bndry_all = neumann
+
+[e]
+conduction_collisions_mode = braginskii
+type = quasineutral, evolve_pressure, zero_current, anomalous_diffusion
+diagnose = true
+AA = 1/1836
+charge = -1
+anomalous_D = D_perp
+anomalous_chi = chi_e
+thermal_conduction = true
+kappa_limit_alpha = -1
+
+[Pe]
+function = 0.5 * 0.4
+bndry_all = neumann
+source = electron_share * power_core / (1.5 * core_layer_volume) * core_layer   # Pa/s
+
+[braginskii_collisions]
+electron_neutral = false
+ion_neutral = false
+neutral_neutral = false
+
+[recycling]
+species = d+
+
+[reactions]
+diagnose = true
+type = (
+        d + e -> d+ + 2e,   # Deuterium ionisation
+        d+ + e -> d,        # Deuterium recombination
+        d + d+ -> d+ + d,   # Deuterium charge exchange
+       )
+
+[braginskii_ion_viscosity]
+viscosity_collisions_mode = braginskii
+diagnose = true

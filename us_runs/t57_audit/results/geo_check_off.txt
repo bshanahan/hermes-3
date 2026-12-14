@@ -1,0 +1,6 @@
+t57_audit/gchk_v30b against t57_audit/pchk_lim_v30: 480 numeric arrays identical; different: none
+t57_audit/gchk_off2 against t57_audit/pchk_lim_v30: 480 numeric arrays identical; different: none
+t57_audit/gchk_off2 against t57_audit/gchk_off: 416 numeric arrays identical; different: ['NVd', 'NVd+', 'Nd', 'Nd+', 'Pd', 'Pd+', 'Pe', 'phi'] (largest relative difference 1.0e-09)
+t57_audit/gchk_off2 against t57_audit/gchk_v30b: 480 numeric arrays identical; different: none
+t57_audit/gchk_off3 against t57_audit/gchk_off: 416 numeric arrays identical; different: ['NVd', 'NVd+', 'Nd', 'Nd+', 'Pd', 'Pd+', 'Pe', 'phi'] (largest relative difference 1.0e-09)
+t57_audit/gchk_off3 against t57_audit/pchk_lim_v30: 480 numeric arrays identical; different: none

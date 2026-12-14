@@ -1,0 +1,15 @@
+== gchk_v36 against gchk_v35
+t57_audit/gchk_v36 against t57_audit/gchk_v35: 480 numeric arrays identical; different: none
+== gchk_v36 against pchk_lim_v30
+t57_audit/gchk_v36 against t57_audit/pchk_lim_v30: 416 numeric arrays identical; different: ['NVd', 'NVd+', 'Nd', 'Nd+', 'Pd', 'Pd+', 'Pe', 'phi'] (largest relative difference 1.0e-09)
+t57_audit/gchk_v36 against t57_audit/gchk_v35
+  Nd+   largest difference / largest value 0.0e+00   largest relative difference where Nd+ > 1e17: 0.0e+00
+  Pd+   largest difference / largest value 0.0e+00   largest relative difference where Nd+ > 1e17: 0.0e+00
+  Pe    largest difference / largest value 0.0e+00   largest relative difference where Nd+ > 1e17: 0.0e+00
+  NVd+  largest difference / largest value 0.0e+00   largest relative difference where Nd+ > 1e17: 0.0e+00
+  Nd    largest difference / largest value 0.0e+00   largest relative difference where Nd+ > 1e17: 0.0e+00
+  Pd    largest difference / largest value 0.0e+00   largest relative difference where Nd+ > 1e17: 0.0e+00
+  NVd   largest difference / largest value 0.0e+00   largest relative difference where Nd+ > 1e17: 0.0e+00
+  phi   largest difference / largest value 0.0e+00   largest relative difference where Nd+ > 1e17: 0.0e+00
+d53f8c3a9134dd546283d175653b330f  
+d53f8c3a9134dd546283d175653b330f  

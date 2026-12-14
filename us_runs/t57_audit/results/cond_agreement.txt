@@ -1,0 +1,25 @@
+t57_audit/pchk_nolim, output -1: 3555 cells, 242 of them at the wall or the core boundary; flux limit none
+   e   conduction source: relative L2 difference, interior cells 1.2e-13, cells at a boundary 4.8e-13, all 2.1e-13; largest difference / largest value 1.0e-13
+       for scale: without the vertex term 3.7e+01, without the limit 2.1e-13; faces limited below 0.9: 0 of 6882, smallest factor 1.000
+   d+  conduction source: relative L2 difference, interior cells 4.1e-13, cells at a boundary 1.6e-12, all 6.7e-13; largest difference / largest value 3.1e-13
+       for scale: without the vertex term 9.6e+01, without the limit 6.7e-13; faces limited below 0.9: 0 of 6882, smallest factor 1.000
+t57_audit/pchk_lim, output 0: 3555 cells, 242 of them at the wall or the core boundary; flux limit {'e': '0.2', 'd+': '10'}
+   e   conduction source: relative L2 difference, interior cells 1.3e-13, cells at a boundary 4.6e-13, all 1.9e-13; largest difference / largest value 1.5e-13
+       for scale: without the vertex term 4.0e+01, without the limit 3.0e+00; faces limited below 0.9: 1664 of 6882, smallest factor 0.018
+   d+  conduction source: relative L2 difference, interior cells 4.8e-13, cells at a boundary 1.3e-12, all 6.8e-13; largest difference / largest value 2.1e-13
+       for scale: without the vertex term 9.4e+01, without the limit 2.0e-01; faces limited below 0.9: 147 of 6882, smallest factor 0.032
+t57_audit/pchk_lim, output -1: 3555 cells, 242 of them at the wall or the core boundary; flux limit {'e': '0.2', 'd+': '10'}
+   e   conduction source: relative L2 difference, interior cells 1.3e-13, cells at a boundary 7.4e-13, all 2.6e-13; largest difference / largest value 2.6e-13
+       for scale: without the vertex term 4.0e+01, without the limit 3.0e+00; faces limited below 0.9: 1572 of 6882, smallest factor 0.018
+   d+  conduction source: relative L2 difference, interior cells 4.0e-13, cells at a boundary 1.9e-12, all 8.0e-13; largest difference / largest value 3.2e-13
+       for scale: without the vertex term 9.4e+01, without the limit 6.0e-02; faces limited below 0.9: 6 of 6882, smallest factor 0.800
+t57_audit/pchk_lim_rev, output 0: 3555 cells, 242 of them at the wall or the core boundary; flux limit {'e': '0.2', 'd+': '10'}
+   e   conduction source: relative L2 difference, interior cells 1.8e-13, cells at a boundary 1.2e-12, all 4.7e-13; largest difference / largest value 5.8e-13
+       for scale: without the vertex term 6.2e+01, without the limit 2.3e+01; faces limited below 0.9: 1642 of 6882, smallest factor 0.003
+   d+  conduction source: relative L2 difference, interior cells 5.3e-13, cells at a boundary 1.7e-12, all 8.9e-13; largest difference / largest value 4.8e-13
+       for scale: without the vertex term 1.2e+02, without the limit 7.3e-01; faces limited below 0.9: 429 of 6882, smallest factor 0.028
+t57_audit/pchk_lim_rev, output -1: 3555 cells, 242 of them at the wall or the core boundary; flux limit {'e': '0.2', 'd+': '10'}
+   e   conduction source: relative L2 difference, interior cells 1.8e-13, cells at a boundary 9.7e-13, all 3.8e-13; largest difference / largest value 3.1e-13
+       for scale: without the vertex term 6.2e+01, without the limit 2.3e+01; faces limited below 0.9: 1572 of 6882, smallest factor 0.003
+   d+  conduction source: relative L2 difference, interior cells 4.8e-13, cells at a boundary 1.8e-12, all 8.7e-13; largest difference / largest value 4.9e-13
+       for scale: without the vertex term 1.2e+02, without the limit 9.2e-02; faces limited below 0.9: 290 of 6882, smallest factor 0.761

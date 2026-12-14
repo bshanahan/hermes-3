@@ -55,7 +55,7 @@ for src, name, color, ls, label in RUNS:
     keep = (w > 0) & (d > 0)
     axa.plot(w[keep], d[keep], color=color, ls=ls, lw=1.3)
     if r["wall_1pct_s"] is not None:
-        axa.plot([r["wall_1pct_s"]], [1e-2], marker="o", color=color, ms=4.5, mec="white", mew=0.6, zorder=5)
+        axa.plot([r["wall_1pct_s"]], [1e-2], marker="o", color=color, ms=4.5, mec=ps.PAPER, mew=0.6, zorder=5)
     t, dt, ok = steps(r["run"])
     axb.plot(1e3 * (t[ok] - (t[0] - dt[0])), dt[ok], color=color, ls=ls, lw=1.1)
     if label:

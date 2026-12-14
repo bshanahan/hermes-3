@@ -1,0 +1,13 @@
+TCV GOAT grid, faces between tube neighbours: cross-field distance between the two cell centres / length of the face
+   all                                   3474 faces: median 0.0000, 90th pct 0.000, max 0.34; above 0.02:  7.2 %, above 0.1:  5.8 %
+   a triangle on one side                 299 faces: median 0.1347, 90th pct 0.167, max 0.34; above 0.02: 77.3 %, above 0.1: 64.2 %
+   two quadrilaterals                    3175 faces: median 0.0000, 90th pct 0.000, max 0.33; above 0.02:  0.6 %, above 0.1:  0.3 %
+   both cells above 1e17 m^-3            2156 faces: median 0.0000, 90th pct 0.000, max 0.33; above 0.02:  6.2 %, above 0.1:  4.8 %
+   both above 1e17, two quadrilaterals   2013 faces: median 0.0000, 90th pct 0.000, max 0.14; above 0.02:  0.2 %, above 0.1:  0.1 %
+   both above 1e17, a triangle            143 faces: median 0.1401, 90th pct 0.167, max 0.33; above 0.02: 90.2 %, above 0.1: 70.6 %
+   annulus quadrilaterals                1024 faces: median 0.0000, 90th pct 0.000, max 0.00
+   annulus triangles                     2048 faces: median 0.1723, 90th pct 0.265, max 0.28
+   annulus mixed                         1232 faces: median 0.0000, 90th pct 0.130, max 0.28
+X-point (face with the smallest poloidal field): R 0.763, Z -0.415, Bp 1.2e-03 T
+triangles: 214 of 3555 cells; with ion density above 1e18: 69, of which within 5 cm of the X-point: 32, within 10 cm: 53, within 15 cm: 57
+all triangles within 10 cm of the X-point: 54; at a wall face: 54

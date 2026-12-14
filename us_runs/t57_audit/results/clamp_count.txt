@@ -1,0 +1,9 @@
+t57_audit/gchk_on: 6882 interior faces, 1046 with an irregular cell on at least one side
+   Nd+   bound acts on  335 of 1468 face states (23 %), 111 of them between cells above 1e18 m^-3; median overshoot 1.7 of the difference of the two cells
+   Pd+   bound acts on  345 of 1468 face states (24 %), 111 of them between cells above 1e18 m^-3; median overshoot 1.3 of the difference of the two cells
+   Pe    bound acts on  364 of 1468 face states (25 %), 115 of them between cells above 1e18 m^-3; median overshoot 1.2 of the difference of the two cells
+   Vd+   bound acts on  314 of 1468 face states (21 %), 73 of them between cells above 1e18 m^-3; median overshoot 2.3 of the difference of the two cells
+   Ve    bound acts on  305 of 1468 face states (21 %), 73 of them between cells above 1e18 m^-3; median overshoot 2.6 of the difference of the two cells
+   Nd    bound acts on  137 of 1468 face states ( 9 %), 43 of them between cells above 1e18 m^-3; median overshoot 0.53 of the difference of the two cells
+   Pd    bound acts on  126 of 1468 face states ( 9 %), 40 of them between cells above 1e18 m^-3; median overshoot 0.87 of the difference of the two cells
+   NVd   bound acts on  203 of 1468 face states (14 %), 54 of them between cells above 1e18 m^-3; median overshoot 1.1 of the difference of the two cells

@@ -1,0 +1,21 @@
+                               reference limiter flo sheath 3Te, reflection  walls absor n-n collisi sharpness 2     nu 0.02
+FHRP density                        0.88        0.88        0.87        0.86        0.97        0.88        0.92        0.88
+FHRP electron_temp                  0.34        0.35        0.34        0.37        0.31        0.35        0.32        0.35
+FHRP jsat                           1.41        1.41        1.38        1.41        1.49        1.41        1.48        1.44
+TS density                          0.93        0.93        0.92        0.97        0.92        0.93        0.90        0.90
+TS electron_temp                    1.66        1.66        1.93        1.46        1.82        1.66        1.86        1.64
+LFS-LP density                      2.11        2.12        2.24        2.67        1.95        2.12        1.93        2.11
+LFS-LP electron_temp                0.96        0.96        1.34        0.80        1.29        0.96        1.42        0.95
+LFS-LP jsat                         2.34        2.34        2.40        2.39        2.37        2.34        2.38        2.32
+LFS-IR q_parallel                   5.51        5.52        5.59        5.21        5.62        5.51        5.65        5.49
+HFS-LP density                      1.76        1.75        1.52        1.26        2.21        1.75        2.53        1.72
+HFS-LP electron_temp                2.55        2.55        3.36        1.74        3.28        2.54        3.50        2.50
+HFS-LP jsat                         1.19        1.19        1.10        1.00        1.37        1.18        1.46        1.13
+FHRP potential                      0.79        0.79        0.78        0.90        0.71        0.79        0.67        0.81
+FHRP mach_number                    2.72        2.71        2.63        2.32        3.09        2.72        3.10        2.65
+LFS-LP potential                    1.66        1.65        1.22        1.89        1.58        1.66        1.56        1.62
+HFS-LP potential                    2.36        2.36        1.75        2.93        1.91        2.36        1.81        2.37
+LFS-LP current                      2.75        2.75        2.57        2.70        2.82        2.75        2.82        2.50
+HFS-LP current                      3.86        3.86        3.89        3.93        3.84        3.86        3.80        3.73
+mean of 12 profiles                 1.80        1.80        1.91        1.68        1.97        1.80        2.03        1.79
+mean of 6 drift observables         2.36        2.35        2.14        2.44        2.32        2.36        2.29        2.28

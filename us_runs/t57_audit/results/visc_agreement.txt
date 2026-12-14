@@ -1,0 +1,18 @@
+t57_audit/vchk_nolim, output -1: 3555 cells, 171 at a wall face the field crosses; flux limit none; B of the run against the grid reader: 0.0e+00
+   d+ viscous momentum source: relative L2 difference, cells away from the boundary 8.2e-14, cells at such a wall face 2.0e-13, all 1.2e-13; largest difference / largest value 1.5e-13
+       for scale, over all cells: without the wall-face term 4.0e+00, without the limit 1.2e-13, without the vertex term 7.3e+00; interior faces limited below 0.9: 0 of 6882, wall faces: 0 of 171 (smallest factor 1.0e+00)
+t57_audit/vchk_nolim, output 0: 3555 cells, 171 at a wall face the field crosses; flux limit none; B of the run against the grid reader: 0.0e+00
+   d+ viscous momentum source: relative L2 difference, cells away from the boundary 8.2e-14, cells at such a wall face 1.8e-13, all 1.2e-13; largest difference / largest value 1.2e-13
+       for scale, over all cells: without the wall-face term 4.0e+00, without the limit 1.2e-13, without the vertex term 7.3e+00; interior faces limited below 0.9: 0 of 6882, wall faces: 0 of 171 (smallest factor 1.0e+00)
+t57_audit/vchk_lim, output 0: 3555 cells, 171 at a wall face the field crosses; flux limit 0.5; B of the run against the grid reader: 0.0e+00
+   d+ viscous momentum source: relative L2 difference, cells away from the boundary 2.2e-14, cells at such a wall face 6.4e-14, all 3.4e-14; largest difference / largest value 1.0e-13
+       for scale, over all cells: without the wall-face term 1.5e+00, without the limit 7.8e+01, without the vertex term 9.8e+00; interior faces limited below 0.9: 2568 of 6882, wall faces: 165 of 171 (smallest factor 2.3e-08)
+t57_audit/vchk_lim, output -1: 3555 cells, 171 at a wall face the field crosses; flux limit 0.5; B of the run against the grid reader: 0.0e+00
+   d+ viscous momentum source: relative L2 difference, cells away from the boundary 2.5e-14, cells at such a wall face 5.6e-14, all 3.2e-14; largest difference / largest value 7.7e-14
+       for scale, over all cells: without the wall-face term 1.5e+00, without the limit 7.9e+01, without the vertex term 9.8e+00; interior faces limited below 0.9: 2582 of 6882, wall faces: 165 of 171 (smallest factor 4.1e-10)
+t57_audit/vchk_lim_rev, output 0: 3555 cells, 171 at a wall face the field crosses; flux limit 0.5; B of the run against the grid reader: 0.0e+00
+   d+ viscous momentum source: relative L2 difference, cells away from the boundary 4.5e-14, cells at such a wall face 4.4e-14, all 4.2e-14; largest difference / largest value 2.6e-14
+       for scale, over all cells: without the wall-face term 1.3e+00, without the limit 2.3e+02, without the vertex term 7.1e+00; interior faces limited below 0.9: 2696 of 6882, wall faces: 171 of 171 (smallest factor 6.6e-09)
+t57_audit/vchk_lim_rev, output -1: 3555 cells, 171 at a wall face the field crosses; flux limit 0.5; B of the run against the grid reader: 0.0e+00
+   d+ viscous momentum source: relative L2 difference, cells away from the boundary 4.5e-14, cells at such a wall face 3.3e-14, all 4.1e-14; largest difference / largest value 4.4e-14
+       for scale, over all cells: without the wall-face term 1.3e+00, without the limit 2.4e+02, without the vertex term 7.1e+00; interior faces limited below 0.9: 2706 of 6882, wall faces: 171 of 171 (smallest factor 8.9e-11)
