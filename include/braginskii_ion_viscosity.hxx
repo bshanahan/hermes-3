@@ -48,6 +48,13 @@ struct BraginskiiIonViscosity : public NamedComponent<BraginskiiIonViscosity> {
 
 private:
   BoutReal eta_limit_alpha; ///< Flux limit coefficient
+  /// Flat cells: flux-limiter factor of each face, and the solver time it belongs to
+  std::map<std::string, std::vector<BoutReal>> limiter_factor;
+  std::map<std::string, BoutReal> limiter_time;
+  /// Flat cells: lowest density (normalised) in the limiting stress eta_limit_alpha * n T
+  BoutReal eta_limit_min_density;
+  /// Flat cells: viscous momentum flux through the wall faces the field crosses
+  bool wall_flux;
   bool parallel;            ///< Include parallel viscosity (requires parallel velocity)
   bool perpendicular;       ///< Include perpendicular viscosity? (Requires phi)
   std::map<std::string, std::vector<std::string>>
@@ -77,6 +84,9 @@ private:
   Field3D Grad_par_logB;
   /// Store diagnostics for each species
   std::map<std::string, Diagnostics> diagnostics;
+  /// Flat cells, with diagnose: the parallel viscosity coefficient and the
+  /// momentum source of the parallel viscosity, for the diagnostic output
+  std::map<std::string, Field3D> all_eta_par, all_div_Pi_cipar;
 
   /// Inputs
   /// - species

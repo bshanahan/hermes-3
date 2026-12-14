@@ -2,6 +2,7 @@
 #ifndef HERMES_UNSTRUCTURED_HXX
 #define HERMES_UNSTRUCTURED_HXX
 
+#include <bout/boutexception.hxx>
 #include <bout/field3d.hxx>
 #include <bout/mesh.hxx>
 #include <bout/utils.hxx>
@@ -64,6 +65,26 @@ public:
   /// Ghost cell closing the flux tube beyond a cell that has no `prev` / `next`
   /// neighbour, or -1. Used like a guard cell when reconstructing face values.
   std::vector<int> ghost_prev, ghost_next;
+
+  /// Reconstruct along flux tubes from the actual geometry in the cells that are
+  /// not those of a structured grid? (unstructured:par_geometric)
+  bool par_geometric{false};
+  /// With par_geometric: allowed overshoot of a face state beyond the two cell values,
+  /// as a fraction of their difference (0: hard bound; < 0: no bound)
+  BoutReal par_overshoot{0.0};
+  /// Per cell, from the grid file (tools/unstructured/add_par_geometry.py):
+  /// uses the geometry? (a triangle, a cell with a triangle as tube neighbour, a
+  /// cell whose tube neighbour lies on another flux surface)
+  std::vector<int> par_irregular;
+  /// Position of the two tube neighbours and of the two tube-side faces, from the
+  /// cell centre along the poloidal field direction [m, signed]
+  std::vector<BoutReal> par_s_prev, par_s_next, par_sf_prev, par_sf_next;
+  /// psi of the two neighbours and of the two faces, minus psi of the cell
+  std::vector<BoutReal> par_dpsi_prev, par_dpsi_next, par_dpsi_fprev, par_dpsi_fnext;
+  /// df/dpsi of cell c = sum over k in [par_dptr[c], par_dptr[c+1]) of
+  /// par_dw[k] * (f[par_dcell[k]] - f[c])
+  std::vector<int> par_dptr, par_dcell;
+  std::vector<BoutReal> par_dw;
   /// interior for a real cell; core or wall for a ghost cell on that boundary; padding
   std::vector<int> kind;
 
@@ -215,6 +236,29 @@ public:
   Field3D Grad_par(const Field3D& f) const;
   /// Div(b K b.Grad(f)). No flux through boundary faces.
   Field3D Div_par_K_Grad_par(const Field3D& K, const Field3D& f) const;
+  /// Flux-limiter factor for each local face, for Div_par_K_Grad_par_limited:
+  /// 1 / (1 + |q| / q_limit), where q = K b.Grad(f) is the parallel flux at the
+  /// face and q_limit is a cell quantity (the free-streaming flux). Faces use
+  /// the harmonic mean of their two cells, so that the flux into a tenuous cell
+  /// is limited by what that cell can carry.
+  /// With `q_limit_wall`, a factor is also given for the wall faces the field
+  /// crosses (for Div_par_K_Grad_par_wall), from that limit in their cell. It is
+  /// a separate field so that a density floor used between cells need not apply
+  /// at the wall, where the flux enters one cell only.
+  std::vector<BoutReal> parallelFluxLimiter(const Field3D& K, const Field3D& f,
+                                            const Field3D& q_limit,
+                                            const Field3D* q_limit_wall = nullptr) const;
+  /// What the wall faces add to Div_par_K_Grad_par when the ghost cell of a wall
+  /// face holds a boundary value of f that differs from the cell value: the flux
+  /// K b.Grad(f) between the cell centre and the face, with K of the cell. This is
+  /// the boundary flux of FV::Div_par_K_Grad_par on field-aligned grids. It is
+  /// used for parallel viscosity (ghost value: the sheath-edge velocity).
+  /// `factor`, if given, multiplies the flux through each face.
+  Field3D Div_par_K_Grad_par_wall(const Field3D& K, const Field3D& f,
+                                  const std::vector<BoutReal>* factor = nullptr) const;
+  /// As Div_par_K_Grad_par, with the flux through each face multiplied by `factor`
+  Field3D Div_par_K_Grad_par_limited(const Field3D& K, const Field3D& f,
+                                     const std::vector<BoutReal>& factor) const;
   /// Div(a Grad_perp(f)), with `a` taken from the upwind side.
   /// Radial only by default; `isotropic` includes the poloidal part of Grad_perp.
   /// No flux through wall faces; core faces use the ghost value.
@@ -281,8 +325,22 @@ private:
   };
   std::vector<Exchange> exchanges;
 
-  /// Values of a gathered field at the two tube-direction faces of each cell
+  /// Values of a gathered field at the two tube-direction faces of each cell.
+  /// The cells of a flux tube are taken as evenly spaced and on one flux surface,
+  /// as on a structured grid. With `par_geometric`, an irregular cell instead
+  /// moves its two neighbour values onto the flux surface of its own centre
+  /// (f_nb - df/dpsi (psi_nb - psi)), limits the two one-sided gradients along
+  /// the field against each other, and takes the result to each face along the
+  /// field and then across it (+ df/dpsi (psi_face - psi)).
   void reconstruct(const Buffer& f, Buffer& at_prev, Buffer& at_next) const;
 };
+
+/// An option that has no implementation for flat cells is refused, not ignored
+inline void refuseOnFlatCells(bool is_set, const std::string& option) {
+  if (is_set and Unstructured::active()) {
+    throw BoutException("{} has no implementation for flat cells (unstructured grids)",
+                        option);
+  }
+}
 
 #endif // HERMES_UNSTRUCTURED_HXX

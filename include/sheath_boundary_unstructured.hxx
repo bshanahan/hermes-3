@@ -22,6 +22,8 @@ private:
   BoutReal Ge;                    ///< Secondary electron emission coefficient
   BoutReal gamma_e;               ///< Electron sheath heat transmission
   BoutReal gamma_i;               ///< Ion sheath heat transmission
+  bool sheath_transmission{false}; ///< Heat transmission as sheath_boundary, not gamma_e, gamma_i
+  BoutReal sheath_electron_energy; ///< Thermal energy per electron through the sheath / T_e
   BoutReal sheath_ion_polytropic; ///< Polytropic coefficient in sheath velocity
   BoutReal density_boundary_mode, pressure_boundary_mode,
       temperature_boundary_mode; ///< BC mode: 0=LimitFree, 1=ExponentialFree, 2=LinearFree

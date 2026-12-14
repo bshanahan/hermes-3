@@ -80,6 +80,28 @@ inline BoutReal limitedFaceValue(BoutReal fc, BoutReal fd, BoutReal two_g_dot_d)
   return fc + 0.5 * positive * (a + b) / (SQ(a) + SQ(b) + SQ(scale) + 1e-300);
 }
 
+/// `value` kept between `a` and `b` (overshoot = 0). With overshoot > 0 the bound is
+/// smooth: beyond the nearer of the two, an excess e becomes e r / (r + e) with
+/// r = overshoot |a - b|, so the value is unchanged between a and b, has a continuous
+/// derivative, and never leaves [min - r, max + r]. overshoot < 0: no bound
+inline BoutReal bounded(BoutReal value, BoutReal a, BoutReal b, BoutReal overshoot) {
+  if (overshoot < 0.0) {
+    return value;
+  }
+  const BoutReal lo = std::min(a, b);
+  const BoutReal hi = std::max(a, b);
+  const BoutReal room = overshoot * (hi - lo);
+  if (value > hi) {
+    const BoutReal e = value - hi;
+    return hi + e * room / (room + e);
+  }
+  if (value < lo) {
+    const BoutReal e = lo - value;
+    return lo - e * room / (room + e);
+  }
+  return value;
+}
+
 /// Value of a reconstructed field on the side of a cell given by `side`
 inline BoutReal faceValue(int side, BoutReal centre, BoutReal at_prev, BoutReal at_next) {
   return (side > 0) ? at_next : ((side < 0) ? at_prev : centre);
@@ -503,14 +525,93 @@ void Unstructured::initialise(Mesh* mesh, BoutReal rho_s0, BoutReal Bnorm) {
                "First order upwind if false")
           .withDefault<bool>(true);
 
+  us.par_geometric =
+      Options::root()["unstructured"]["par_geometric"]
+          .doc("Reconstruct face values along flux tubes from the actual geometry in the "
+               "cells that are not those of a structured grid (triangles, cells with a "
+               "triangle as tube neighbour)? Otherwise the cells of a flux tube are "
+               "taken as evenly spaced and on one flux surface everywhere; in those "
+               "cells the face values are then wrong at first order, and the "
+               "dissipative part of the advection flux does not converge. Needs a grid "
+               "file from tools/unstructured/add_par_geometry.py")
+          .withDefault<bool>(false);
+  us.par_overshoot =
+      Options::root()["unstructured"]["par_overshoot"]
+          .doc("With par_geometric: how far the state of an irregular cell at a face may "
+               "leave the interval between the values of the two cells, as a fraction of "
+               "their difference. 0: not at all (a hard bound, not differentiable); > 0: "
+               "a bound with continuous derivative; < 0: no bound")
+          .withDefault<BoutReal>(0.0);
+  int nirregular = 0;
+  if (us.par_geometric) {
+    if (!mesh->sourceHasVar("us_par_irregular")) {
+      throw BoutException("unstructured:par_geometric needs us_par_irregular etc. in "
+                          "the grid file (tools/unstructured/add_par_geometry.py)");
+    }
+    us.par_irregular = pick(getInts(mesh, "us_par_irregular", ncells), cells);
+    us.par_s_prev = pick(getReals(mesh, "us_par_s_prev", ncells, 1.0), cells);
+    us.par_s_next = pick(getReals(mesh, "us_par_s_next", ncells, 1.0), cells);
+    us.par_sf_prev = pick(getReals(mesh, "us_par_sf_prev", ncells, 1.0), cells);
+    us.par_sf_next = pick(getReals(mesh, "us_par_sf_next", ncells, 1.0), cells);
+    us.par_dpsi_prev = pick(getReals(mesh, "us_par_dpsi_prev", ncells, 1.0), cells);
+    us.par_dpsi_next = pick(getReals(mesh, "us_par_dpsi_next", ncells, 1.0), cells);
+    us.par_dpsi_fprev = pick(getReals(mesh, "us_par_dpsi_fprev", ncells, 1.0), cells);
+    us.par_dpsi_fnext = pick(getReals(mesh, "us_par_dpsi_fnext", ncells, 1.0), cells);
+    const auto all_dptr = getInts(mesh, "us_par_dptr", ncells + 1);
+    const int nstencil = std::max(all_dptr[ncells], 1);
+    const auto all_dcell = getInts(mesh, "us_par_dcell", nstencil);
+    const auto all_dw = getReals(mesh, "us_par_dw", nstencil, 1.0);
+    const std::vector<int> in_file = us.par_irregular;
+    us.par_dptr.assign(1, 0);
+    for (int c = 0; c < us.nall; c++) {
+      const int g = cells[c];
+      // Everything the cell needs must be here: the cells of its df/dpsi and a
+      // neighbour (or the ghost cell that closes the tube) on both sides
+      bool complete = us.par_irregular[c] != 0 and us.kind[c] == interior
+                      and (us.prev[c] >= 0 or us.ghost_prev[c] >= 0)
+                      and (us.next[c] >= 0 or us.ghost_next[c] >= 0)
+                      and us.par_s_prev[c] != 0.0 and us.par_s_next[c] != 0.0;
+      for (int k = all_dptr[g]; complete and k < all_dptr[g + 1]; k++) {
+        complete = local[all_dcell[k]] >= 0;
+      }
+      if (complete) {
+        for (int k = all_dptr[g]; k < all_dptr[g + 1]; k++) {
+          us.par_dcell.push_back(local[all_dcell[k]]);
+          us.par_dw.push_back(all_dw[k]);
+        }
+        if (c < us.nlocal) {
+          nirregular++;
+        }
+      } else {
+        us.par_irregular[c] = 0; // A halo cell two faces away, whose values are not used here
+      }
+      us.par_dptr.push_back(static_cast<int>(us.par_dcell.size()));
+    }
+    // The cells on both sides of every face here must be complete
+    for (int i = 0; i < us.nfaces; i++) {
+      for (const int c : {us.faceL[i], us.faceR[i]}) {
+        if (in_file[c] != 0 and us.par_irregular[c] == 0) {
+          throw BoutException("Unstructured grid: the geometry of irregular cell {} "
+                              "(us_par_*) reaches outside the halo",
+                              cells[c]);
+        }
+      }
+    }
+  }
+
   output.write("Unstructured grid: {} cells, {} ghost cells, {} faces in total; "
                "{} cells, {} halo cells and {} faces on this processor. "
                "Skew correction {} (bound: limit {}, smooth {}, {} scale, power {}). "
-               "Parallel conduction from the {} gradient\n",
+               "Parallel conduction from the {} gradient. Reconstruction along flux "
+               "tubes {}\n",
                nreal, nghost, nfaces, us.nlocal, halo.size(), us.nfaces,
                us.skew_correction ? "on" : "off", us.skew_limit, us.skew_smooth,
                us.skew_harmonic ? "per-field" : "arithmetic", us.skew_power,
-               us.parallel_correction ? "diamond" : "two-point");
+               us.parallel_correction ? "diamond" : "two-point",
+               us.par_geometric
+                   ? fmt::format("from the geometry in {} irregular cells here (overshoot {})",
+                                 nirregular, us.par_overshoot)
+                   : std::string("as on a structured grid"));
   instance = std::move(us);
 }
 
@@ -559,7 +660,26 @@ void Unstructured::reconstruct(const Buffer& f, Buffer& at_prev, Buffer& at_next
     // the equivalent guard-cell value is the reflection 2 * ghost - centre
     const bool has_m = prev[c] >= 0 or ghost_prev[c] >= 0;
     const bool has_p = next[c] >= 0 or ghost_next[c] >= 0;
-    if (second_order and kind[c] == interior and has_m and has_p) {
+    if (second_order and par_geometric and par_irregular[c] != 0) {
+      // Actual geometry (the cell has a neighbour or a closing ghost cell on both
+      // sides). A ghost cell sits on its face and holds the value there
+      BoutReal dfdpsi = 0.0;
+      for (int k = par_dptr[c]; k < par_dptr[c + 1]; k++) {
+        dfdpsi += par_dw[k] * (f[par_dcell[k]] - fc);
+      }
+      const BoutReal fm_ =
+          f[(prev[c] >= 0) ? prev[c] : ghost_prev[c]] - dfdpsi * par_dpsi_prev[c];
+      const BoutReal fp_ =
+          f[(next[c] >= 0) ? next[c] : ghost_next[c]] - dfdpsi * par_dpsi_next[c];
+      // One-sided gradients along the field, limited against each other
+      const BoutReal gl = (fm_ - fc) / par_s_prev[c];
+      const BoutReal gr = (fp_ - fc) / par_s_next[c];
+      FV::Stencil1D s{.c = 0.0, .m = -gl, .p = gr};
+      cellboundary(s);
+      const BoutReal slope = s.R - s.L;
+      at_prev[c] = fc + slope * par_sf_prev[c] + dfdpsi * par_dpsi_fprev[c];
+      at_next[c] = fc + slope * par_sf_next[c] + dfdpsi * par_dpsi_fnext[c];
+    } else if (second_order and kind[c] == interior and has_m and has_p) {
       const BoutReal fm_ = (prev[c] >= 0) ? f[prev[c]] : 2. * f[ghost_prev[c]] - fc;
       const BoutReal fp_ = (next[c] >= 0) ? f[next[c]] : 2. * f[ghost_next[c]] - fc;
       FV::Stencil1D s{.c = fc, .m = fm_, .p = fp_};
@@ -590,10 +710,22 @@ Field3D Unstructured::Div_par_mod(const Field3D& f_in, const Field3D& v_in,
       result(0, ys + L, 0) += f[R] * v[R] * flux_over_B[i] / vol[L];
       continue;
     }
-    const BoutReal fL = faceValue(sideL[i], f[L], fm[L], fp[L]);
-    const BoutReal fR = faceValue(sideR[i], f[R], fm[R], fp[R]);
-    const BoutReal vL = faceValue(sideL[i], v[L], vm[L], vp[L]);
-    const BoutReal vR = faceValue(sideR[i], v[R], vm[R], vp[R]);
+    BoutReal fL = faceValue(sideL[i], f[L], fm[L], fp[L]);
+    BoutReal fR = faceValue(sideR[i], f[R], fm[R], fp[R]);
+    BoutReal vL = faceValue(sideL[i], v[L], vm[L], vp[L]);
+    BoutReal vR = faceValue(sideR[i], v[R], vm[R], vp[R]);
+    if (par_geometric) {
+      // The state of an irregular cell stays between the values of the two cells
+      // (or near them: par_overshoot)
+      if (par_irregular[L] != 0) {
+        fL = bounded(fL, f[L], f[R], par_overshoot);
+        vL = bounded(vL, v[L], v[R], par_overshoot);
+      }
+      if (par_irregular[R] != 0) {
+        fR = bounded(fR, f[L], f[R], par_overshoot);
+        vR = bounded(vR, v[L], v[R], par_overshoot);
+      }
+    }
     const BoutReal amax = std::max({wave[L], wave[R], std::abs(v[L]), std::abs(v[R])});
     // Flux along b. The upstream state is L if b points from L to R
     const BoutReal flux = (flux_over_B[i] >= 0.0)
@@ -643,10 +775,22 @@ Field3D Unstructured::Div_par_fvv(const Field3D& f_in, const Field3D& v_in,
       result(0, ys + L, 0) += flux * flux_over_B[i] / vol[L];
       continue;
     }
-    const BoutReal fL = faceValue(sideL[i], f[L], fm[L], fp[L]);
-    const BoutReal fR = faceValue(sideR[i], f[R], fm[R], fp[R]);
-    const BoutReal vL = faceValue(sideL[i], v[L], vm[L], vp[L]);
-    const BoutReal vR = faceValue(sideR[i], v[R], vm[R], vp[R]);
+    BoutReal fL = faceValue(sideL[i], f[L], fm[L], fp[L]);
+    BoutReal fR = faceValue(sideR[i], f[R], fm[R], fp[R]);
+    BoutReal vL = faceValue(sideL[i], v[L], vm[L], vp[L]);
+    BoutReal vR = faceValue(sideR[i], v[R], vm[R], vp[R]);
+    if (par_geometric) {
+      // The state of an irregular cell stays between the values of the two cells
+      // (or near them: par_overshoot)
+      if (par_irregular[L] != 0) {
+        fL = bounded(fL, f[L], f[R], par_overshoot);
+        vL = bounded(vL, v[L], v[R], par_overshoot);
+      }
+      if (par_irregular[R] != 0) {
+        fR = bounded(fR, f[L], f[R], par_overshoot);
+        vR = bounded(vR, v[L], v[R], par_overshoot);
+      }
+    }
     const BoutReal amax = std::max({wave[L], wave[R], std::abs(v[L]), std::abs(v[R])});
     const BoutReal flux =
         (flux_over_B[i] >= 0.0)
@@ -732,6 +876,102 @@ Field3D Unstructured::Div_par_K_Grad_par(const Field3D& K_in, const Field3D& f_i
     if (R < nlocal) {
       result(0, ys + R, 0) -= flow / vol[R];
     }
+  }
+  return result;
+}
+
+std::vector<BoutReal> Unstructured::parallelFluxLimiter(const Field3D& K_in,
+                                                        const Field3D& f_in,
+                                                        const Field3D& q_limit_in,
+                                                        const Field3D* q_limit_wall_in) const {
+  std::vector<BoutReal> factor(nfaces, 1.0);
+  const Buffer K = gather(K_in);
+  const Buffer f = gather(f_in);
+  const Buffer q_limit = gather(q_limit_in);
+  const bool wall_faces = (q_limit_wall_in != nullptr);
+  const Buffer q_limit_wall = wall_faces ? gather(*q_limit_wall_in) : Buffer{};
+  for (int i = 0; i < nfaces; i++) {
+    if (wall_faces and face_kind[i] == wall and flux_over_B[i] != 0.0) {
+      // The flux of Div_par_K_Grad_par_wall, against the limit of the cell
+      const int L = faceL[i];
+      const BoutReal q =
+          std::abs(K[L] * kpar[i] * (f[faceR[i]] - f[L]) / flux_over_B[i]);
+      const BoutReal q_max = std::max(q_limit_wall[L], 0.0);
+      factor[i] = q_max / (q_max + q + 1e-30);
+      continue;
+    }
+    if (face_kind[i] != interior or flux_over_B[i] == 0.0) {
+      continue; // A face on a flux surface carries no parallel flow
+    }
+    const int L = faceL[i];
+    const int R = faceR[i];
+    // The same gradient as in Div_par_K_Grad_par
+    BoutReal gradient = kpar[i] * (f[R] - f[L]);
+    if (parallel_correction) {
+      gradient = kparn[i] * (f[R] - f[L]);
+      if (vpar[i] != 0.0) {
+        gradient += vpar[i] * vertexDifference(f, i);
+      }
+    }
+    // gradient = (magnetic flux through the face / B) * b.Grad(f)
+    const BoutReal q = std::abs(0.5 * (K[L] + K[R]) * gradient / flux_over_B[i]);
+    const BoutReal qL = std::max(q_limit[L], 0.0);
+    const BoutReal qR = std::max(q_limit[R], 0.0);
+    const BoutReal q_max = 2.0 * qL * qR / std::max(qL + qR, 1e-30);
+    factor[i] = q_max / (q_max + q + 1e-30);
+  }
+  return factor;
+}
+
+Field3D Unstructured::Div_par_K_Grad_par_limited(const Field3D& K_in, const Field3D& f_in,
+                                                 const std::vector<BoutReal>& factor) const {
+  ASSERT1(static_cast<int>(factor.size()) == nfaces);
+  Field3D result{zeroFrom(f_in)};
+  const Buffer K = gather(K_in);
+  const Buffer f = gather(f_in);
+  for (int i = 0; i < nfaces; i++) {
+    if (face_kind[i] != interior) {
+      continue;
+    }
+    const int L = faceL[i];
+    const int R = faceR[i];
+    BoutReal gradient = kpar[i] * (f[R] - f[L]);
+    if (parallel_correction) {
+      gradient = kparn[i] * (f[R] - f[L]);
+      if (vpar[i] != 0.0) {
+        gradient += vpar[i] * vertexDifference(f, i);
+      }
+    }
+    const BoutReal flow = factor[i] * 0.5 * (K[L] + K[R]) * gradient; // Into L
+    if (L < nlocal) {
+      result(0, ys + L, 0) += flow / vol[L];
+    }
+    if (R < nlocal) {
+      result(0, ys + R, 0) -= flow / vol[R];
+    }
+  }
+  return result;
+}
+
+Field3D Unstructured::Div_par_K_Grad_par_wall(const Field3D& K_in, const Field3D& f_in,
+                                              const std::vector<BoutReal>* factor) const {
+  ASSERT1(factor == nullptr or static_cast<int>(factor->size()) == nfaces);
+  Field3D result{zeroFrom(f_in)};
+  const Buffer K = gather(K_in);
+  const Buffer f = gather(f_in);
+  for (int i = 0; i < nfaces; i++) {
+    if (face_kind[i] != wall) {
+      continue;
+    }
+    const int L = faceL[i]; // The cell; faceR is its ghost, which holds the value at the face
+    if (L >= nlocal) {
+      continue;
+    }
+    BoutReal flow = K[L] * kpar[i] * (f[faceR[i]] - f[L]); // Into L
+    if (factor != nullptr) {
+      flow *= (*factor)[i];
+    }
+    result(0, ys + L, 0) += flow / vol[L];
   }
   return result;
 }

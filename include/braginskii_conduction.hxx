@@ -58,6 +58,13 @@ private:
       all_kappa_coefficient; ///< Leading numerical coefficient in parallel heat flux
                              ///< calculation
   std::map<std::string, BoutReal> all_kappa_limit_alpha; ///< Flux limit if >0
+  /// Flat cells: flux-limiter factor of each face, and the solver time it belongs to
+  /// Flat cells: divergence of the conducted heat flux, for the diagnostic output
+  std::map<std::string, Field3D> all_energy_source;
+  std::map<std::string, std::vector<BoutReal>> all_limiter_factor;
+  std::map<std::string, BoutReal> all_limiter_time;
+  /// Flat cells: lowest density (normalised) in the free-streaming flux of the limiter
+  std::map<std::string, BoutReal> all_kappa_limit_min_density;
   std::map<std::string, Field3D>
       all_flow_ylow_conduction; ///< Conduction energy flow diagnostics
   /// Save more diagnostics?

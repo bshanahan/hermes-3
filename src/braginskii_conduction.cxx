@@ -30,7 +30,7 @@ using bout::globals::mesh;
 BraginskiiConduction::BraginskiiConduction(const std::string& name, Options& alloptions,
                                            Solver*)
     : NamedComponent(name, {readOnly("species:{sp}:{input_vars}"),
-                            readIfSet("fields:Apar_flutter"),
+                            readIfSet("fields:Apar_flutter"), readIfSet("time"),
                             readWrite("species:{sp}:{output_vars}")}) {
 
   // Get settings for each species
@@ -83,6 +83,14 @@ BraginskiiConduction::BraginskiiConduction(const std::string& name, Options& all
             .doc("Flux limiter factor. < 0 means no limit. Typical is 0.2 "
                  "for electrons, 1 for ions.")
             .withDefault(-1.0);
+    all_kappa_limit_min_density[name] =
+        options["kappa_limit_min_density"]
+            .doc("Flat cells only: density [m^-3] below which the free-streaming flux "
+                 "of the limiter stops falling with density. In near-vacuum cells the "
+                 "limit otherwise cuts the cell off thermally and its temperature is "
+                 "set by nothing the solver can resolve. 0 = no such floor.")
+            .withDefault(0.0)
+        / get<BoutReal>(alloptions["units"]["inv_meters_cubed"]);
     all_conduction_collisions_mode[name] =
         options["conduction_collisions_mode"]
             .doc("Can be multispecies: all collisions, or "
@@ -273,7 +281,15 @@ void BraginskiiConduction::transform_impl(GuardedOptions& state) {
     // Note: Coefficient is slightly different for electrons (3.16) and ions (3.9)
     kappa_par = kappa_coefficient * Pfloor * tau / AA;
 
-    if (kappa_limit_alpha > 0.0) {
+    // Flat cells: the limit is applied to the heat flux through each face (below),
+    // with the gradient in the limiter taken when the solver time advances.
+    // Limiting kappa in the cells leaves it unlimited wherever the cell-centred
+    // gradient passes through zero, and next to the wall, where the unlimited flux
+    // is orders of magnitude above free streaming, the saturated flux reverses
+    // within a tiny temperature difference: Newton iterations do not converge.
+    const bool limit_on_faces = Unstructured::active() and (kappa_limit_alpha > 0.0);
+
+    if ((kappa_limit_alpha > 0.0) and !limit_on_faces) {
       /*
        * Flux limiter, as used in SOLPS.
        *
@@ -330,8 +346,29 @@ void BraginskiiConduction::transform_impl(GuardedOptions& state) {
 
     if (Unstructured::active()) {
       // No conduction through boundary faces: the sheath sets that heat flux
-      add(species["energy_source"],
-          Unstructured::get().Div_par_K_Grad_par(kappa_par, T));
+      if (limit_on_faces) {
+        // q = q_SH / (1 + |q_SH| / q_fl) with the free-streaming flux
+        // q_fl = alpha n T sqrt(T / m). Note: kappa_par (saved) is the unlimited value.
+        // The factor 1 / (1 + |q_SH| / q_fl) of each face is kept while the solver
+        // works on one time step (as neutral_mixed:lag_limiter_gradient does), so
+        // the flux is linear in T within a step; a steady state has the full limit.
+        const BoutReal solve_time =
+            state.isSet("time") ? get<BoutReal>(state["time"]) : 0.0;
+        auto& factor = all_limiter_factor[name];
+        if (factor.empty() or !state.isSet("time")
+            or (solve_time != all_limiter_time[name])) {
+          const Field3D Tpos = floor(T, 0.0);
+          const Field3D q_fl = kappa_limit_alpha * floor(N, all_kappa_limit_min_density[name])
+                               * Tpos * sqrt(Tpos / AA);
+          factor = Unstructured::get().parallelFluxLimiter(kappa_par, T, q_fl);
+          all_limiter_time[name] = solve_time;
+        }
+        all_energy_source[name] =
+            Unstructured::get().Div_par_K_Grad_par_limited(kappa_par, T, factor);
+      } else {
+        all_energy_source[name] = Unstructured::get().Div_par_K_Grad_par(kappa_par, T);
+      }
+      add(species["energy_source"], all_energy_source[name]);
       flow_ylow_conduction = zeroFrom(T); // Diagnostic not available
     } else if (use_petsc_operator) {
       // Petsc can be used to calculate the divergence of the heat flux
@@ -394,6 +431,20 @@ void BraginskiiConduction::outputVars(Options& state) {
                     {"long_name", "collision frequency for conduction"},
                     {"species", name},
                     {"source", "evolve_pressure"}});
+
+    if (all_energy_source.count(name) != 0) {
+      // Flat cells: the divergence of the conducted heat flux as it entered the
+      // energy equation (with the flux limit, if one is set)
+      set_with_attrs(state[std::string("E") + name + std::string("_cond")],
+                     all_energy_source[name],
+                     {{"time_dimension", "t"},
+                      {"units", "W / m^3"},
+                      {"conversion", Pnorm * Omega_ci},
+                      {"standard_name", "energy source"},
+                      {"long_name", name + " energy source due to parallel conduction"},
+                      {"species", name},
+                      {"source", "braginskii_conduction"}});
+    }
 
     set_with_attrs(state[fmt::format("ef{}_cond_ylow", name)], flow_ylow_conduction,
                    {{"time_dimension", "t"},

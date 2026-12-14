@@ -27,6 +27,7 @@
 #include "../include/component.hxx"
 #include "../include/div_ops.hxx"
 #include "../include/hermes_utils.hxx"
+#include "../include/unstructured.hxx"
 
 using bout::globals::mesh;
 
@@ -44,6 +45,7 @@ BraginskiiIonViscosity::BraginskiiIonViscosity(const std::string& name,
               readWrite("species:{non_electrons}:momentum_source"),
               readWrite("species:{non_electrons}:energy_source"),
               readWrite("fields:DivJextra"),
+              readIfSet("time"),
           }) {
   auto& options = alloptions[name];
 
@@ -52,6 +54,13 @@ BraginskiiIonViscosity::BraginskiiIonViscosity(const std::string& name,
   eta_limit_alpha = options["eta_limit_alpha"]
                         .doc("Viscosity flux limiter coefficient. <0 = turned off")
                         .withDefault(-1.0);
+
+  eta_limit_min_density =
+      options["eta_limit_min_density"]
+          .doc("Flat cells only: density [m^-3] below which the limiting stress stops "
+               "falling with density (see kappa_limit_min_density). 0 = no such floor.")
+          .withDefault(0.0)
+      / get<BoutReal>(alloptions["units"]["inv_meters_cubed"]);
 
   diagnose =
       options["diagnose"].doc("Output additional diagnostics?").withDefault<bool>(false);
@@ -89,6 +98,13 @@ BraginskiiIonViscosity::BraginskiiIonViscosity(const std::string& name,
                                 "frequency modification to viscosity")
                            .withDefault(2.0);
 
+  wall_flux = options["wall_flux"]
+                  .doc("Flat-cell (unstructured) grids: include the viscous momentum flux "
+                       "through the wall faces that the field crosses, from the difference "
+                       "between the cell velocity and the sheath-edge velocity? This is what "
+                       "the operator does on field-aligned grids.")
+                  .withDefault<bool>(false);
+
   viscous_heating = options["viscous_heating"]
                         .doc("Include viscous heating? Can be turned off to make start "
                              "of simulations (possibly) less violent.")
@@ -96,6 +112,10 @@ BraginskiiIonViscosity::BraginskiiIonViscosity(const std::string& name,
 
   density_floor = options["density_floor"].doc("Minimum density floor").withDefault(1e-7);
 
+  if (perpendicular and Unstructured::active()) {
+    throw BoutException("braginskii_ion_viscosity: only the parallel part is available on flat-cell "
+                        "(unstructured) grids; set perpendicular = false");
+  }
   if (perpendicular) {
     // Read curvature vector
     try {
@@ -147,7 +167,14 @@ BraginskiiIonViscosity::BraginskiiIonViscosity(const std::string& name,
 
   Bxy = coord->Bxy();
   sqrtB = sqrt(Bxy);
-  Grad_par_logB = Grad_par(log(Bxy));
+  // Flat cells: the derivative along the field comes from the cell faces
+  if (Unstructured::active()) {
+    Field3D logB{emptyFrom(Field3D{0.0})};
+    logB = log(Bxy);
+    Grad_par_logB = Unstructured::get().Grad_par(logB);
+  } else {
+    Grad_par_logB = Grad_par(log(Bxy));
+  }
 }
 
 void BraginskiiIonViscosity::transform_impl(GuardedOptions& state) {
@@ -275,25 +302,77 @@ void BraginskiiIonViscosity::transform_impl(GuardedOptions& state) {
 
       const Field3DParallel V = get<Field3D>(species["velocity"]);
 
-      if (eta_limit_alpha > 0.) {
+      // Flat cells: the limit is applied to the viscous flux through each face
+      // (below), for the reason given in braginskii_conduction.cxx
+      const bool limit_on_faces = Unstructured::active() and (eta_limit_alpha > 0.);
+
+      if ((eta_limit_alpha > 0.) and !limit_on_faces) {
         // SOLPS-style flux limiter
         // Values of alpha ~ 0.5 typically
 
-        const Field3D q_cl = eta * Grad_par(V);   // Collisional value
+        // Collisional value
+        const Field3D q_cl =
+            eta * (Unstructured::active() ? Unstructured::get().Grad_par(V) : Grad_par(V));
         const Field3D q_fl = eta_limit_alpha * P; // Flux limit
 
         eta = eta / (1. + abs(q_cl / q_fl));
       }
 
-      eta.applyBoundary("neumann");
-      mesh->communicate(eta);
-      eta.applyParallelBoundary("parallel_neumann_o2");
+      if (!Unstructured::active()) {
+        eta.applyBoundary("neumann");
+        mesh->communicate(eta);
+        eta.applyParallelBoundary("parallel_neumann_o2");
+      }
 
       // This term is the parallel flow part of
       // -(2/3) B^(3/2) Grad_par(Pi_ci / B^(3/2))
 
       Field3D div_Pi_cipar;
-      if (mesh->isFci()) {
+      if (Unstructured::active()) {
+        // Flat cells: the same operator through the cell faces. The viscous
+        // momentum flux through the wall faces the field crosses is included
+        // with wall_flux = true (as on field-aligned grids); none through core faces.
+        const auto& us = Unstructured::get();
+        if (limit_on_faces) {
+          // The flux of this operator is
+          //   (eta / sqrt(B)) * (Grad_par(V) + V Grad_par(log B) / 2),
+          // i.e. -(2/3) of the parallel stress / sqrt(B): limited to eta_limit_alpha * P.
+          // The limiter factor of each face is kept while the solver works on one
+          // time step (see braginskii_conduction.cxx)
+          const Field3D K = eta / Bxy;
+          const Field3D f = sqrtB * V;
+          const BoutReal solve_time =
+              state.isSet("time") ? get<BoutReal>(state["time"]) : 0.0;
+          auto& factor = limiter_factor[species_name];
+          if (factor.empty() or !state.isSet("time")
+              or (solve_time != limiter_time[species_name])) {
+            const Field3D q_fl = eta_limit_alpha * floor(N, eta_limit_min_density)
+                                 * floor(T, 0.0) / sqrtB;
+            // Wall faces: the limit of the cell itself, without the density floor,
+            // as on field-aligned grids (eta limited in the cell, then copied to
+            // the boundary). With the floor, a near-vacuum cell at the wall would
+            // receive a momentum flux far above what its ions can carry.
+            const Field3D q_fl_wall =
+                eta_limit_alpha * floor(N, 0.0) * floor(T, 0.0) / sqrtB;
+            factor = us.parallelFluxLimiter(K, f, q_fl, wall_flux ? &q_fl_wall : nullptr);
+            limiter_time[species_name] = solve_time;
+          }
+          div_Pi_cipar = sqrtB * us.Div_par_K_Grad_par_limited(K, f, factor);
+          if (wall_flux) {
+            div_Pi_cipar += sqrtB * us.Div_par_K_Grad_par_wall(K, f, &factor);
+          }
+        } else {
+          div_Pi_cipar = sqrtB * us.Div_par_K_Grad_par(eta / Bxy, sqrtB * V);
+          if (wall_flux) {
+            div_Pi_cipar += sqrtB * us.Div_par_K_Grad_par_wall(eta / Bxy, sqrtB * V);
+          }
+        }
+        us.zeroGhosts(div_Pi_cipar);
+        if (diagnose) {
+          all_eta_par[species_name] = eta;
+          all_div_Pi_cipar[species_name] = div_Pi_cipar;
+        }
+      } else if (mesh->isFci()) {
         Field3D dummy;
         div_Pi_cipar = sqrtB * Div_par_K_Grad_par_mod(eta / Bxy, sqrtB * V, dummy, true);
       } else {
@@ -307,7 +386,10 @@ void BraginskiiIonViscosity::transform_impl(GuardedOptions& state) {
       }
 
       // Parallel ion stress tensor component
-      Pi_cipar = -0.96 * P * tau * bounce_factor * (2. * Grad_par(V) + V * Grad_par_logB);
+      Pi_cipar =
+          -0.96 * P * tau * bounce_factor
+          * (2. * (Unstructured::active() ? Unstructured::get().Grad_par(V) : Grad_par(V))
+             + V * Grad_par_logB);
       // Could also be written as:
       // Pi_cipar = -0.96*Pi*tau*2.*Grad_par(sqrt(Bxy)*Vi)/sqrt(Bxy);
 
@@ -410,6 +492,29 @@ void BraginskiiIonViscosity::outputVars(Options& state) {
     auto Tnorm = get<BoutReal>(state["Tnorm"]);
     auto Omega_ci = get<BoutReal>(state["Omega_ci"]);
     BoutReal Pnorm = SI::qe * Tnorm * Nnorm; // Pressure normalisation
+
+    // Flat cells: coefficient and momentum source of the parallel viscosity
+    for (const auto& it : all_div_Pi_cipar) {
+      const std::string& species_name = it.first;
+      auto Cs0 = get<BoutReal>(state["Cs0"]);
+      set_with_attrs(state[std::string("eta_par_") + species_name],
+                     all_eta_par.at(species_name),
+                     {{"time_dimension", "t"},
+                      {"units", "Pa s"},
+                      {"conversion", Pnorm / Omega_ci},
+                      {"long_name", species_name + " parallel viscosity"},
+                      {"species", species_name},
+                      {"source", "ion_viscosity"}});
+      set_with_attrs(state[std::string("SNV") + species_name + std::string("_visc")],
+                     it.second,
+                     {{"time_dimension", "t"},
+                      {"units", "kg m^-2 s^-2"},
+                      {"conversion", SI::Mp * Nnorm * Cs0 * Omega_ci},
+                      {"long_name",
+                       species_name + " momentum source due to parallel viscosity"},
+                      {"species", species_name},
+                      {"source", "ion_viscosity"}});
+    }
 
     for (const auto& it : diagnostics) {
       const std::string& species_name = it.first;

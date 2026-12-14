@@ -66,6 +66,26 @@ SheathBoundaryUnstructured::SheathBoundaryUnstructured(std::string name,
                 .withDefault(3.5);
   gamma_i =
       options["gamma_i"].doc("Ion sheath heat transmission coefficient").withDefault(3.5);
+  const auto transmission =
+      options["heat_transmission"]
+          .doc("Heat carried through the sheath. 'prescribed': gamma_e T_e per electron "
+               "and gamma_i T_i per ion, as sheath_boundary_simple. 'sheath': as "
+               "sheath_boundary: each electron carries 2 T_e / (1 - "
+               "secondary_electron_coef) plus the potential drop of the sheath, each ion "
+               "its enthalpy 2.5 T_i and its kinetic energy; gamma_e and gamma_i are "
+               "not used")
+          .withDefault<std::string>("prescribed");
+  if (transmission != "prescribed" and transmission != "sheath") {
+    throw BoutException("heat_transmission must be 'prescribed' or 'sheath', not '{}'",
+                        transmission);
+  }
+  sheath_transmission = (transmission == "sheath");
+  sheath_electron_energy =
+      options["sheath_electron_energy"]
+          .doc("With heat_transmission = sheath: thermal energy that each electron takes "
+               "through the sheath, in units of T_e, besides the potential drop. Default "
+               "2 / (1 - secondary_electron_coef), as sheath_boundary")
+          .withDefault(2.0 / (1.0 - std::min(Ge, 0.999)));
   sheath_ion_polytropic = options["sheath_ion_polytropic"]
                               .doc("Ion polytropic coefficient in Bohm sound speed")
                               .withDefault(1.0);
@@ -223,8 +243,13 @@ void SheathBoundaryUnstructured::transform_impl(GuardedOptions& state) {
     // Heat transmitted, less the part carried by advection and kinetic energy.
     // With a net current each electron carries the same heat as without, plus
     // the difference in the potential it has climbed.
-    BoutReal q =
-        std::max(gamma_e * te + (phisheath - phi_floating), 0.0) * ne * vesheath;
+    // 'sheath' transmission: sheath_electron_energy * T_e (default 2 T_e / (1 - Ge))
+    // and the potential drop of the sheath, as sheath_boundary
+    // (floating: gamma_e = 2 / (1 - Ge) + phi_floating / T_e)
+    BoutReal q = (sheath_transmission
+                      ? std::max(sheath_electron_energy * te + phisheath, 0.0)
+                      : std::max(gamma_e * te + (phisheath - phi_floating), 0.0))
+                 * ne * vesheath;
     hflux_e(0, ys + i, 0) -= q * area / us.vol[i];
     q -= (2.5 * te + 0.5 * Me * SQ(vesheath)) * ne * vesheath;
     electron_energy_source(0, ys + i, 0) -= q * area / us.vol[i];
@@ -302,7 +327,13 @@ void SheathBoundaryUnstructured::transform_impl(GuardedOptions& state) {
       const BoutReal C_i_sq = (sheath_ion_polytropic * tisheath + Zi * tesheath[f]) / Mi;
       const BoutReal visheath = std::max(sign * Vi(0, ys + i, 0), sqrt(C_i_sq));
 
-      BoutReal q = gamma_i * tisheath * nisheath * visheath;
+      // 'sheath' transmission: enthalpy and kinetic energy of the ions, as
+      // sheath_boundary (gamma_i = 2.5 + M_i C_i^2 / (2 T_i)): nothing beyond what
+      // the flow carries. A prescribed gamma_i T_i equals this only for one ratio
+      // T_e / T_i (3.5: T_e = T_i); otherwise it cools or heats the ions.
+      BoutReal q = (sheath_transmission ? 2.5 * tisheath + 0.5 * Mi * SQ(visheath)
+                                        : gamma_i * tisheath)
+                   * nisheath * visheath;
       hflux_i(0, ys + i, 0) -= q * area / us.vol[i];
       particle_flux(0, ys + i, 0) -= nisheath * visheath * area / us.vol[i];
       q -= (2.5 * tisheath + 0.5 * Mi * SQ(visheath)) * nisheath * visheath;
