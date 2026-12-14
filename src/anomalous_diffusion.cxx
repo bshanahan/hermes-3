@@ -58,6 +58,8 @@ AnomalousDiffusion::AnomalousDiffusion(std::string name, Options& alloptions, So
                                 .doc("Allow anomalous diffusion into sheath?")
                                 .withDefault<bool>(false);
   }
+  // Flat cells: cross-field loss to the wall is set by wall_decay_length
+  refuseOnFlatCells(anomalous_sheath_flux, "anomalous_sheath_flux");
 
   us_radial_only = alloptions[name]["us_radial_only"]
                        .doc("Unstructured grids: diffuse only across flux surfaces, "

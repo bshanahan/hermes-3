@@ -5,6 +5,7 @@
 #include <string_view>
 
 #include "component.hxx"
+#include "unstructured.hxx"
 #include "hermes_utils.hxx"
 #include "integrate.hxx"
 #include <bout/constants.hxx>
@@ -444,7 +445,15 @@ private:
 
     // Disable radiation in core to emulate coronal conditions in the core
     // This is a trick D. Moulton uses in SOLPS to avoid runaway fronts with fixed fraction
-    if (no_core_radiation) {
+    if (no_core_radiation and Unstructured::active()) {
+      // Flat cells: the core is the set of closed flux tubes (periodicY has no meaning)
+      const auto& us = Unstructured::get();
+      for (int c = 0; c < us.nlocal; c++) {
+        if (us.closed[c] != 0) {
+          radiation(0, us.ys + c, 0) = 0.0;
+        }
+      }
+    } else if (no_core_radiation) {
       for (int x = mesh->xstart; x <= mesh->xend; x++) {
         if (mesh->periodicY(x)) {
           for (int y = mesh->ystart; y <= mesh->yend; y++) {

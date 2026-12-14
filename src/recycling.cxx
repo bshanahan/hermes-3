@@ -130,6 +130,8 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
         from_options["sol_fast_recycle_fraction"]
             .doc("Fraction of ions undergoing fast reflection at sol")
             .withDefault<BoutReal>(0);
+    refuseOnFlatCells(pfr_fast_recycle_fraction > 0.0, "pfr_fast_recycle_fraction");
+    refuseOnFlatCells(sol_fast_recycle_fraction > 0.0, "sol_fast_recycle_fraction");
 
     BoutReal target_fast_recycle_energy_factor =
         from_options["target_fast_recycle_energy_factor"]
@@ -175,6 +177,9 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
     pfr_recycle = from_options["pfr_recycle"]
                       .doc("Recycling in the PFR edge?")
                       .withDefault<bool>(false);
+    // Flat cells: target_recycle acts on every wall face, with the target settings
+    refuseOnFlatCells(sol_recycle, "sol_recycle");
+    refuseOnFlatCells(pfr_recycle, "pfr_recycle");
 
     neutral_pump = from_options["neutral_pump"]
                        .doc("Neutral pump enabled? Note, need location in grid file")

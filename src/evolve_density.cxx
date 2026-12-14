@@ -144,8 +144,22 @@ EvolveDensity::EvolveDensity(std::string name, Options& alloptions, Solver* solv
     source_prefactor_function = FieldFactory::get()->parse(str, &n_options);
   }
 
+  refuseOnFlatCells(low_n_diffuse, "low_n_diffuse");
+  refuseOnFlatCells(low_n_diffuse_perp, "low_n_diffuse_perp");
+  refuseOnFlatCells(low_p_diffuse_perp, "low_p_diffuse_perp");
+  refuseOnFlatCells(hyper_z > 0.0, "hyper_z");
+
   // Putting source at first X index would put it in both PFR in core, this ensures only core
   if (source_only_in_core) {
+    if (Unstructured::active()) {
+      // Flat cells: the core is the set of closed flux tubes (periodicY has no meaning)
+      const auto& us = Unstructured::get();
+      for (int c = 0; c < us.nlocal; c++) {
+        if (us.closed[c] == 0) {
+          source(0, us.ys + c, 0) = 0.0;
+        }
+      }
+    } else {
     for (int x = mesh->xstart; x <= mesh->xend; x++) {
       if (!mesh->periodicY(x)) {
         // Not periodic, so not in core
@@ -156,12 +170,14 @@ EvolveDensity::EvolveDensity(std::string name, Options& alloptions, Solver* solv
         }
       }
     }
+    }
   }
 
   neumann_boundary_average_z =
       alloptions[std::string("N") + name]["neumann_boundary_average_z"]
           .doc("Apply neumann boundary with Z average?")
           .withDefault<bool>(false);
+  refuseOnFlatCells(neumann_boundary_average_z, "neumann_boundary_average_z");
 
   std::vector<std::string> outputs = {"AA", "density", "density_source"};
   if (charge != 0.) {

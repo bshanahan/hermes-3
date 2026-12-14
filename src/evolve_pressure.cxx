@@ -125,6 +125,11 @@ EvolvePressure::EvolvePressure(std::string name, Options& alloptions, Solver* so
   enable_precon = options["precondition"]
                       .doc("Enable preconditioner? (Note: solver may not use it)")
                       .withDefault<bool>(true);
+  if (Unstructured::active()) {
+    // The preconditioner inverts along the y index, which is not along the field
+    // for flat cells
+    enable_precon = false;
+  }
 
   const Options& units = alloptions["units"];
   const BoutReal Nnorm = units["inv_meters_cubed"];
@@ -212,6 +217,15 @@ EvolvePressure::EvolvePressure(std::string name, Options& alloptions, Solver* so
   if (p_options["source_only_in_core"]
           .doc("Zero the source outside the closed field-line region?")
           .withDefault<bool>(false)) {
+    if (Unstructured::active()) {
+      // Flat cells: the core is the set of closed flux tubes (periodicY has no meaning)
+      const auto& us = Unstructured::get();
+      for (int c = 0; c < us.nlocal; c++) {
+        if (us.closed[c] == 0) {
+          source(0, us.ys + c, 0) = 0.0;
+        }
+      }
+    } else {
     for (int x = mesh->xstart; x <= mesh->xend; x++) {
       if (!mesh->periodicY(x)) {
         // Not periodic, so not in core
@@ -222,11 +236,20 @@ EvolvePressure::EvolvePressure(std::string name, Options& alloptions, Solver* so
         }
       }
     }
+    }
   }
 
   neumann_boundary_average_z = p_options["neumann_boundary_average_z"]
                                    .doc("Apply neumann boundary with Z average?")
                                    .withDefault<bool>(false);
+  refuseOnFlatCells(neumann_boundary_average_z, "neumann_boundary_average_z");
+  refuseOnFlatCells(low_n_diffuse_perp, "low_n_diffuse_perp");
+  refuseOnFlatCells(low_T_diffuse_perp, "low_T_diffuse_perp");
+  refuseOnFlatCells(low_p_diffuse_perp, "low_p_diffuse_perp");
+  refuseOnFlatCells(hyper_z > 0.0, "hyper_z");
+  refuseOnFlatCells(hyper_z_T > 0.0, "hyper_z_T");
+  // flat cells always use the V * Grad(P) form
+  refuseOnFlatCells(p_div_v, "p_div_v");
 
   numerical_viscous_heating = options["numerical_viscous_heating"]
                                   .doc("Include heating due to numerical viscosity?")

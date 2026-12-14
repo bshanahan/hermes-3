@@ -63,6 +63,9 @@ EvolveMomentum::EvolveMomentum(std::string name, Options& alloptions, Solver* so
       options["poloidal_flows"].doc("Include poloidal ExB flow").withDefault<bool>(true);
 
   hyper_z = options["hyper_z"].doc("Hyper-diffusion in Z").withDefault(-1.0);
+  refuseOnFlatCells(low_n_diffuse_perp, "low_n_diffuse_perp");
+  refuseOnFlatCells(low_p_diffuse_perp, "low_p_diffuse_perp");
+  refuseOnFlatCells(hyper_z > 0.0, "hyper_z");
 
   V.setBoundary(std::string("V") + name);
 
