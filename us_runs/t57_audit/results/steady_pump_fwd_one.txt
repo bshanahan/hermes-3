@@ -1,0 +1,2 @@
+t57_audit/laxA         t 4574 ms (21 outputs) | change over last 25 ms: n 1.9e-04 Te 4.0e-06 Ti 3.2e-05 | heating 123.7 kW | Ee_sheath -50.0 Ei_sheath -42.4 Rd+_ex -16.4 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 1.9 Ed_target_refl -15.4
+t57_audit/pumpA        t 4775 ms (41 outputs) | change over last 25 ms: n 3.7e-04 Te 1.2e-05 Ti 4.9e-05 | heating 119.3 kW | Ee_sheath -50.7 Ei_sheath -44.3 Rd+_ex -14.5 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 1.7 Ed_target_refl -14.6
