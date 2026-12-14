@@ -279,7 +279,7 @@ def build(vx, vy, vpsi, vgradpsi, rbt, cells, tubes, face_vx, face_cells, face_k
         vol=cellfield(vol, 1.0), area=cellfield(area, 1.0),
         bR=cellfield(cbvec[:, 0], 0.0), bZ=cellfield(cbvec[:, 1], 0.0),
         B=cellfield(np.hypot(cBp, cBt), Bf[bnd]), Bp=cellfield(cBp, Bp[bnd]), Bt=cellfield(cBt, Bt[bnd]),
-        psi=cellfield(cpsi, 0.5 * (vpsi[v1] + vpsi[v2])[bnd]),
+        psi=cellfield(cpsi, 0.5 * (vpsi[v1] + vpsi[v2])[bnd]), face_psi=0.5 * (vpsi[v1] + vpsi[v2]),
         tube=cellfield(tube_id, -1).astype(int), prev=cellfield(prev, -1).astype(int),
         next=cellfield(nxt, -1).astype(int), kind=kind_cell,
         face_L=L, face_R=R, face_flux=flux, face_B=Bf, face_Bp=Bp, face_area=farea, face_dn=dn,

@@ -91,6 +91,34 @@ On a flat-cell grid Hermes-3 stops if the input names a component that has not
 been written or checked for these grids (the list is in `hermes-3.cxx`).
 `unstructured:allow_untested_components = true` turns the error into a warning.
 
+An option of a supported component that has no flat-cell implementation stops
+the run as well (`low_n_diffuse`, the `low_*_diffuse_perp` options, `hyper_z`,
+`hyper_z_T`, `neumann_boundary_average_z`, `p_div_v`, `anomalous_sheath_flux`,
+`sol_recycle`, `pfr_recycle` and their fast-recycling fractions).
+`source_only_in_core` and `no_core_radiation` act on the cells of closed flux
+tubes. Not guarded: `dissipative` (the flat-cell advection flux always has its
+wave-speed term), `bndry_flux` and `poloidal_flows` (no effect, because the
+potential of `drifts_unstructured` is not `fields:phi`), and the `flow_ylow`
+diagnostics, which are zero.
+
+## Parallel closure, flux limits and sheath heat transmission
+
+| Option | Default | Meaning on flat cells |
+|---|---|---|
+| `braginskii_ion_viscosity` (component) | | parallel part only; the perpendicular part stops the run |
+| `braginskii_ion_viscosity:wall_flux` | `false` | viscous momentum flux through the wall faces that the field crosses, from the difference between the cell velocity and the sheath-edge velocity, as on field-aligned grids |
+| `<species>:kappa_limit_alpha`, `braginskii_ion_viscosity:eta_limit_alpha` | off | the limit is applied to the flux through each face, `q / (1 + abs(q) / q_fl)`, with `q_fl` the harmonic mean of the two cells; the factor is held fixed within a solver step |
+| `<species>:kappa_limit_min_density`, `braginskii_ion_viscosity:eta_limit_min_density` | `0` | density [m^-3] below which the free-streaming flux of the limiter stops falling with density; without it a near-vacuum cell is cut off thermally |
+| `sheath_boundary_unstructured:heat_transmission` | `prescribed` | `prescribed`: `gamma_e T_e` and `gamma_i T_i` per particle, as `sheath_boundary_simple`; `sheath`: as `sheath_boundary` (electrons `2 T_e / (1 - secondary_electron_coef)` plus the potential drop, ions their enthalpy and kinetic energy) |
+| `sheath_boundary_unstructured:sheath_electron_energy` | `2 / (1 - secondary_electron_coef)` | with `heat_transmission = sheath`: thermal energy per electron in units of `T_e` |
+| `unstructured:par_geometric` | `false` | face values along flux tubes from the actual geometry in triangles and their tube neighbours; needs the grid variables written by `add_par_geometry.py`. Converges at first order there, but the solver takes much smaller steps with it; experimental |
+
+Without the `sound_speed` component each equation uses its own species' speed
+in the wave-speed term of the advection flux, so the electron pressure is
+smoothed with the electron thermal speed and the density with the ion sound
+speed. At a density jump this moves electron heat without particles. With
+`sound_speed` in the component list all equations use one speed.
+
 ## Tests
 
     python tests/unstructured/test_operators.py        # grid tools and reference operators

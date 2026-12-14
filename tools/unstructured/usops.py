@@ -220,3 +220,294 @@ def div_f_flow(g, f, flow, phi_width=0.0, second_order=True):
     out /= g["vol"]
     out[g["nreal"]:] = 0.0
     return out
+
+
+# ---------------------------------------------------------------------------
+# Parallel advection (Unstructured::reconstruct, Div_par_mod, Div_par_fvv)
+# ---------------------------------------------------------------------------
+
+def lsq_gradient(g, f):
+    """Least-squares gradient (R, Z) in every real cell from the cells and ghost cells across
+    its faces, weighted by 1/distance^2. Exact for a linear field on any cell shape."""
+    L, R, kind = g["face_L"], g["face_R"], g["face_kind"]
+    n = len(g["vol"])
+    dR, dZ, df = g["R"][R] - g["R"][L], g["Z"][R] - g["Z"][L], f[R] - f[L]
+    w = 1.0 / (dR**2 + dZ**2)
+    a11, a12, a22, b1, b2 = (np.zeros(n) for _ in range(5))
+    inner = kind == 0
+    for cells, sel in ((L, slice(None)), (R[inner], inner)):   # the two signs cancel in every product
+        np.add.at(a11, cells, (w * dR * dR)[sel]); np.add.at(a12, cells, (w * dR * dZ)[sel])
+        np.add.at(a22, cells, (w * dZ * dZ)[sel])
+        np.add.at(b1, cells, (w * dR * df)[sel]); np.add.at(b2, cells, (w * dZ * df)[sel])
+    det = a11 * a22 - a12**2
+    real = np.arange(n) < g["nreal"]
+    gR, gZ = np.zeros(n), np.zeros(n)
+    gR[real] = ((a22 * b1 - a12 * b2) / np.where(det != 0, det, 1.0))[real]
+    gZ[real] = ((a11 * b2 - a12 * b1) / np.where(det != 0, det, 1.0))[real]
+    return gR, gZ
+
+
+def tube_ghosts(g):
+    """Ghost cell that closes the flux tube on the open side of each end cell (-1: none):
+    boundary faces crossed by the field, on the side away from the tube neighbour"""
+    n = len(g["vol"])
+    ghost_prev, ghost_next = np.full(n, -1), np.full(n, -1)
+    for f in np.nonzero((g["face_kind"] != 0) & (g["face_up"] >= 0))[0]:
+        c, up = g["face_L"][f], g["face_up"][f]
+        if up == g["prev"][c] and g["next"][c] < 0:
+            ghost_next[c] = g["face_R"][f]
+        elif up == g["next"][c] and g["prev"][c] < 0:
+            ghost_prev[c] = g["face_R"][f]
+    return ghost_prev, ghost_next
+
+
+def limiter_van_albada(fc, fm, fp):
+    """Cell-edge values (towards prev, towards next) with the smoothed van Albada slope"""
+    dl, dr = fc - fm, fp - fc
+    denom = dl * dl + dr * dr
+    eps = 1e-12 * denom + 1e-30
+    ab = dl * dr
+    ab_pos = 0.5 * (ab + np.sqrt(ab * ab + eps * eps))
+    slope = ab_pos * (dl + dr) / (denom + eps)
+    return fc - 0.5 * slope, fc + 0.5 * slope
+
+
+def limiter_mc(fc, fm, fp):
+    """Monotonised central slope"""
+    dl, dr = fc - fm, fp - fc
+    slope = np.where(dl * dr > 0, np.sign(dl) * np.minimum(np.minimum(2 * np.abs(dl), 2 * np.abs(dr)), 0.5 * np.abs(dl + dr)), 0.0)
+    return fc - 0.5 * slope, fc + 0.5 * slope
+
+
+def reconstruct(g, f, ghosts=None, limiter=limiter_van_albada, second_order=True):
+    """Values of f at the two tube-side edges of every cell. A ghost cell holds the value at its
+    face, so the equivalent guard value is the reflection 2 * ghost - centre.
+    The cells of a flux tube are taken as evenly spaced and on one flux surface (as on a
+    structured grid): see reconstruct_geometric for cells where that does not hold."""
+    ghost_prev, ghost_next = tube_ghosts(g) if ghosts is None else ghosts
+    prev, nxt = g["prev"], g["next"]
+    ok = (g["kind"] == 0) & ((prev >= 0) | (ghost_prev >= 0)) & ((nxt >= 0) | (ghost_next >= 0))
+    if not second_order:
+        return f.copy(), f.copy()
+    fm = np.where(prev >= 0, f[np.maximum(prev, 0)], 2.0 * f[np.maximum(ghost_prev, 0)] - f)
+    fp = np.where(nxt >= 0, f[np.maximum(nxt, 0)], 2.0 * f[np.maximum(ghost_next, 0)] - f)
+    lo, hi = limiter(f, fm, fp)
+    return np.where(ok, lo, f), np.where(ok, hi, f)
+
+
+def par_geometry(g, tolerance=0.01, everywhere=False):
+    """What the reconstruction along a flux tube needs where the cells are not those of a
+    structured grid (Unstructured::reconstruct with unstructured:par_geometric). Per cell:
+
+      par_irregular     1 for a triangle, a cell with a triangle as tube neighbour, or a cell whose
+                        tube neighbour lies on another flux surface (psi differs by more than
+                        `tolerance` of the psi difference to the neighbouring tube); such a cell
+                        must have a neighbour, or the ghost cell that closes the tube, on both sides
+      par_s_prev, par_s_next     where the two tube neighbours lie, from the cell centre along the
+                        poloidal direction of the field at the cell [m, signed]
+      par_sf_prev, par_sf_next   the same for the middle of the two tube-side faces
+      par_dpsi_prev, par_dpsi_next     psi of the two neighbours minus psi of the cell
+      par_dpsi_fprev, par_dpsi_fnext   psi of the two faces (mean of their vertices) minus psi of the cell
+      par_dptr, par_dcell, par_dw      df/dpsi of the cell = sum of dw * (f[dcell] - f[cell]): the
+                        least-squares gradient over the cells across its faces, projected on the
+                        least-squares gradient of psi (rows of the regular cells are empty)
+    """
+    key = "_par_geometry_all" if everywhere else "_par_geometry"
+    if key in g:
+        return g[key]
+    n, nreal = len(g["vol"]), g["nreal"]
+    L, R, kind = g["face_L"], g["face_R"], g["face_kind"]
+    psi, tube = g["psi"], g["tube"]
+    if "face_psi" not in g:
+        raise ValueError("the grid has no psi at the faces (us_face_psi): tools/unstructured/add_par_geometry.py")
+    fpsi = g["face_psi"]
+    inner = kind == 0
+    ghost_prev, ghost_next = tube_ghosts(g)
+    nb_prev = np.where(g["prev"] >= 0, g["prev"], ghost_prev)
+    nb_next = np.where(g["next"] >= 0, g["next"], ghost_next)
+    face_prev, face_next = np.full(n, -1), np.full(n, -1)
+    for cells, side in ((L, g["face_side_L"]), (R, g["face_side_R"])):
+        up, down = inner & (side > 0), inner & (side < 0)
+        face_next[cells[up]] = np.nonzero(up)[0]
+        face_prev[cells[down]] = np.nonzero(down)[0]
+    for i in np.nonzero(~inner)[0]:
+        if ghost_next[L[i]] == R[i]:
+            face_next[L[i]] = i
+        elif ghost_prev[L[i]] == R[i]:
+            face_prev[L[i]] = i
+    t = np.hypot(g["bR"], g["bZ"])
+    tR, tZ = g["bR"] / np.where(t > 0, t, 1.0), g["bZ"] / np.where(t > 0, t, 1.0)
+
+    def along(R2, Z2, index):
+        i = np.maximum(index, 0)
+        return np.where(index >= 0, (R2[i] - g["R"]) * tR + (Z2[i] - g["Z"]) * tZ, 0.0)
+
+    def dpsi(values, index):
+        return np.where(index >= 0, values[np.maximum(index, 0)] - psi, 0.0)
+
+    q = dict(par_s_prev=along(g["R"], g["Z"], nb_prev), par_s_next=along(g["R"], g["Z"], nb_next),
+             par_sf_prev=along(g["face_Rmid"], g["face_Zmid"], face_prev),
+             par_sf_next=along(g["face_Rmid"], g["face_Zmid"], face_next),
+             par_dpsi_prev=dpsi(psi, nb_prev), par_dpsi_next=dpsi(psi, nb_next),
+             par_dpsi_fprev=dpsi(fpsi, face_prev), par_dpsi_fnext=dpsi(fpsi, face_next))
+
+    # Irregular cells
+    tri = np.zeros(n, bool)
+    tri[:nreal] = (np.asarray(g["cell_vertices"]) >= 0).sum(1)[:nreal] == 3
+    d = np.abs(psi[L] - psi[R])
+    width = np.full(n, np.inf)
+    other = inner & (tube[L] != tube[R])
+    np.minimum.at(width, L[other], d[other]); np.minimum.at(width, R[other], d[other])
+    same = inner & (tube[L] == tube[R])
+    off = same & (d > tolerance * np.minimum(width[L], width[R]))
+    bad = tri.copy()
+    for a_, b_ in ((L, R), (R, L)):
+        bad[a_[same]] |= tri[b_[same]]
+        bad[a_[off]] = True
+    if everywhere:
+        bad[:] = True
+    usable = ((g["kind"] == 0) & (np.arange(n) < nreal) & (nb_prev >= 0) & (nb_next >= 0) & (face_prev >= 0)
+              & (face_next >= 0) & (q["par_s_prev"] * q["par_s_next"] < 0))
+    bad &= usable
+    q["par_irregular"] = bad.astype(int)
+
+    # df/dpsi as weights on the differences to the cells across the faces
+    dR, dZ = g["R"][R] - g["R"][L], g["Z"][R] - g["Z"][L]
+    w = 1.0 / (dR**2 + dZ**2)
+    a11, a12, a22, b1, b2 = (np.zeros(n) for _ in range(5))
+    dp = psi[R] - psi[L]
+    for cells, sel in ((L, slice(None)), (R[inner], inner)):
+        np.add.at(a11, cells, (w * dR * dR)[sel]); np.add.at(a12, cells, (w * dR * dZ)[sel])
+        np.add.at(a22, cells, (w * dZ * dZ)[sel])
+        np.add.at(b1, cells, (w * dR * dp)[sel]); np.add.at(b2, cells, (w * dZ * dp)[sel])
+    det = np.where(bad, a11 * a22 - a12**2, 1.0)
+    pR, pZ = (a22 * b1 - a12 * b2) / det, (a11 * b2 - a12 * b1) / det         # gradient of psi
+    p2 = np.where(bad, pR**2 + pZ**2, 1.0)
+    cR, cZ = (a22 * pR - a12 * pZ) / (det * p2), (a11 * pZ - a12 * pR) / (det * p2)   # A^-1 grad psi / |grad psi|^2
+    rows, cols, vals = [], [], []
+    for cells, across, sign, sel in ((L, R, 1.0, np.ones(len(L), bool)), (R, L, -1.0, inner)):
+        m = sel & bad[cells]
+        rows.append(cells[m]); cols.append(across[m])
+        vals.append((w * (cR[cells] * sign * dR + cZ[cells] * sign * dZ))[m])
+    rows, cols, vals = np.concatenate(rows), np.concatenate(cols), np.concatenate(vals)
+    order = np.argsort(rows, kind="stable")
+    q["par_dptr"] = np.concatenate([[0], np.cumsum(np.bincount(rows, minlength=n))])
+    q["par_dcell"], q["par_dw"] = cols[order], vals[order]
+    g[key] = q
+    return q
+
+
+def cross_field_derivative(g, f, q=None):
+    """df/dpsi in the irregular cells (zero elsewhere), with the weights of par_geometry"""
+    q = par_geometry(g) if q is None else q
+    rows = np.repeat(np.arange(len(g["vol"])), np.diff(q["par_dptr"]))
+    out = np.zeros(len(g["vol"]))
+    np.add.at(out, rows, q["par_dw"] * (f[q["par_dcell"]] - f[rows]))
+    return out
+
+
+def reconstruct_geometric(g, f, limiter=limiter_van_albada, q=None):
+    """Values of f at the middle of the two tube-side faces of every irregular cell, from the
+    actual geometry (elsewhere: the cell value). The two neighbour values are moved onto the
+    flux surface of the cell centre, f_nb - df/dpsi (psi_nb - psi); the two one-sided gradients
+    along the field are limited against each other; the result is taken to each face along the
+    field and then across it, + df/dpsi (psi_face - psi).
+    On evenly spaced cells of one flux surface this is reconstruct()."""
+    q = par_geometry(g) if q is None else q
+    ok = q["par_irregular"] > 0
+    ghost_prev, ghost_next = tube_ghosts(g)
+    ip = np.maximum(np.where(g["prev"] >= 0, g["prev"], ghost_prev), 0)
+    jn = np.maximum(np.where(g["next"] >= 0, g["next"], ghost_next), 0)
+    D = cross_field_derivative(g, f, q)
+    gl = (f[ip] - D * q["par_dpsi_prev"] - f) / np.where(ok, q["par_s_prev"], 1.0)     # df/ds from the side of prev
+    gr = (f[jn] - D * q["par_dpsi_next"] - f) / np.where(ok, q["par_s_next"], 1.0)
+    lo, hi = limiter(np.zeros_like(f), -gl, gr)                                         # the limiter's slope for (gl, gr)
+    slope = hi - lo
+    return (np.where(ok, f + slope * q["par_sf_prev"] + D * q["par_dpsi_fprev"], f),
+            np.where(ok, f + slope * q["par_sf_next"] + D * q["par_dpsi_fnext"], f))
+
+
+def _edge(side, centre, at_prev, at_next):
+    return np.where(side > 0, at_next, np.where(side < 0, at_prev, centre))
+
+
+def _face_states(g, f, ghosts, limiter, second_order, geometric, overshoot=0.0):
+    """The two states of f at every face, and the two edge values of every cell.
+    geometric = False: reconstruct() everywhere. True: reconstruct_geometric() in the irregular
+    cells of par_geometry(g), with the state at an interior face kept between the values of its
+    two cells. "all": the same with every cell treated as irregular (for tests).
+    overshoot (unstructured:par_overshoot): 0 = that hard bound; > 0 = a smooth bound, an excess e
+    beyond the nearer cell value becomes e r / (r + e) with r = overshoot |f_L - f_R|; < 0 = no bound."""
+    L, R = g["face_L"], g["face_R"]
+    sL, sR = g["face_side_L"], g["face_side_R"]
+    fm, fp = reconstruct(g, f, ghosts, limiter, second_order)
+    use = second_order and geometric is not False
+    if use:
+        q = par_geometry(g, everywhere=(geometric == "all"))
+        irregular = q["par_irregular"] > 0
+        gm, gp = reconstruct_geometric(g, f, limiter, q)
+        fm, fp = np.where(irregular, gm, fm), np.where(irregular, gp, fp)
+    fL, fR = _edge(sL, f[L], fm[L], fp[L]), _edge(sR, f[R], fm[R], fp[R])
+    if use:
+        inner = g["face_kind"] == 0
+        lo, hi = np.minimum(f[L], f[R]), np.maximum(f[L], f[R])
+        room = overshoot * (hi - lo)
+        for state, cell in ((fL, L), (fR, R)):
+            m = inner & irregular[cell]
+            if overshoot < 0.0:
+                continue
+            up, down = np.maximum(state - hi, 0.0), np.maximum(lo - state, 0.0)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                soft = np.where(up > 0.0, hi + up * room / (room + up), np.where(down > 0.0, lo - down * room / (room + down), state))
+            state[m] = soft[m]
+    return fL, fR, fm, fp
+
+
+def div_par_mod(g, f, v, wave, limiter=limiter_van_albada, second_order=True, geometric=False, overshoot=0.0):
+    """Div_par(f v) with reconstructed face values and a Lax flux; boundary faces carry the
+    ghost values f v. geometric: see _face_states."""
+    L, R, kind = g["face_L"], g["face_R"], g["face_kind"]
+    fb = g["face_flux"] / g["face_B"]
+    ghosts = tube_ghosts(g)
+    fL, fR, fm, fp = _face_states(g, f, ghosts, limiter, second_order, geometric, overshoot)
+    vL, vR, vm, vp = _face_states(g, v, ghosts, limiter, second_order, geometric, overshoot)
+    amax = np.maximum(np.maximum(wave[L], wave[R]), np.maximum(np.abs(v[L]), np.abs(v[R])))
+    flux = np.where(fb >= 0.0, 0.5 * fL * (vL + amax) + 0.5 * fR * (vR - amax),
+                    0.5 * fR * (vR + amax) + 0.5 * fL * (vL - amax))
+    flow = np.where(kind == 0, flux * fb, 0.0)                 # from L to R
+    out = np.zeros(len(g["vol"]))
+    np.add.at(out, L, flow)
+    np.add.at(out, R, -flow)
+    np.add.at(out, L, np.where(kind != 0, f[R] * v[R] * fb, 0.0))
+    out /= g["vol"]
+    out[g["nreal"]:] = 0.0
+    return out
+
+
+def div_par_fvv(g, f, v, wave, fixflux=False, limiter=limiter_van_albada, second_order=True, geometric=False, overshoot=0.0):
+    """Div_par(f v v), as div_par_mod; at a tube end the flux is built from the cell-edge values
+    with a penalty on the velocity difference to the boundary value"""
+    L, R, kind = g["face_L"], g["face_R"], g["face_kind"]
+    fb = g["face_flux"] / g["face_B"]
+    ghost_prev, ghost_next = ghosts = tube_ghosts(g)
+    fL, fR, fm, fp = _face_states(g, f, ghosts, limiter, second_order, geometric, overshoot)
+    vL, vR, vm, vp = _face_states(g, v, ghosts, limiter, second_order, geometric, overshoot)
+    amax = np.maximum(np.maximum(wave[L], wave[R]), np.maximum(np.abs(v[L]), np.abs(v[R])))
+    flux = np.where(fb >= 0.0, 0.5 * fL * (vL + amax) * vL + 0.5 * fR * (vR - amax) * vR,
+                    0.5 * fR * (vR + amax) * vR + 0.5 * fL * (vL - amax) * vL)
+    flow = np.where(kind == 0, flux * fb, 0.0)
+    # Boundary faces
+    nb, vb = f[R], v[R]
+    at_next, at_prev = ghost_next[L] == R, ghost_prev[L] == R
+    fe = np.where(at_next, fp[L], fm[L])
+    ve = np.where(at_next, vp[L], vm[L])
+    amax_b = np.maximum(np.maximum(wave[L], np.abs(v[L])), np.abs(2.0 * vb - v[L]))
+    penalised = fe * ve * ve + np.where(fb >= 0.0, 1.0, -1.0) * amax_b * nb * (ve - vb)
+    bflux = np.where(fixflux | ~(at_next | at_prev), nb * vb * vb, penalised)
+    out = np.zeros(len(g["vol"]))
+    np.add.at(out, L, flow)
+    np.add.at(out, R, -flow)
+    np.add.at(out, L, np.where(kind != 0, bflux * fb, 0.0))
+    out /= g["vol"]
+    out[g["nreal"]:] = 0.0
+    return out
