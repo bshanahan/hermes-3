@@ -1,0 +1,25 @@
+tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.37e+18 m^-3, Te 33.7 eV, Ti 35.3 eV
+tcvx21/solps_carli2026_more/reversed_field/Model_2 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.24e+18 m^-3, Te 39.0 eV, Ti 32.7 eV
+tcvx21/solps_carli2026_more/reversed_field/Model_3 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.51e+18 m^-3, Te 42.3 eV, Ti 32.6 eV
+tcvx21/solps_carli2026_more/reversed_field/k_model (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.20e+18 m^-3, Te 34.1 eV, Ti 33.2 eV
+                                 Model 1     Model 2     Model 3     k-model
+FHRP density                        0.93        0.69        0.66        0.88
+FHRP electron_temp                  0.23        0.37        1.09        0.35
+FHRP jsat                           1.00        0.86        0.95        0.94
+TS density                          0.84        0.95        1.23        0.79
+TS electron_temp                    1.33        1.12        1.99        1.49
+LFS-LP density                      4.12        2.11        3.28        4.63
+LFS-LP electron_temp                0.76        1.49        1.14        0.80
+LFS-LP jsat                         3.75        3.13        4.07        5.49
+LFS-IR q_parallel                   1.90        4.00        4.04        2.83
+HFS-LP density                      1.17        1.12        1.20        1.35
+HFS-LP electron_temp                1.05        2.66        1.20        0.61
+HFS-LP jsat                         1.18        1.47        1.48        2.77
+FHRP potential                      1.24        1.12        0.76        1.24
+FHRP mach_number                    3.49        3.83        3.39        3.83
+LFS-LP potential                    2.92        2.61        1.64        3.06
+HFS-LP potential                    2.95        2.69        1.66        3.07
+LFS-LP current                      3.14        1.88        1.98        2.49
+HFS-LP current                      2.84        2.36        3.73        2.93
+mean of 12 profiles                 1.52        1.66        1.86        1.91
+mean of 6 drift observables         2.76        2.42        2.19        2.77

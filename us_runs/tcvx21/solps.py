@@ -10,10 +10,17 @@ plotting scripts of that dataset (doi 10.48804/ON6WTK):
              normal to the field
 plotted against the distance from the separatrix at the outboard midplane, mapped with
 the poloidal flux of the TCV-X21 equilibrium as for the Hermes-3 runs.
+
+The flux label of a cell is the mean over its VERTICES (cell_label_r), not the value at its
+centre: the grid has 24 cells around the confined plasma, so the centre of a cell lies up to
+3.6 mm inside the flux surfaces that bound it (chord of a curved cell; at the targets the two
+agree to 0.1 mm). CENTRE_MAPPING = True restores the value at the cell centre, which was used
+until 14 December 2026 and moved the midplane profiles 3.6 mm inwards.
 """
 import numpy as np
 
 EV, MP = 1.602176634e-19, 1.67262192e-27
+CENTRE_MAPPING = False
 
 
 def read_b2(path):
@@ -57,6 +64,14 @@ def cell_polygons(geo):
             for a, n in zip(start[:geo["nCi"]], count[:geo["nCi"]])]
 
 
+def cell_label_r(geo, compare):
+    """distance from the separatrix at the outboard midplane [cm] of each interior cell: the mean over
+    the cell's vertices, which lie on the flux surfaces bounding the cell"""
+    rv = compare.rsep_of_psin(compare.psin_RZ(geo["vxR"], geo["vxZ"]))
+    start, count = geo["cvVxP"][:, 0] - 1, geo["cvVxP"][:, 1]
+    return np.array([rv[geo["cvVx"][a:a + n]].mean() for a, n in zip(start[:geo["nCi"]], count[:geo["nCi"]])])
+
+
 def profiles(run, geometry, compare):
     """dict as returned by compare.load_structured: prof[(diagnostic, observable)] = (x [cm], value)"""
     geo, st = load(run, geometry)
@@ -64,18 +79,19 @@ def profiles(run, geometry, compare):
     R, Z = geo["R"], geo["Z"]
     psin = compare.psin_RZ(R, Z)
     x_of = lambda p: compare.rsep_of_psin(p)
+    xc = x_of(psin[:nCi]) if CENTRE_MAPPING else cell_label_r(geo, compare)
     prof = {}
     # outboard midplane: cells whose polygon straddles Z = 0 on the low-field side
     polys = cell_polygons(geo)
     omp = np.array([k for k, p in enumerate(polys) if p[:, 1].min() <= 0.0 < p[:, 1].max() and R[k] > compare.q["rmagx"]])
     cs = np.sqrt(EV*(st["te"] + st["ti"])/(2*MP))
-    xm = x_of(psin[omp])
+    xm = xc[omp]
     prof["FHRP", "density"] = (xm, st["ne"][omp])
     prof["FHRP", "electron_temp"] = (xm, st["te"][omp])
     prof["FHRP", "jsat"] = (xm, 0.5*EV*st["ne"][omp]*cs[omp])
     # divertor-entrance Thomson chord, R = 0.9 m below the plasma
     ts = np.array([k for k, p in enumerate(polys) if p[:, 0].min() <= 0.9 < p[:, 0].max() and -0.70 < Z[k] < -0.2])
-    xt = x_of(psin[ts])
+    xt = xc[ts]
     prof["TS", "density"] = (xt, st["ne"][ts])
     prof["TS", "electron_temp"] = (xt, st["te"][ts])
     for diag, lbl in (("LFS-LP", -34), ("HFS-LP", -13)):

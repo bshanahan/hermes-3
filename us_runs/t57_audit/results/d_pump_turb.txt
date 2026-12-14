@@ -1,0 +1,21 @@
+                                baseline   reference   one speed  1sp absorb
+FHRP density                        0.76        0.69        0.74        0.68
+FHRP electron_temp                  0.47        0.46        0.48        0.45
+FHRP jsat                           1.64        1.65        1.67        1.66
+TS density                          1.70        1.57        1.70        1.55
+TS electron_temp                    0.53        0.52        0.53        0.52
+LFS-LP density                      4.45        3.91        4.56        4.59
+LFS-LP electron_temp                1.80        1.64        1.76        1.64
+LFS-LP jsat                         3.10        2.90        3.40        3.58
+LFS-IR q_parallel                   4.92        5.04        5.03        5.16
+HFS-LP density                      3.66        2.84        2.48        2.37
+HFS-LP electron_temp                1.86        1.70        1.81        1.72
+HFS-LP jsat                         0.98        0.89        0.89        1.15
+FHRP potential                      1.09        1.05        1.06        1.03
+FHRP mach_number                    2.31        2.54        2.40        2.62
+LFS-LP potential                    3.31        3.18        3.25        3.20
+HFS-LP potential                    4.86        4.67        4.80        4.63
+LFS-LP current                      3.03        2.88        2.79        2.74
+HFS-LP current                      4.35        4.34        4.44        4.54
+mean of 12 profiles                 2.16        1.98        2.09        2.09
+mean of 6 drift observables         3.16        3.11        3.12        3.13

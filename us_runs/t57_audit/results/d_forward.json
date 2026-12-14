@@ -1,10 +1,10 @@
 {
  "SOLPS-ITER": {
-  "FHRP density": 1.002369514307854,
-  "FHRP electron_temp": 0.8119062106075323,
-  "FHRP jsat": 1.2617498168550805,
-  "TS density": 1.1662006165680687,
-  "TS electron_temp": 1.6738630700372896,
+  "FHRP density": 0.8637153881633476,
+  "FHRP electron_temp": 0.41270832196935214,
+  "FHRP jsat": 1.0921111086334134,
+  "TS density": 1.1863587476654842,
+  "TS electron_temp": 1.639149447897025,
   "LFS-LP density": 4.200966256638425,
   "LFS-LP electron_temp": 1.273285848442373,
   "LFS-LP jsat": 2.1873604131962896,
@@ -12,14 +12,14 @@
   "HFS-LP density": 2.0105885045082705,
   "HFS-LP electron_temp": 1.2712393372986506,
   "HFS-LP jsat": 1.0069211717844064,
-  "FHRP potential": 1.161257076213509,
-  "FHRP mach_number": 1.709956685866484,
+  "FHRP potential": 1.067775634263443,
+  "FHRP mach_number": 1.543080140104559,
   "LFS-LP potential": 2.2471841348199724,
   "HFS-LP potential": 3.8321007719829954,
   "LFS-LP current": 2.5628854621787722,
   "HFS-LP current": 7.018729254350407,
-  "mean of 12 profiles": 1.7262679961602567,
-  "mean of 6 drift observables": 3.088685564235357
+  "mean of 12 profiles": 1.6660974783229898,
+  "mean of 6 drift observables": 3.0452925662833583
  },
  "draft": {
   "FHRP density": 0.9916405276907164,

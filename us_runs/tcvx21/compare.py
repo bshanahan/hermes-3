@@ -23,6 +23,7 @@ Target values are the sheath-edge values that the sheath boundary stores in
 the ghost cell of each wall face. J_sat = e * (parallel ion flux density).
 q_parallel = sheath heat flux + 13.6 eV per ion, along the field.
 """
+import os
 import sys
 sys.path.insert(0, "../tools/unstructured")
 import numpy as np, netCDF4, usdata
@@ -113,7 +114,11 @@ def load(run, grid=None):
             Ne = Ne + k*r("N" + name, True)[it]
     psin = psin_RZ(g["R"], g["Z"])                                       # cells and ghosts (ghosts sit on their face)
     grid_psin = 1 + g["psi"]*twopi/q["simagx"]   # grid file: Wb/rad, sign flipped; this eqdsk: Wb
-    out = dict(r=r, g=g, n=n, t=r.t[it], Ne=Ne, Te=Te, Ti=Ti, gam=gam, qpar=qpar, qpar_ambipolar=qpar_ambipolar, psin=psin, grid_psin=grid_psin, wall=wall, L=L, R=R, fb=fb, Vi=Vi)
+    # flux label of a cell in the midplane and Thomson profiles: psi_N at the cell centre (default), or the
+    # label of its flux tube stored in the grid file (TCVX21_CELL_LABEL=grid); on the 3555-cell grid the
+    # two differ by 0.4 mm at the midplane (t57_audit/results/label_check.txt)
+    psin_cell = grid_psin if os.environ.get("TCVX21_CELL_LABEL") == "grid" else psin
+    out = dict(r=r, g=g, n=n, t=r.t[it], Ne=Ne, Te=Te, Ti=Ti, gam=gam, qpar=qpar, qpar_ambipolar=qpar_ambipolar, psin=psin, psin_cell=psin_cell, grid_psin=grid_psin, wall=wall, L=L, R=R, fb=fb, Vi=Vi)
     if r.has("phi"):
         # runs with drifts: potential, sheath current and the direction of the toroidal field
         Ve = r("Ve", True)[it]
@@ -215,11 +220,11 @@ def sim_profile(d, diag, obs):
         else:
             val = {"density": d["Ne"], "electron_temp": d["Te"], "ion_temp": d["Ti"],
                    "jsat": 0.5*qe*d["Ne"]*cs}[obs][sel]   # probe: J_sat = 0.5 e n c_s
-        x = rsep_of_psin(d["psin"][sel])
+        x = rsep_of_psin(d["psin_cell"][sel])
     elif diag == "TS":
         sel = line_cells(g, n, g["R"][:n] - 0.9, (g["Z"][:n] < -0.2) & (g["Z"][:n] > -0.70))   # lowest Thomson point is at Z = -0.692
         val = {"density": d["Ne"], "electron_temp": d["Te"]}[obs][sel]
-        x = rsep_of_psin(d["psin"][sel])
+        x = rsep_of_psin(d["psin_cell"][sel])
     else:
         fR, fZ = g["face_Rmid"], g["face_Zmid"]
         if diag in ("LFS-LP", "LFS-IR"):

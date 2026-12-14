@@ -1,0 +1,26 @@
+tcvx21/solps_carli2026/calibration/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.38e+18 m^-3, Te 30.4 eV, Ti 37.1 eV
+tcvx21/solps_carli2026_more/calibration/Model_1U (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.37e+18 m^-3, Te 34.7 eV, Ti 39.9 eV
+tcvx21/solps_carli2026_more/calibration/Model_2 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.87e+18 m^-3, Te 33.9 eV, Ti 32.9 eV
+tcvx21/solps_carli2026_more/calibration/Model_3 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 7.54e+18 m^-3, Te 33.9 eV, Ti 36.6 eV
+tcvx21/solps_carli2026_more/calibration/k_model (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.11e+18 m^-3, Te 31.3 eV, Ti 35.4 eV
+                                 Model 1    Model 1U     Model 2     Model 3     k-model
+FHRP density                        0.86        0.55        0.35        0.37        0.89
+FHRP electron_temp                  0.41        0.27        0.26        0.27        0.34
+FHRP jsat                           1.09        1.48        0.43        0.93        1.24
+TS density                          1.19        0.97        0.96        0.82        1.08
+TS electron_temp                    1.64        1.51        1.27        1.33        1.86
+LFS-LP density                      4.20        2.71        3.51        2.94        4.27
+LFS-LP electron_temp                1.27        1.21        1.31        1.20        1.33
+LFS-LP jsat                         2.19        2.66        1.38        1.13        2.09
+LFS-IR q_parallel                   2.85        3.29        1.11        0.97        2.89
+HFS-LP density                      2.01        2.20        2.41        1.94        3.02
+HFS-LP electron_temp                1.27        2.92        1.80        0.97        1.13
+HFS-LP jsat                         1.01        1.86        1.18        1.52        0.92
+FHRP potential                      1.07        0.77        1.06        0.95        1.10
+FHRP mach_number                    1.54        2.63        1.21        1.06        1.68
+LFS-LP potential                    2.25        1.24        2.10        2.17        2.21
+HFS-LP potential                    3.83        3.20        3.87        3.83        3.78
+LFS-LP current                      2.56        2.50        2.86        2.59        2.80
+HFS-LP current                      7.02        4.89        4.89        3.99        7.09
+mean of 12 profiles                 1.67        1.80        1.33        1.20        1.75
+mean of 6 drift observables         3.05        2.54        2.67        2.43        3.11
