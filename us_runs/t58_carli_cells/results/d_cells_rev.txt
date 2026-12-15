@@ -1,24 +1,24 @@
   nx = 400, ny = 600
 129
 tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.37e+18 m^-3, Te 33.7 eV, Ti 35.3 eV
-                                   SOLPS          cc         ccT        ccTC        ccTt       ccTCt         ref
-FHRP density                        0.93        1.55        1.54        1.69        1.13        1.20        0.61
-FHRP electron_temp                  0.23        0.43        0.44        0.45        0.48        0.46        0.25
-FHRP jsat                           1.00        1.72        1.63        1.80        1.34        1.34        1.16
-TS density                          0.84        1.71        1.75        2.08        1.05        1.19        1.30
-TS electron_temp                    1.33        0.80        0.77        0.82        0.81        0.99        1.97
-LFS-LP density                      4.12       24.22       27.45       20.23       12.47        8.75        1.71
-LFS-LP electron_temp                0.76        3.59        3.81        3.20        3.03        2.17        1.49
-LFS-LP jsat                         3.75       15.05       16.30       13.68        7.95        6.38        2.23
-LFS-IR q_parallel                   1.90        4.56        4.76        4.19        4.43        3.75        5.69
-HFS-LP density                      1.17        2.53        2.44        2.66        2.03        1.85        1.63
-HFS-LP electron_temp                1.05        1.71        1.78        1.16        1.65        1.18        2.09
-HFS-LP jsat                         1.18        1.57        1.57        1.51        1.46        1.24        2.55
-FHRP potential                      1.24        2.20        2.21        2.14        1.80        1.67        1.17
-FHRP mach_number                    3.49        2.36        2.25        2.62        2.07        2.55        4.58
-LFS-LP potential                    2.92        5.86        6.14        5.38        5.28        4.47        1.82
-HFS-LP potential                    2.95        5.03        5.17        4.51        4.73        3.83        1.99
-LFS-LP current                      3.14       15.57       16.22       14.35        9.71        7.67        2.60
-HFS-LP current                      2.84        9.42       10.38        8.73        7.02        5.00        3.61
-mean of 12 profiles                 1.52        4.95        5.35        4.46        3.15        2.54        1.89
-mean of 6 drift observables         2.76        6.74        7.06        6.29        5.10        4.20        2.63
+                                   SOLPS          cc         ccT        ccTC        ccTt       ccTCt     ccTCtL3         ref
+FHRP density                        0.93        1.55        1.54        1.69        1.13        1.20        1.02        0.61
+FHRP electron_temp                  0.23        0.43        0.44        0.45        0.48        0.46        0.39        0.25
+FHRP jsat                           1.00        1.72        1.63        1.80        1.34        1.34        1.31        1.16
+TS density                          0.84        1.71        1.75        2.08        1.05        1.19        0.96        1.30
+TS electron_temp                    1.33        0.80        0.77        0.82        0.81        0.99        1.31        1.97
+LFS-LP density                      4.12       24.22       27.45       20.23       12.47        8.75        4.93        1.71
+LFS-LP electron_temp                0.76        3.59        3.81        3.20        3.03        2.17        1.43        1.49
+LFS-LP jsat                         3.75       15.05       16.30       13.68        7.95        6.38        4.00        2.23
+LFS-IR q_parallel                   1.90        4.56        4.76        4.19        4.43        3.75        3.56        5.69
+HFS-LP density                      1.17        2.53        2.44        2.66        2.03        1.85        1.24        1.63
+HFS-LP electron_temp                1.05        1.71        1.78        1.16        1.65        1.18        1.33        2.09
+HFS-LP jsat                         1.18        1.57        1.57        1.51        1.46        1.24        1.42        2.55
+FHRP potential                      1.24        2.20        2.21        2.14        1.80        1.67        1.46        1.17
+FHRP mach_number                    3.49        2.36        2.25        2.62        2.07        2.55        2.90        4.58
+LFS-LP potential                    2.92        5.86        6.14        5.38        5.28        4.47        3.65        1.82
+HFS-LP potential                    2.95        5.03        5.17        4.51        4.73        3.83        3.07        1.99
+LFS-LP current                      3.14       15.57       16.22       14.35        9.71        7.67        5.64        2.60
+HFS-LP current                      2.84        9.42       10.38        8.73        7.02        5.00        3.37        3.61
+mean of 12 profiles                 1.52        4.95        5.35        4.46        3.15        2.54        1.91        1.89
+mean of 6 drift observables         2.76        6.74        7.06        6.29        5.10        4.20        3.35        2.63

@@ -131,6 +131,28 @@
   "mean of 12 profiles": 2.5415037276405275,
   "mean of 6 drift observables": 4.198970816327323
  },
+ "ccTCtL3": {
+  "FHRP density": 1.0166079530710732,
+  "FHRP electron_temp": 0.39124041647275687,
+  "FHRP jsat": 1.3099159390323698,
+  "TS density": 0.9620070566273632,
+  "TS electron_temp": 1.3084089769045364,
+  "LFS-LP density": 4.933024906938128,
+  "LFS-LP electron_temp": 1.4272053001310856,
+  "LFS-LP jsat": 4.000525577834697,
+  "LFS-IR q_parallel": 3.5618564467116993,
+  "HFS-LP density": 1.2368852408495559,
+  "HFS-LP electron_temp": 1.3290711047178654,
+  "HFS-LP jsat": 1.4154593776728537,
+  "FHRP potential": 1.4564042871282366,
+  "FHRP mach_number": 2.9013171293712032,
+  "LFS-LP potential": 3.649526113991844,
+  "HFS-LP potential": 3.066516985531022,
+  "LFS-LP current": 5.636328836787512,
+  "HFS-LP current": 3.369604165430038,
+  "mean of 12 profiles": 1.9076840247469988,
+  "mean of 6 drift observables": 3.3466162530399757
+ },
  "ref": {
   "FHRP density": 0.6103128537011374,
   "FHRP electron_temp": 0.2487018565339774,

@@ -1,0 +1,13 @@
+t58_carli_cells/ccTCt_fwd at t = 1.32 s after the start from his state
+check that the state is his: median |n_e / his - 1| = 1.2e-01, |T_e / his - 1| = 1.1e-01
+
+== Hermes-3 terms at his state
+region                                     dNi/dt     dWe/dt     dWi/dt |   ionisation    radiation      Ee_cond      Ei_cond
+                                         [1e20/s]       [kW]       [kW] |     [1e20/s]         [kW]         [kW]         [kW]
+inside the separatrix                        0.00      -0.00      -0.00 |        15.08        -5.97        -0.00         0.00
+scrape-off layer above the X-point           0.00       0.00      -0.00 |         9.56        -4.12       -37.27       -15.25
+region 3 of his file                         0.00      -0.00       0.00 |         6.18        -2.77        17.11         7.74
+region 4 of his file, R < 0.75              -0.00      -0.00      -0.00 |         0.15        -0.08        -0.28        -0.17
+region 4 of his file, R > 0.75              -0.00      -0.00       0.00 |        21.50       -10.34        20.44         7.67
+all cells                                    0.00      -0.00       0.00 |        52.46       -23.28        -0.00        -0.00
+totals: Si_sheath -4.94e+21  Sd+_iz 5.25e+21  Sd_target_recycle 5.13e+21  Sd_pump -1.91e+20  Sd+_leak -1.75e+20  Ee_sheath -37.4  Ei_sheath -24.2  Rd+_ex -23.3  Ed_wall_refl -42.1  Ed_target_refl -8.22  Ed_target_recycle 8.5  Edd+_cx 1.8  Ed+_iz 26.2  Ee_leak -1.11  Ed+_leak -4.57
