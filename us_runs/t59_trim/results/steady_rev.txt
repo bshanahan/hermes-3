@@ -1,0 +1,3 @@
+t57_audit/pumpw_rev    t 2640 ms (35 outputs) | change over last 25 ms: n 2.0e-05 Te 4.9e-06 Ti 2.3e-06 | heating 119.4 kW | Ee_sheath -45.5 Ei_sheath -45.1 Rd+_ex -11.8 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 1.4 Ed_target_refl -15.4
+t59_trim/trim_rev      t 2840 ms (41 outputs) | change over last 25 ms: n 1.9e-04 Te 5.4e-05 Ti 2.1e-05 | heating 119.5 kW | Ee_sheath -45.3 Ei_sheath -43.9 Rd+_ex -11.8 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 9.3 Ed_target_refl -22.6
+t59_trim/trimn_fwd     t 4891 ms (41 outputs) | change over last 25 ms: n 3.2e-04 Te 1.5e-05 Ti 2.2e-05 | heating 119.1 kW | Ee_sheath -49.1 Ei_sheath -39.8 Rd+_ex -15.9 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 1.9 Ed_target_refl -17.4

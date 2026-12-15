@@ -1,0 +1,6 @@
+                                                            outer-target Te [eV]        inner-target Te [eV]  outer-target q_par [MW/m2]       outer-target n [1e18]       inner-target n [1e18]
+reference, forward                                               19.90 at  0.23 cm             21.26 at  0.15 cm              7.47 at  0.03 cm              6.96 at -0.04 cm              6.18 at  0.09 cm
+TRIM, forward                                                    19.84 at  0.23 cm             21.63 at  0.15 cm              7.20 at  0.03 cm              6.98 at -0.04 cm              5.85 at  0.09 cm
+TRIM neutrals only, forward                                      18.22 at  0.23 cm             19.68 at  0.23 cm              6.73 at  0.03 cm              8.25 at -0.04 cm              7.11 at  0.09 cm
+reference, reversed                                              21.67 at  0.41 cm             29.59 at  0.09 cm              8.56 at  0.03 cm              5.51 at  0.23 cm              1.49 at -0.04 cm
+TRIM, reversed                                                   21.62 at  0.41 cm             29.56 at  0.09 cm              8.42 at  0.03 cm              5.43 at  0.23 cm              1.50 at -0.04 cm

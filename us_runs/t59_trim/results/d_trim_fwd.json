@@ -86,5 +86,27 @@
   "HFS-LP current": 3.806700034108783,
   "mean of 12 profiles": 1.8909231113993392,
   "mean of 6 drift observables": 2.3887508943256015
+ },
+ "TRIM neutrals only": {
+  "FHRP density": 0.9461463194865192,
+  "FHRP electron_temp": 0.32847675364549106,
+  "FHRP jsat": 1.4356688519858523,
+  "TS density": 0.9268011741668968,
+  "TS electron_temp": 1.6185237389668514,
+  "LFS-LP density": 2.1663902850992773,
+  "LFS-LP electron_temp": 1.0526221929566288,
+  "LFS-LP jsat": 2.0844772873007016,
+  "LFS-IR q_parallel": 5.201241830745154,
+  "HFS-LP density": 1.626881316312451,
+  "HFS-LP electron_temp": 2.424643234070215,
+  "HFS-LP jsat": 1.1133763100897833,
+  "FHRP potential": 0.832563014573655,
+  "FHRP mach_number": 2.8560974141821416,
+  "LFS-LP potential": 1.6789506912426015,
+  "HFS-LP potential": 2.40000162552485,
+  "LFS-LP current": 2.7949847489567863,
+  "HFS-LP current": 3.7182216354206057,
+  "mean of 12 profiles": 1.7437707745688185,
+  "mean of 6 drift observables": 2.3801365216501065
  }
 }

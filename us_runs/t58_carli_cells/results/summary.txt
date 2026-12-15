@@ -52,6 +52,33 @@
   Sd+_rec            -1.682e+18 /s
   Si_sheath          -6.777e+21 /s
   Si_exb_wall         1.322e+20 /s
+== ccTC_rev
+  ions in the grid         4.480e+18    3.242e+18
+  neutrals in the grid     1.466e+17    6.882e+16
+  electron thermal energy       25.1         23.8  J
+  ion thermal energy            40.2         23.8  J
+   peak T_e 7.9 / 17.8 eV; peak n_e 13.26 / 5.84 e18; neutral density, row mean 1.27e+18 / 4.41e+17
+   peak T_e 21.5 / 25.1 eV; peak n_e 2.82 / 2.46 e18; neutral density, row mean 3.57e+17 / 2.69e+17
+  Ee_sheath             -42.59 kW
+  Ei_sheath             -30.58 kW
+  Ee_leak                -1.89 kW
+  Ed+_leak               -3.15 kW
+  Rd+_ex                -27.37 kW
+  Rd+_rec                -0.00 kW
+  Ed_target_refl         -5.69 kW
+  Ed_wall_refl          -25.97 kW
+  Ed_target_recycle       9.87 kW
+  Ed_pump                -0.54 kW
+  Edd+_cx                32.99 kW
+  Ed+_iz                 19.08 kW
+  E_exb_wall              0.23 kW
+  Sd+_leak           -2.741e+20 /s
+  Sd_target_recycle   5.907e+21 /s
+  Sd_pump            -2.134e+20 /s
+  Sd+_iz              5.982e+21 /s
+  Sd+_rec            -1.202e+18 /s
+  Si_sheath          -5.613e+21 /s
+  Si_exb_wall         7.973e+19 /s
 == ccTCt_fwd
   ions in the grid         4.211e+18    3.991e+18
   neutrals in the grid     1.071e+17    8.326e+16
@@ -79,6 +106,33 @@
   Sd+_rec            -9.446e+17 /s
   Si_sheath          -4.944e+21 /s
   Si_exb_wall         6.008e+19 /s
+== ccTCt_rev
+  ions in the grid         3.732e+18    3.242e+18
+  neutrals in the grid     8.992e+16    6.882e+16
+  electron thermal energy       23.2         23.8  J
+  ion thermal energy            25.1         23.8  J
+   peak T_e 11.5 / 17.8 eV; peak n_e 9.29 / 5.84 e18; neutral density, row mean 6.02e+17 / 4.41e+17
+   peak T_e 22.8 / 25.1 eV; peak n_e 2.54 / 2.46 e18; neutral density, row mean 2.32e+17 / 2.69e+17
+  Ee_sheath             -38.22 kW
+  Ei_sheath             -22.78 kW
+  Ee_leak                -1.35 kW
+  Ed+_leak               -5.07 kW
+  Rd+_ex                -18.98 kW
+  Rd+_rec                -0.00 kW
+  Ed_target_refl         -7.17 kW
+  Ed_wall_refl          -40.77 kW
+  Ed_target_recycle       7.73 kW
+  Ed_pump                -0.73 kW
+  Edd+_cx                 1.49 kW
+  Ed+_iz                 22.00 kW
+  E_exb_wall              0.65 kW
+  Sd+_leak           -1.897e+20 /s
+  Sd_target_recycle   4.262e+21 /s
+  Sd_pump            -1.599e+20 /s
+  Sd+_iz              4.333e+21 /s
+  Sd+_rec            -6.246e+17 /s
+  Si_sheath          -4.011e+21 /s
+  Si_exb_wall         1.048e+20 /s
 == ccTL3_fwd
   ions in the grid         4.603e+18    3.991e+18
   neutrals in the grid     1.288e+17    8.326e+16
@@ -268,6 +322,33 @@
   Sd+_rec            -1.243e+18 /s
   Si_sheath          -5.352e+21 /s
   Si_exb_wall         9.238e+19 /s
+== ccTt_rev
+  ions in the grid         3.769e+18    3.242e+18
+  neutrals in the grid     1.199e+17    6.882e+16
+  electron thermal energy       22.7         23.8  J
+  ion thermal energy            25.4         23.8  J
+   peak T_e 8.2 / 17.8 eV; peak n_e 11.18 / 5.84 e18; neutral density, row mean 1.03e+18 / 4.41e+17
+   peak T_e 18.8 / 25.1 eV; peak n_e 2.54 / 2.46 e18; neutral density, row mean 2.52e+17 / 2.69e+17
+  Ee_sheath             -38.26 kW
+  Ei_sheath             -19.71 kW
+  Ee_leak                -1.24 kW
+  Ed+_leak               -4.92 kW
+  Rd+_ex                -20.28 kW
+  Rd+_rec                -0.00 kW
+  Ed_target_refl         -7.46 kW
+  Ed_wall_refl          -42.19 kW
+  Ed_target_recycle       7.28 kW
+  Ed_pump                -0.77 kW
+  Edd+_cx                 1.50 kW
+  Ed+_iz                 21.82 kW
+  E_exb_wall              0.62 kW
+  Sd+_leak           -1.830e+20 /s
+  Sd_target_recycle   4.447e+21 /s
+  Sd_pump            -2.020e+20 /s
+  Sd+_iz              4.483e+21 /s
+  Sd+_rec            -7.610e+17 /s
+  Si_sheath          -4.205e+21 /s
+  Si_exb_wall         1.036e+20 /s
 == cc_fwd
   ions in the grid         4.868e+18    3.991e+18
   neutrals in the grid     1.968e+17    8.326e+16

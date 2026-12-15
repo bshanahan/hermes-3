@@ -1,0 +1,22 @@
+tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.37e+18 m^-3, Te 33.7 eV, Ti 35.3 eV
+                             SOLPS-ITER,   reference        TRIM
+FHRP density                        0.93        0.61        0.61
+FHRP electron_temp                  0.23        0.25        0.25
+FHRP jsat                           1.00        1.16        1.17
+TS density                          0.84        1.30        1.27
+TS electron_temp                    1.33        1.97        1.91
+LFS-LP density                      4.12        1.71        1.71
+LFS-LP electron_temp                0.76        1.49        1.46
+LFS-LP jsat                         3.75        2.23        2.18
+LFS-IR q_parallel                   1.90        5.69        5.56
+HFS-LP density                      1.17        1.63        1.61
+HFS-LP electron_temp                1.05        2.09        2.04
+HFS-LP jsat                         1.18        2.55        2.52
+FHRP potential                      1.24        1.17        1.16
+FHRP mach_number                    3.49        4.58        4.53
+LFS-LP potential                    2.92        1.82        1.84
+HFS-LP potential                    2.95        1.99        2.01
+LFS-LP current                      3.14        2.60        2.55
+HFS-LP current                      2.84        3.61        3.59
+mean of 12 profiles                 1.52        1.89        1.86
+mean of 6 drift observables         2.76        2.63        2.61
