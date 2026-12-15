@@ -1,0 +1,32 @@
+== t59_trim/trim_fwd, t = 4891.2 ms: heating 119.34 kW
+   E_exb_wall                  0.01 kW
+   Ed+_VgradP                -11.84 kW
+   Ed+_iz                     14.63 kW
+   Ed+_rec                    -0.00 kW
+   Ed_pump                    -0.45 kW
+   Ed_target_recycle           9.70 kW
+   Ed_target_refl            -21.76 kW
+   Ed_wall_refl               -6.04 kW
+   Edd+_cx                    30.67 kW
+   Ee_VgradP                  -6.71 kW
+   Ee_sheath                 -49.37 kW
+   Ei_sheath                 -43.20 kW
+   Rd+_ex                    -14.68 kW
+   Rd+_rec                    -0.00 kW
+   boundary and radiation terms (Ee_sheath, Ei_sheath, Rd+_ex, Rd+_rec, Ed_target_refl, Ed_wall_refl, Ed_target_recycle, Ed_pump, E_exb_wall): -125.79 kW; heating + these: -6.45 kW
+== t59_trim/trim_rev, t = 2840.1 ms: heating 119.48 kW
+   E_exb_wall                  0.01 kW
+   Ed+_VgradP                -13.75 kW
+   Ed+_iz                     12.44 kW
+   Ed+_rec                    -0.00 kW
+   Ed_pump                    -0.46 kW
+   Ed_target_recycle           9.32 kW
+   Ed_target_refl            -22.62 kW
+   Ed_wall_refl               -6.32 kW
+   Edd+_cx                    30.00 kW
+   Ee_VgradP                  -7.05 kW
+   Ee_sheath                 -45.35 kW
+   Ei_sheath                 -43.91 kW
+   Rd+_ex                    -11.80 kW
+   Rd+_rec                    -0.00 kW
+   boundary and radiation terms (Ee_sheath, Ei_sheath, Rd+_ex, Rd+_rec, Ed_target_refl, Ed_wall_refl, Ed_target_recycle, Ed_pump, E_exb_wall): -121.12 kW; heating + these: -1.64 kW

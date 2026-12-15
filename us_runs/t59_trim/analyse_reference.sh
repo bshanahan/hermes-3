@@ -37,4 +37,10 @@ $F profiles $FIG/fig_tcv_turb_reversed "coefficients from turbulence=$T/turb_tri
 $F profiles $FIG/fig_tcv_carli2_forward "Hermes-3, Model 2 coefficients=$T/carli2_trim_fwd" "Hermes-3, uniform coefficients=$CF" "SOLPS-ITER, Model 2=solps:$M/calibration/Model_2::$G" "SOLPS-ITER, kinetic neutrals and carbon (Model 1)=$SK" --field forward
 $F profiles $FIG/fig_tcv_carli2_reversed "Hermes-3, Model 2 coefficients=$T/carli2_trim_rev" "Hermes-3, uniform coefficients=$CR" "SOLPS-ITER, Model 2=solps:$M/reversed_field/Model_2::$GR" --field reversed
 } 2>&1 | clean > $R/figures_reference_set.log
+# ---- separatrix values, power terms, where the runs still move
+$PY -I $T/separatrix_reference.py "Model 2 coefficients, forward=$T/carli2_trim_fwd" "Model 2 coefficients, reversed=$T/carli2_trim_rev" \
+    "Model 3 coefficients, forward=$T/carli3_trim_fwd" "Model 3 coefficients, reversed=$T/carli3_trim_rev" \
+    "turbulence coefficients, forward=$T/turb_trim_fwd" "turbulence coefficients, reversed=$T/turb_trim_rev" 2>&1 | clean > $R/separatrix_reference.txt
+$PY -I $T/power_terms.py $CF $CR 2>&1 | clean > $R/power_terms_reference.txt
+$PY -I $A/unsteady.py $T/carli3_trim_fwd $T/carli3_trim_rev $T/turb_trim_fwd $T/turb_trim_rev 2>&1 | clean > $R/unsteady_reruns.txt
 echo "$(date '+%F %T') analyse_reference done" >> $T/queue.log
