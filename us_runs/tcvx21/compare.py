@@ -84,10 +84,14 @@ def midplane_cells(g, n):
     return line_cells(g, n, g["Z"][:n] - Z_OMP, g["R"][:n] > q["rmagx"])
 
 
-def load(run, grid=None):
-    """A flat-cell run; `run` may be '<dir>@@<grid file>' for a grid other than GRID"""
+def load(run, grid=None, label=None):
+    """A flat-cell run; `run` may be '<dir>@@<grid file>' for a grid other than GRID, and
+    '<dir>@@<grid file>@@grid' to place the midplane cells by the flux label of the grid file
+    (needed where cells are long around the plasma, as on a SOLPS-ITER grid: see solps.py)"""
     if "@@" in run:
-        run, grid = run.split("@@")
+        parts = run.split("@@")
+        run, grid = parts[0], parts[1]
+        label = parts[2] if len(parts) > 2 else label
     r = usdata.Run(run, grid or GRID); g = r.g; n = r.n; it = -1
     Ni = r("Nd+", True)[it]; Vi = r("Vd+", True)[it]; Ti = r("Td+", True)[it]; Te = r("Te", True)[it]
     L, R = g["face_L"], g["face_R"]; wall = g["face_kind"] == 2
@@ -117,7 +121,7 @@ def load(run, grid=None):
     # flux label of a cell in the midplane and Thomson profiles: psi_N at the cell centre (default), or the
     # label of its flux tube stored in the grid file (TCVX21_CELL_LABEL=grid); on the 3555-cell grid the
     # two differ by 0.4 mm at the midplane (t57_audit/results/label_check.txt)
-    psin_cell = grid_psin if os.environ.get("TCVX21_CELL_LABEL") == "grid" else psin
+    psin_cell = grid_psin if (label or os.environ.get("TCVX21_CELL_LABEL")) == "grid" else psin
     out = dict(r=r, g=g, n=n, t=r.t[it], Ne=Ne, Te=Te, Ti=Ti, gam=gam, qpar=qpar, qpar_ambipolar=qpar_ambipolar, psin=psin, psin_cell=psin_cell, grid_psin=grid_psin, wall=wall, L=L, R=R, fb=fb, Vi=Vi)
     if r.has("phi"):
         # runs with drifts: potential, sheath current and the direction of the toroidal field

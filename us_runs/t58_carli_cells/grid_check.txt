@@ -1,0 +1,19 @@
+cell kinds in the flat grid: {0: 1440, 1: 24, 2: 144, 3: 24}
+his cell centres against the centroids of our polygons: largest distance 6.12e-03 m, median 7.50e-05 m; all matched once: True
+volume: flat grid total 1.026440 m^3 (2 pi * sum), his file 1.026440 m^3; largest relative difference per cell 1.22e-13
+|B| at the cells: largest relative difference 7.64e-04; poloidal field: largest 3.70e-01, median 2.63e-03; toroidal: 5.29e-12
+face areas: sum of ours 331.31063 m^2, his 331.31063 m^2; largest relative difference 4.75e-14
+  label  -44:  24 faces, kind [2], area 1.5400 m^2, |flux|/B 0.00000 m^2
+  label  -43:  12 faces, kind [2], area 0.4709 m^2, |flux|/B 0.00000 m^2
+  label  -42:  24 faces, kind [2], area 10.0164 m^2, |flux|/B 0.00000 m^2
+  label  -34:  24 faces, kind [2], area 0.7456 m^2, |flux|/B 0.03524 m^2
+  label  -24:  24 faces, kind [2], area 1.3186 m^2, |flux|/B 0.00000 m^2
+  label  -23:  12 faces, kind [2], area 0.4142 m^2, |flux|/B 0.00000 m^2
+  label  -21:  24 faces, kind [1], area 8.8950 m^2, |flux|/B 0.00000 m^2
+  label  -13:  24 faces, kind [2], area 0.4226 m^2, |flux|/B 0.02623 m^2
+  bR  same sign at  98.5 % of 1240 cells within 1 cm; median ratio 1.0004
+  bZ  same sign at  99.8 % of 1240 cells within 1 cm; median ratio 1.0045
+  Bt  same sign at 100.0 % of 1240 cells within 1 cm; median ratio 0.9961
+  psi: ours = 0.9984 * theirs +0.01851 (correlation 0.99400)
+  B   same sign at 100.0 % of 1240 cells within 1 cm; median ratio 0.9961
+  Bp  same sign at 100.0 % of 1240 cells within 1 cm; median ratio 1.0008
