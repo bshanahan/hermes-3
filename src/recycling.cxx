@@ -162,6 +162,24 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
                         target_fast_recycle_fraction, pfr_fast_recycle_fraction,
                         sol_fast_recycle_fraction, target_fast_recycle_energy_factor,
                         sol_fast_recycle_energy_factor, pfr_fast_recycle_energy_factor});
+    const std::string table =
+        from_options["reflection_table"]
+            .doc("Unstructured grids: file with the reflection of this species averaged "
+                 "over the ions that reach the wall, made by "
+                 "tools/trim_reflection_table.py from a TRIM file of the wall material. "
+                 "The reflected fraction returns as fast neutrals with the energy of the "
+                 "table, the rest with target_recycle_energy. Empty: no fast reflection")
+            .withDefault<std::string>("");
+    if (!table.empty()) {
+      if (!Unstructured::active()) {
+        throw BoutException("{}:reflection_table is only available on unstructured grids",
+                            from);
+      }
+      channels.back().reflection = ReflectionTable(table);
+      channels.back().Tnorm = Tnorm;
+      setPermissions(readOnly(fmt::format("species:{}:AA", from)));
+      setPermissions(readIfSet("species:e:sheath_potential_drop"));
+    }
     // FIXME: These are global settings, but are being overwritten by each particular
     // recycling channel
 
@@ -311,6 +329,15 @@ void Recycling::transform_impl(GuardedOptions& state) {
       channel.target_recycle_energy_source = 0.0;
       // Mean wall-normal speed of a cosine distribution at the recycling energy
       const BoutReal launch_speed = (2. / 3) * sqrt(2. * channel.target_energy / AAn);
+      // Fast reflection from a table: needs the mass of the ions and the potential
+      // drop of the sheath at each wall face (sheath_boundary_unstructured)
+      const bool reflect = !channel.reflection.empty();
+      const BoutReal AAi = reflect ? get<BoutReal>(species_from["AA"]) : 1.0;
+      const bool has_drop =
+          reflect and state["species"]["e"].isSet("sheath_potential_drop");
+      const Field3D sheath_drop =
+          has_drop ? get<Field3D>(state["species"]["e"]["sheath_potential_drop"])
+                   : Field3D{0.0};
       // Ions lost across the field to the wall (anomalous_diffusion with
       // wall_decay_length): flow through each wall face, held in its ghost cell
       const bool has_wall_loss = species_from.isSet("wall_loss_flow");
@@ -340,14 +367,59 @@ void Recycling::transform_impl(GuardedOptions& state) {
               std::max(N(0, g, 0) * V(0, g, 0) * us.flux_over_B[f], 0.0)
               + (has_any_wall_loss ? wall_loss(0, g, 0) : 0.0);
           const BoutReal particle_source = multiplier * flow / us.vol[c];
-          const BoutReal heat_source = particle_source * channel.target_energy;
+          BoutReal heat_source = particle_source * channel.target_energy;
+          // Mean wall-normal speed of the recycled neutrals
+          BoutReal speed = launch_speed;
+          if (reflect and flow > 0.0) {
+            // Ions through the sheath: the sheath adds its potential drop to the
+            // motion along the normal; the parallel flow is along the wall except
+            // for b.n. Ions that cross the field to the wall (the rest of `flow`)
+            // have no sheath drop, and their parallel flow is along the wall.
+            const BoutReal bn = us.flux_over_B[f] / us.face_area[f];
+            const BoutReal through_sheath =
+                std::max(N(0, g, 0) * V(0, g, 0) * us.flux_over_B[f], 0.0);
+            const BoutReal share = through_sheath / flow;
+            BoutReal r_n = 0.0, r_e = 0.0; // per incident ion: fast fraction, energy
+            if (share > 0.0) {
+              // sheath-edge values are in the ghost cell
+              const BoutReal ti = std::max(T(0, g, 0), 1e-10);
+              const BoutReal thermal = sqrt(2. * ti / AAi);
+              BoutReal rn = 0.0, re = 0.0;
+              channel.reflection.lookup(
+                  ti * channel.Tnorm, std::max(sheath_drop(0, g, 0), 0.0) / ti,
+                  std::abs(V(0, g, 0)) * sqrt(std::max(1.0 - SQ(bn), 0.0)) / thermal, rn,
+                  re);
+              r_n += share * rn;
+              r_e += share * re * ti;
+            }
+            if (share < 1.0) {
+              const BoutReal ti = std::max(T(0, i, 0), 1e-10);
+              BoutReal rn = 0.0, re = 0.0;
+              channel.reflection.lookup(ti * channel.Tnorm, 0.0,
+                                        std::abs(V(0, i, 0)) / sqrt(2. * ti / AAi), rn,
+                                        re);
+              r_n += (1.0 - share) * rn;
+              r_e += (1.0 - share) * re * ti;
+            }
+            // What the wall keeps (1 - multiplier) is taken from the thermal part first
+            const BoutReal fast = std::min(r_n, multiplier);
+            const BoutReal fast_energy = (r_n > 0.0) ? r_e * fast / r_n : 0.0;
+            const BoutReal source = flow / us.vol[c];
+            heat_source =
+                source * (fast_energy + (multiplier - fast) * channel.target_energy);
+            if (multiplier > 0.0 and fast > 0.0) {
+              const BoutReal fast_speed =
+                  (2. / 3) * sqrt(2. * (fast_energy / fast) / AAn);
+              speed = (fast * fast_speed + (multiplier - fast) * launch_speed) / multiplier;
+            }
+          }
           channel.target_recycle_density_source(0, i, 0) += particle_source;
           channel.target_recycle_energy_source(0, i, 0) += heat_source;
           density_source(0, i, 0) += particle_source;
           energy_source(0, i, 0) += heat_source;
           if (us_wall_normal_launch) {
             // b . (normal into the plasma) = -flux / (B * area)
-            momentum_source(0, i, 0) -= AAn * particle_source * launch_speed
+            momentum_source(0, i, 0) -= AAn * particle_source * speed
                                         * us.flux_over_B[f] / us.face_area[f];
           }
           if (pump) {

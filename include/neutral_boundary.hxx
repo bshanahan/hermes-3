@@ -3,6 +3,7 @@
 #define NEUTRAL_BOUNDARY_H
 
 #include "component.hxx"
+#include "reflection_table.hxx"
 
 /// Per-species boundary condition for neutral particles at
 /// sheath (Y) boundaries.
@@ -43,6 +44,9 @@ private:
   bool upper_y; ///< Boundary condition at upper y?
   bool sol;     ///< Boundary condition at sol?
   bool us_projected_area; ///< Unstructured grids: area perpendicular to B at targets
+  /// Unstructured grids: reflection of the neutrals from a table (tools/trim_reflection_table.py)
+  /// instead of the constant fractions. Empty: constants
+  ReflectionTable reflection;
   bool target_surface_area; ///< Structured grids: surface area of the target, not the area perpendicular to B
   bool pfr;     ///< Boundary condition at pfr?
 

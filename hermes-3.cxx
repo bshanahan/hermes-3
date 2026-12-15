@@ -75,6 +75,8 @@
 #include "include/sheath_boundary_simple.hxx"
 #include "include/sheath_boundary_unstructured.hxx"
 #include "include/wall_puff.hxx"
+#include "include/temperature_coupling.hxx"
+#include "include/wall_leakage.hxx"
 #include "include/wall_sputtering.hxx"
 #include "include/sheath_closure.hxx"
 #include "include/simple_conduction.hxx"
@@ -286,6 +288,7 @@ int Hermes::init(bool restarting) {
         "sheath_boundary_unstructured", "braginskii_collisions", "braginskii_friction",
         "braginskii_heat_exchange", "braginskii_thermal_force", "braginskii_conduction",
         "electron_force_balance", "recycling", "reactions", "wall_puff", "wall_sputtering",
+        "wall_leakage", "temperature_coupling",
         "sound_speed", "set_temperature", "drifts_unstructured",
         "braginskii_ion_viscosity"};
     const bool allow_untested =

@@ -71,6 +71,21 @@ NeutralBoundary::NeutralBoundary(std::string name, Options& alloptions,
           .doc("Fraction of neutrals that are undergoing fast reflection at the pfr")
           .withDefault<BoutReal>(0.8);
 
+  const std::string table =
+      options["reflection_table"]
+          .doc("Unstructured grids: file with the reflection of the neutrals averaged over "
+               "the particles that reach the wall, made by tools/trim_reflection_table.py "
+               "from a TRIM file of the wall material. It replaces the fast reflection "
+               "fractions and energy factors, which then are not used. Empty: constants")
+          .withDefault<std::string>("");
+  if (!table.empty()) {
+    if (!Unstructured::active()) {
+      throw BoutException("{}:reflection_table is only available on unstructured grids",
+                          name);
+    }
+    reflection = ReflectionTable(table);
+  }
+
   substitutePermissions("name", {name});
   substitutePermissions("outputs", {"density", "temperature", "pressure"});
   substitutePermissions("conditional_outputs", {"velocity", "momentum"});
@@ -137,9 +152,16 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
       const BoutReal nn = Nn(0, i, 0);
       const BoutReal tn = Tn(0, i, 0);
       const BoutReal v_th = 0.25 * sqrt(8 * tn / (PI * AA)); // Stangeby eqns. 2.21, 2.24
-      const BoutReal q = 2 * nn * tn * v_th                   // Incident energy
-                         - (refl * fast) * 2 * nn * tn * v_th // Fast reflected energy
-                         - (1 - fast) * T_FC * nn * v_th;     // Thermal reflected energy
+      BoutReal q = 2 * nn * tn * v_th                   // Incident energy
+                   - (refl * fast) * 2 * nn * tn * v_th // Fast reflected energy
+                   - (1 - fast) * T_FC * nn * v_th;     // Thermal reflected energy
+      if (!reflection.empty()) {
+        // Fast fraction r_n and its energy per incident neutral r_e * T from the table,
+        // for a Maxwellian at rest; the rest comes back at the Franck-Condon energy
+        BoutReal r_n = 0.0, r_e = 0.0;
+        reflection.lookup(std::max(tn, 0.0) * Tnorm, 0.0, 0.0, r_n, r_e);
+        q = (2 - r_e) * nn * tn * v_th - (1 - r_n) * T_FC * nn * v_th;
+      }
       const BoutReal area = (crossed and us_projected_area) ? std::abs(us.flux_over_B[f])
                                                             : us.face_area[f];
       const BoutReal cooling_source = q * area / us.vol[c];
@@ -444,7 +466,7 @@ void NeutralBoundary::outputVars(Options& state) {
 
     // Target recycling
 
-    if ((sol) or (pfr)) {
+    if ((sol) or (pfr) or Unstructured::active()) {
       set_with_attrs(
           state[{std::string("E") + name + std::string("_wall_refl")}],
           wall_energy_source,

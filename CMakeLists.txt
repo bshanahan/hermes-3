@@ -183,6 +183,9 @@ set(HERMES_SOURCES
     include/drifts_unstructured.hxx
     include/unstructured.hxx
     include/wall_puff.hxx
+    include/wall_leakage.hxx
+    include/reflection_table.hxx
+    include/temperature_coupling.hxx
     include/wall_sputtering.hxx
     include/sheath_boundary_insulating.hxx
     include/simple_conduction.hxx

@@ -44,6 +44,7 @@ SheathBoundaryUnstructured::SheathBoundaryUnstructured(std::string name,
                                readIfSet("fields:phi_unstructured"),
                                writeBoundaryFinal("species:e:{e_boundary}"),
                                readWrite("species:e:energy_source"),
+                               readWrite("species:e:sheath_potential_drop"),
                                writeBoundaryFinalIfSet("species:e:{e_optional}"),
                                writeBoundaryReadInteriorIfSet("species:e:pressure"),
                                readIfSet("species:{all_species}:charge"),
@@ -212,6 +213,10 @@ void SheathBoundaryUnstructured::transform_impl(GuardedOptions& state) {
                                        : zeroFrom(Ne);
   electron_energy_source.allocate();
   hflux_e = zeroFrom(Ne);
+  // Potential drop of the sheath at each wall face (in its ghost cell), for the
+  // impact energy of the ions in the recycling component
+  Field3D sheath_drop{zeroFrom(Ne)};
+  sheath_drop.allocate();
 
   for (const int f : wall) {
     const int i = us.faceL[f];
@@ -254,6 +259,7 @@ void SheathBoundaryUnstructured::transform_impl(GuardedOptions& state) {
     q -= (2.5 * te + 0.5 * Me * SQ(vesheath)) * ne * vesheath;
     electron_energy_source(0, ys + i, 0) -= q * area / us.vol[i];
 
+    sheath_drop(0, ys + g, 0) = phisheath;
     Ne(0, ys + g, 0) = ne;
     Te(0, ys + g, 0) = te;
     Pe(0, ys + g, 0) = sheathValue(Pe_b, us.face_up[f], i, pressure_boundary_mode);
@@ -265,6 +271,7 @@ void SheathBoundaryUnstructured::transform_impl(GuardedOptions& state) {
   setBoundary(electrons["temperature"], Te);
   setBoundary(electrons["pressure"], Pe);
   set(electrons["energy_source"], electron_energy_source);
+  set(electrons["sheath_potential_drop"], sheath_drop);
   if (IS_SET_NOBOUNDARY(electrons["velocity"])) {
     setBoundary(electrons["velocity"], Ve);
   }

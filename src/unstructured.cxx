@@ -445,6 +445,10 @@ void Unstructured::initialise(Mesh* mesh, BoutReal rho_s0, BoutReal Bnorm) {
   us.nZ = pick(getReals(mesh, "us_face_nZ", nfaces, 1.0), faces);
   us.face_R = pick(getReals(mesh, "us_face_Rmid", nfaces, 1.0), faces);
   us.face_Z = pick(getReals(mesh, "us_face_Zmid", nfaces, 1.0), faces);
+  us.face_dn = pick(getReals(mesh, "us_face_dn", nfaces, L), faces);
+  if (mesh->sourceHasVar("us_face_label")) {
+    us.face_label = pick(getInts(mesh, "us_face_label", nfaces), faces);
+  }
   // Flux [T m^2] / B [T]
   us.flux_over_B = pick(getReals(mesh, "us_face_flux", nfaces, L * L), faces);
   const auto faceB = pick(getReals(mesh, "us_face_B", nfaces, 1.0), faces);
@@ -1268,6 +1272,27 @@ void Unstructured::zeroGhosts(Field3D& f) const {
       f(0, ys + c, 0) = 0.0;
     }
   }
+}
+
+std::vector<int> Unstructured::wallFacesWithLabels(const std::string& labels) const {
+  if (face_label.empty()) {
+    throw BoutException("Unstructured grid: the mesh file has no face labels (us_face_label)");
+  }
+  std::vector<int> wanted;
+  for (const auto& item : strsplit(labels, ',')) {
+    const std::string text = trim(item, " \t()");
+    if (!text.empty()) {
+      wanted.push_back(stringToInt(text));
+    }
+  }
+  std::vector<int> result;
+  for (int i = 0; i < nfaces; i++) {
+    if (face_kind[i] == wall
+        and std::find(wanted.begin(), wanted.end(), face_label[i]) != wanted.end()) {
+      result.push_back(i);
+    }
+  }
+  return result;
 }
 
 std::vector<int> Unstructured::wallFacesInBoxes(const std::string& boxes) const {

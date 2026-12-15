@@ -3,6 +3,7 @@
 #define RECYCLING_H
 
 #include "component.hxx"
+#include "reflection_table.hxx"
 
 /// Convert fluxes of species at boundaries
 ///
@@ -57,6 +58,10 @@ private:
     Field3D pump_density_source = 0.0;
     /// Recycling energy source for pump recycling
     Field3D pump_energy_source = 0.0;
+    /// Unstructured grids: fast reflection of the ions from a table
+    /// (tools/trim_reflection_table.py). Empty: all recycled neutrals have target_energy
+    ReflectionTable reflection;
+    BoutReal Tnorm = 1.0; ///< eV per unit of temperature, for the table
   };
 
   std::vector<RecycleChannel> channels; // Recycling channels

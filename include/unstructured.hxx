@@ -104,6 +104,12 @@ public:
   std::vector<BoutReal> face_length; ///< Poloidal length
   std::vector<BoutReal> nR, nZ;      ///< Unit normal in the poloidal plane, from L to R
   std::vector<BoutReal> face_R, face_Z; ///< Position of the face mid-point [m]
+  /// Distance between the two cells of a face along its normal. On a boundary
+  /// face: from the cell centre to the face
+  std::vector<BoutReal> face_dn;
+  /// Label of each face in the grid file (us_face_label; for example the boundary
+  /// numbers of a SOLPS-ITER grid). Empty if the file has none
+  std::vector<int> face_label;
   /// Area of a wall face projected on the flux surface normal, per radian.
   /// Zero on other faces.
   std::vector<BoutReal> wall_perp_area;
@@ -311,6 +317,8 @@ public:
   /// Wall faces (local indices) whose mid-point lies in one of the boxes
   /// "Rmin,Rmax,Zmin,Zmax | ..." given in metres
   std::vector<int> wallFacesInBoxes(const std::string& boxes) const;
+  /// Wall faces on this processor with one of the given labels, e.g. "-44, -43"
+  std::vector<int> wallFacesWithLabels(const std::string& labels) const;
 
 private:
   static std::optional<Unstructured> instance;
