@@ -1,0 +1,15 @@
+                                                            outer-target Te [eV]        inner-target Te [eV]  outer-target q_par [MW/m2]       outer-target n [1e18]       inner-target n [1e18]
+reference, forward                                               19.84 at  0.23 cm             21.63 at  0.15 cm              7.20 at  0.03 cm              6.98 at -0.04 cm              5.85 at  0.09 cm
+reference, reversed                                              21.62 at  0.41 cm             29.56 at  0.09 cm              8.42 at  0.03 cm              5.43 at  0.23 cm              1.50 at -0.04 cm
+Model 2 coefficients, forward                                    25.06 at  0.09 cm             25.18 at  0.09 cm             11.80 at  0.03 cm              6.50 at -0.12 cm              7.21 at  0.09 cm
+Model 2 coefficients, reversed                                   20.05 at -0.21 cm             31.61 at  0.09 cm              7.84 at  0.03 cm              7.55 at  0.31 cm              1.96 at -0.04 cm
+Model 3 coefficients, reversed                                   36.53 at -0.04 cm             34.31 at  0.15 cm             16.31 at  0.09 cm              6.08 at  0.23 cm              1.39 at  0.03 cm
+the same, reflection constants                                   36.85 at -0.04 cm             34.52 at  0.15 cm             16.72 at  0.09 cm              6.23 at  0.23 cm              1.38 at  0.03 cm
+turbulence coefficients, forward                                 13.42 at  0.15 cm             16.46 at  0.09 cm              6.78 at  0.03 cm             12.38 at  0.03 cm              9.25 at  0.09 cm
+turbulence coefficients, reversed                                16.43 at  0.31 cm             25.01 at  0.09 cm              8.13 at  0.03 cm              8.44 at  0.15 cm              2.39 at  0.67 cm
+tcvx21/solps_carli2026_more/calibration/Model_2 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.87e+18 m^-3, Te 33.9 eV, Ti 32.9 eV
+SOLPS-ITER Model 2, forward                                      12.19 at  0.17 cm             15.45 at  0.05 cm              3.75 at  0.05 cm              8.08 at -0.06 cm              8.47 at  0.05 cm
+tcvx21/solps_carli2026_more/reversed_field/Model_2 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.24e+18 m^-3, Te 39.0 eV, Ti 32.7 eV
+SOLPS-ITER Model 2, reversed                                     21.22 at  0.05 cm             30.93 at  0.05 cm              7.05 at  0.05 cm              5.98 at -0.06 cm              1.73 at  0.69 cm
+tcvx21/solps_carli2026_more/reversed_field/Model_3 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.51e+18 m^-3, Te 42.3 eV, Ti 32.6 eV
+SOLPS-ITER Model 3, reversed                                     23.15 at  0.05 cm             34.59 at  0.05 cm              8.56 at  0.05 cm              4.34 at  0.05 cm              1.52 at  0.69 cm

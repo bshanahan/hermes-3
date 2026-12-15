@@ -1,0 +1,4 @@
+                                                            outer-target Te [eV]        inner-target Te [eV]  outer-target q_par [MW/m2]       outer-target n [1e18]       inner-target n [1e18]
+turbulence coefficients, forward                                 13.42 at  0.15 cm             16.46 at  0.09 cm              6.78 at  0.03 cm             12.38 at  0.03 cm              9.25 at  0.09 cm
+the same, reflection constants, forward                          13.43 at  0.15 cm             16.02 at  0.09 cm              6.97 at  0.03 cm             12.57 at  0.03 cm              9.88 at  0.09 cm
+uniform coefficients (reference), forward                        19.84 at  0.23 cm             21.63 at  0.15 cm              7.20 at  0.03 cm              6.98 at -0.04 cm              5.85 at  0.09 cm

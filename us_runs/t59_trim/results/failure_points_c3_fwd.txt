@@ -1,0 +1,116 @@
+  nx = 400, ny = 600
+129
+cells per rank: [480, 480, 480, 480, 480, 480, 480, 480]  real cells: 3555  stored: 3840
+variables: ['Nd+', 'NVd+', 'Pd+', 'Nd', 'Pd', 'NVd', 'Pe', 'phi']
+failed solve 0:
+   Pe    -4.246e+03  rank 1 point  52  real  cell  920 R 0.625 Z -0.529 psiN 0.740 vol 2.2e-05 | ne 2.09e+10 Te   1.43 Ti   9.55 nd 1.39e+17 phi     0.8
+   Pe    +2.715e+03  rank 1 point  59  real  cell  919 R 0.627 Z -0.531 psiN 0.739 vol 3.3e-05 | ne 1.02e+11 Te   1.43 Ti   9.55 nd 1.38e+17 phi     0.9
+   Pd+   -1.159e+03  rank 1 point 146  real  cell   14 R 0.624 Z -0.630 psiN 0.565 vol 2.3e-05 | ne 2.44e+11 Te   0.54 Ti   9.57 nd 1.38e+17 phi     9.8
+   NVd+  -5.796e+02  rank 1 point  28  real  cell 2668 R 0.625 Z -0.509 psiN 0.788 vol 2.0e-05 | ne 2.61e+10 Te   1.94 Ti   9.43 nd 1.42e+17 phi    -9.1
+failed solve 1:
+   Pd+   -6.066e+02  rank 1 point 146  real  cell   14 R 0.624 Z -0.630 psiN 0.565 vol 2.3e-05 | ne 2.44e+11 Te   0.54 Ti   9.57 nd 1.38e+17 phi     9.8
+   NVd+  -2.600e+02  rank 1 point  76  real  cell 2414 R 0.625 Z -0.554 psiN 0.686 vol 2.3e-05 | ne 7.36e+10 Te   1.07 Ti  10.09 nd 1.37e+17 phi   117.9
+   Pd+   +2.401e+02  rank 1 point 151  real  cell   12 R 0.626 Z -0.634 psiN 0.567 vol 4.3e-05 | ne 1.07e+12 Te   0.55 Ti   9.59 nd 1.38e+17 phi    10.2
+   NVd+  +1.712e+02  rank 1 point  87  real  cell 2413 R 0.626 Z -0.556 psiN 0.686 vol 3.5e-05 | ne 3.13e+11 Te   1.07 Ti  10.09 nd 1.37e+17 phi   118.1
+failed solve 2:
+   Pd+   +1.729e+02  rank 1 point 151  real  cell   12 R 0.626 Z -0.634 psiN 0.567 vol 4.3e-05 | ne 1.07e+12 Te   0.55 Ti   9.59 nd 1.38e+17 phi    10.2
+   Pd+   -1.669e+02  rank 1 point 146  real  cell   14 R 0.624 Z -0.630 psiN 0.565 vol 2.3e-05 | ne 2.44e+11 Te   0.54 Ti   9.57 nd 1.38e+17 phi     9.8
+   Pd+   -1.499e+02  rank 1 point 149  real  cell   13 R 0.625 Z -0.632 psiN 0.566 vol 3.4e-05 | ne 5.44e+11 Te   0.54 Ti   9.58 nd 1.38e+17 phi     9.9
+   NVd+  +5.705e+01  rank 1 point 146  real  cell   14 R 0.624 Z -0.630 psiN 0.565 vol 2.3e-05 | ne 2.44e+11 Te   0.54 Ti   9.57 nd 1.38e+17 phi     9.8
+failed solve 3:
+   Pd+   -6.960e+00  rank 1 point 146  real  cell   14 R 0.624 Z -0.630 psiN 0.565 vol 2.3e-05 | ne 2.44e+11 Te   0.54 Ti   9.57 nd 1.38e+17 phi     9.8
+   Pd+   -6.676e+00  rank 1 point 149  real  cell   13 R 0.625 Z -0.632 psiN 0.566 vol 3.4e-05 | ne 5.44e+11 Te   0.54 Ti   9.58 nd 1.38e+17 phi     9.9
+   Pd+   +6.345e+00  rank 1 point 210  real  cell    2 R 0.636 Z -0.702 psiN 0.577 vol 2.7e-05 | ne 1.66e+12 Te   0.58 Ti   9.66 nd 1.42e+17 phi    10.5
+   Pd+   -5.419e+00  rank 1 point  87  real  cell 2413 R 0.626 Z -0.556 psiN 0.686 vol 3.5e-05 | ne 3.13e+11 Te   1.07 Ti  10.09 nd 1.37e+17 phi   118.1
+failed solve 4:
+   phi   +8.758e-01  rank 1 point  52  real  cell  920 R 0.625 Z -0.529 psiN 0.740 vol 2.2e-05 | ne 2.09e+10 Te   1.43 Ti   9.55 nd 1.39e+17 phi     0.8
+   Pd+   -5.397e-01  rank 1 point  28  real  cell 2668 R 0.625 Z -0.509 psiN 0.788 vol 2.0e-05 | ne 2.61e+10 Te   1.94 Ti   9.43 nd 1.42e+17 phi    -9.1
+   Pd+   -4.449e-01  rank 1 point 248  real  cell  858 R 0.649 Z -0.725 psiN 0.629 vol 2.6e-05 | ne 1.09e+12 Te   0.82 Ti  10.20 nd 1.44e+17 phi    40.7
+   Pd+   -4.359e-01  rank 1 point 210  real  cell    2 R 0.636 Z -0.702 psiN 0.577 vol 2.7e-05 | ne 1.66e+12 Te   0.58 Ti   9.66 nd 1.42e+17 phi    10.5
+failed solve 5:
+   phi   +5.984e-01  rank 1 point  52  real  cell  920 R 0.625 Z -0.529 psiN 0.740 vol 2.2e-05 | ne 2.09e+10 Te   1.43 Ti   9.55 nd 1.39e+17 phi     0.8
+   phi   -2.875e-01  rank 1 point  59  real  cell  919 R 0.627 Z -0.531 psiN 0.739 vol 3.3e-05 | ne 1.02e+11 Te   1.43 Ti   9.55 nd 1.38e+17 phi     0.9
+   Pd+   -1.499e-01  rank 1 point 213  real  cell    1 R 0.635 Z -0.704 psiN 0.576 vol 2.1e-05 | ne 7.07e+11 Te   0.58 Ti   9.66 nd 1.43e+17 phi    10.0
+   Pd+   -1.250e-01  rank 1 point 149  real  cell   13 R 0.625 Z -0.632 psiN 0.566 vol 3.4e-05 | ne 5.44e+11 Te   0.54 Ti   9.58 nd 1.38e+17 phi     9.9
+failed solve 6:
+   Pd+   -1.222e-01  rank 1 point 210  real  cell    2 R 0.636 Z -0.702 psiN 0.577 vol 2.7e-05 | ne 1.66e+12 Te   0.58 Ti   9.66 nd 1.42e+17 phi    10.5
+   Pd+   +7.663e-02  rank 1 point 213  real  cell    1 R 0.635 Z -0.704 psiN 0.576 vol 2.1e-05 | ne 7.07e+11 Te   0.58 Ti   9.66 nd 1.43e+17 phi    10.0
+   Pd+   -7.117e-02  rank 1 point 165  real  cell   10 R 0.629 Z -0.641 psiN 0.570 vol 7.6e-05 | ne 2.74e+12 Te   0.56 Ti   9.62 nd 1.39e+17 phi    10.7
+   Pd+   +4.663e-02  rank 1 point 208  real  cell    3 R 0.636 Z -0.699 psiN 0.577 vol 4.0e-05 | ne 2.83e+12 Te   0.58 Ti   9.67 nd 1.42e+17 phi    10.8
+failed solve 7:
+   Pe    -6.367e-02  rank 1 point  59  real  cell  919 R 0.627 Z -0.531 psiN 0.739 vol 3.3e-05 | ne 1.02e+11 Te   1.43 Ti   9.55 nd 1.38e+17 phi     0.9
+   Pe    +3.651e-02  rank 1 point  68  real  cell  918 R 0.629 Z -0.533 psiN 0.740 vol 4.5e-05 | ne 3.02e+11 Te   1.43 Ti   9.55 nd 1.38e+17 phi     1.2
+   phi   +1.917e-02  rank 1 point  52  real  cell  920 R 0.625 Z -0.529 psiN 0.740 vol 2.2e-05 | ne 2.09e+10 Te   1.43 Ti   9.55 nd 1.39e+17 phi     0.8
+   Pe    +1.669e-02  rank 1 point  52  real  cell  920 R 0.625 Z -0.529 psiN 0.740 vol 2.2e-05 | ne 2.09e+10 Te   1.43 Ti   9.55 nd 1.39e+17 phi     0.8
+failed solve 8:
+   NVd   +1.871e-03  rank 0 point 348  real  cell 3092 R 0.625 Z -0.429 psiN 1.007 vol 2.2e-06 | ne 4.83e+18 Te  22.35 Ti  36.15 nd 1.42e+18 phi    23.0
+   NVd   -1.525e-03  rank 0 point 343  real  cell  447 R 0.625 Z -0.428 psiN 1.013 vol 2.4e-06 | ne 7.54e+18 Te  16.94 Ti  31.54 nd 1.59e+18 phi    28.8
+   NVd   -7.981e-04  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   phi   -6.650e-04  rank 0 point 348  real  cell 3092 R 0.625 Z -0.429 psiN 1.007 vol 2.2e-06 | ne 4.83e+18 Te  22.35 Ti  36.15 nd 1.42e+18 phi    23.0
+failed solve 9:
+   phi   +2.037e-03  rank 0 point 343  real  cell  447 R 0.625 Z -0.428 psiN 1.013 vol 2.4e-06 | ne 7.54e+18 Te  16.94 Ti  31.54 nd 1.59e+18 phi    28.8
+   phi   -1.152e-03  rank 0 point 353  real  cell  446 R 0.627 Z -0.427 psiN 1.013 vol 3.8e-06 | ne 4.43e+18 Te  25.87 Ti  31.65 nd 1.17e+18 phi    33.0
+   phi   -9.342e-04  rank 0 point 360  real  cell 3091 R 0.627 Z -0.429 psiN 1.007 vol 3.4e-06 | ne 3.10e+18 Te  31.24 Ti  36.21 nd 1.09e+18 phi    26.5
+   phi   +9.262e-04  rank 0 point 348  real  cell 3092 R 0.625 Z -0.429 psiN 1.007 vol 2.2e-06 | ne 4.83e+18 Te  22.35 Ti  36.15 nd 1.42e+18 phi    23.0
+failed solve 10:
+   phi   +1.070e-02  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+   phi   +7.135e-03  rank 0 point 348  real  cell 3092 R 0.625 Z -0.429 psiN 1.007 vol 2.2e-06 | ne 4.83e+18 Te  22.35 Ti  36.15 nd 1.42e+18 phi    23.0
+   phi   -6.355e-03  rank 0 point 343  real  cell  447 R 0.625 Z -0.428 psiN 1.013 vol 2.4e-06 | ne 7.54e+18 Te  16.94 Ti  31.54 nd 1.59e+18 phi    28.8
+   phi   -4.501e-03  rank 0 point 360  real  cell 3091 R 0.627 Z -0.429 psiN 1.007 vol 3.4e-06 | ne 3.10e+18 Te  31.24 Ti  36.21 nd 1.09e+18 phi    26.5
+failed solve 11:
+   phi   +1.718e-03  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+   phi   -1.361e-03  rank 0 point 348  real  cell 3092 R 0.625 Z -0.429 psiN 1.007 vol 2.2e-06 | ne 4.83e+18 Te  22.35 Ti  36.15 nd 1.42e+18 phi    23.0
+   phi   +1.232e-03  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   phi   -9.289e-04  rank 0 point 378  real  cell  658 R 0.631 Z -0.431 psiN 1.002 vol 4.3e-06 | ne 2.20e+18 Te  27.98 Ti  38.03 nd 7.90e+17 phi    15.8
+failed solve 12:
+   phi   +1.601e-04  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+   phi   +1.548e-04  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   phi   -1.114e-04  rank 0 point 378  real  cell  658 R 0.631 Z -0.431 psiN 1.002 vol 4.3e-06 | ne 2.20e+18 Te  27.98 Ti  38.03 nd 7.90e+17 phi    15.8
+   phi   +4.571e-05  rank 0 point 358  real  cell  207 R 0.625 Z -0.433 psiN 0.997 vol 2.6e-06 | ne 1.02e+18 Te  17.14 Ti  32.40 nd 1.02e+18 phi    30.9
+failed solve 13:
+   phi   -1.793e-03  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   phi   -9.451e-04  rank 0 point 348  real  cell 3092 R 0.625 Z -0.429 psiN 1.007 vol 2.2e-06 | ne 4.83e+18 Te  22.35 Ti  36.15 nd 1.42e+18 phi    23.0
+   phi   +7.035e-04  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+   phi   +5.170e-04  rank 0 point 337  real  cell 1124 R 0.625 Z -0.425 psiN 1.019 vol 2.8e-06 | ne 7.92e+18 Te  15.20 Ti  27.12 nd 1.61e+18 phi    38.9
+failed solve 14:
+   phi   +1.439e-03  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+   phi   +6.463e-04  rank 0 point 358  real  cell  207 R 0.625 Z -0.433 psiN 0.997 vol 2.6e-06 | ne 1.02e+18 Te  17.14 Ti  32.40 nd 1.02e+18 phi    30.9
+   phi   +6.227e-04  rank 0 point 348  real  cell 3092 R 0.625 Z -0.429 psiN 1.007 vol 2.2e-06 | ne 4.83e+18 Te  22.35 Ti  36.15 nd 1.42e+18 phi    23.0
+   phi   -4.656e-04  rank 0 point 378  real  cell  658 R 0.631 Z -0.431 psiN 1.002 vol 4.3e-06 | ne 2.20e+18 Te  27.98 Ti  38.03 nd 7.90e+17 phi    15.8
+failed solve 15:
+   phi   -2.561e+00  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   phi   +1.089e+00  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+   Pe    +2.075e-01  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   Pe    -1.141e-01  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+failed solve 16:
+   phi   -4.833e-03  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   phi   +1.981e-03  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+   Pe    +3.983e-04  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   phi   +2.760e-04  rank 0 point 337  real  cell 1124 R 0.625 Z -0.425 psiN 1.019 vol 2.8e-06 | ne 7.92e+18 Te  15.20 Ti  27.12 nd 1.61e+18 phi    38.9
+failed solve 17:
+   phi   -1.455e-02  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   phi   +6.536e-03  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+   Pe    +1.462e-03  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   Pe    -8.718e-04  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+failed solve 18:
+   phi   -2.153e-03  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   phi   +9.846e-04  rank 0 point 364  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+   Pe    +1.736e-04  rank 0 point 351  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+   phi   +1.188e-04  rank 0 point 348  real  cell 3092 R 0.625 Z -0.429 psiN 1.007 vol 2.2e-06 | ne 4.83e+18 Te  22.35 Ti  36.15 nd 1.42e+18 phi    23.0
+tally over the 8 largest entries of each failed solve (count, largest |value|):
+   10 x phi   max 1.09e+00  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+    9 x phi   max 6.89e-02  real  cell 3092 R 0.625 Z -0.429 psiN 1.007 vol 2.2e-06 | ne 4.83e+18 Te  22.35 Ti  36.15 nd 1.42e+18 phi    23.0
+    9 x phi   max 2.56e+00  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+    8 x phi   max 6.82e-02  real  cell 3091 R 0.627 Z -0.429 psiN 1.007 vol 3.4e-06 | ne 3.10e+18 Te  31.24 Ti  36.21 nd 1.09e+18 phi    26.5
+    6 x phi   max 3.31e-02  real  cell  658 R 0.631 Z -0.431 psiN 1.002 vol 4.3e-06 | ne 2.20e+18 Te  27.98 Ti  38.03 nd 7.90e+17 phi    15.8
+    5 x Pd+   max 1.16e+03  real  cell   14 R 0.624 Z -0.630 psiN 0.565 vol 2.3e-05 | ne 2.44e+11 Te   0.54 Ti   9.57 nd 1.38e+17 phi     9.8
+    5 x phi   max 6.35e-03  real  cell  447 R 0.625 Z -0.428 psiN 1.013 vol 2.4e-06 | ne 7.54e+18 Te  16.94 Ti  31.54 nd 1.59e+18 phi    28.8
+    5 x phi   max 6.59e-02  real  cell  207 R 0.625 Z -0.433 psiN 0.997 vol 2.6e-06 | ne 1.02e+18 Te  17.14 Ti  32.40 nd 1.02e+18 phi    30.9
+    5 x Pe    max 1.14e-01  real  cell  659 R 0.628 Z -0.431 psiN 1.002 vol 3.1e-06 | ne 1.72e+18 Te  27.93 Ti  38.02 nd 9.97e+17 phi     8.9
+    5 x phi   max 7.41e-04  real  cell 1124 R 0.625 Z -0.425 psiN 1.019 vol 2.8e-06 | ne 7.92e+18 Te  15.20 Ti  27.12 nd 1.61e+18 phi    38.9
+    5 x Pe    max 2.08e-01  real  cell  660 R 0.625 Z -0.431 psiN 1.002 vol 2.0e-06 | ne 1.38e+18 Te  27.82 Ti  38.02 nd 1.18e+18 phi     2.6
+    4 x Pd+   max 3.63e+02  real  cell   13 R 0.625 Z -0.632 psiN 0.566 vol 3.4e-05 | ne 5.44e+11 Te   0.54 Ti   9.58 nd 1.38e+17 phi     9.9
+    4 x phi   max 3.93e+01  real  cell  920 R 0.625 Z -0.529 psiN 0.740 vol 2.2e-05 | ne 2.09e+10 Te   1.43 Ti   9.55 nd 1.39e+17 phi     0.8
+    4 x Pd+   max 6.34e+00  real  cell    2 R 0.636 Z -0.702 psiN 0.577 vol 2.7e-05 | ne 1.66e+12 Te   0.58 Ti   9.66 nd 1.42e+17 phi    10.5
+    4 x phi   max 3.58e-03  real  cell  446 R 0.627 Z -0.427 psiN 1.013 vol 3.8e-06 | ne 4.43e+18 Te  25.87 Ti  31.65 nd 1.17e+18 phi    33.0
+    3 x Pe    max 4.25e+03  real  cell  920 R 0.625 Z -0.529 psiN 0.740 vol 2.2e-05 | ne 2.09e+10 Te   1.43 Ti   9.55 nd 1.39e+17 phi     0.8

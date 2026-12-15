@@ -1,0 +1,24 @@
+== t59_trim/carli3_trim_rev: 41 outputs, t 2840.3 to 3040.3 ms
+   content: 2840.3ms N=2.179e+18 W=65.27J 2860.3ms N=2.206e+18 W=64.78J 2880.3ms N=2.206e+18 W=64.78J 2900.3ms N=2.206e+18 W=64.78J 2920.3ms N=2.206e+18 W=64.78J 2940.3ms N=2.206e+18 W=64.78J 2960.3ms N=2.206e+18 W=64.78J 2980.3ms N=2.206e+18 W=64.78J 3000.3ms N=2.206e+18 W=64.78J 3020.3ms N=2.206e+18 W=64.78J 3040.3ms N=2.206e+18 W=64.78J
+   3010.3->3015.3 ms: n max 2.3e-04 at R 0.803 Z -0.747 psiN 1.013 (0 % of cells > 1 %); Te max 1.9e-04 at R 0.802 Z -0.731 psiN 1.007 (0 % of cells > 1 %); phi max 0.3 V at R 0.738 Z -0.738 psiN 0.863
+   3015.3->3020.3 ms: n max 5.3e-05 at R 0.803 Z -0.721 psiN 1.007 (0 % of cells > 1 %); Te max 4.9e-05 at R 0.802 Z -0.731 psiN 1.007 (0 % of cells > 1 %); phi max 0.3 V at R 0.738 Z -0.738 psiN 0.863
+   3020.3->3025.3 ms: n max 8.0e-05 at R 0.802 Z -0.731 psiN 1.007 (0 % of cells > 1 %); Te max 4.7e-05 at R 0.803 Z -0.721 psiN 1.007 (0 % of cells > 1 %); phi max 0.3 V at R 0.738 Z -0.738 psiN 0.863
+   3025.3->3030.3 ms: n max 7.7e-05 at R 0.803 Z -0.747 psiN 1.013 (0 % of cells > 1 %); Te max 6.7e-05 at R 0.803 Z -0.721 psiN 1.007 (0 % of cells > 1 %); phi max 0.3 V at R 0.738 Z -0.738 psiN 0.863
+   3030.3->3035.3 ms: n max 1.0e-04 at R 0.802 Z -0.731 psiN 1.007 (0 % of cells > 1 %); Te max 6.3e-05 at R 0.625 Z -0.429 psiN 1.007 (0 % of cells > 1 %); phi max 0.3 V at R 0.738 Z -0.738 psiN 0.863
+   3035.3->3040.3 ms: n max 1.3e-04 at R 0.802 Z -0.731 psiN 1.007 (0 % of cells > 1 %); Te max 6.3e-05 at R 0.625 Z -0.429 psiN 1.007 (0 % of cells > 1 %); phi max 0.3 V at R 0.738 Z -0.738 psiN 0.863
+== t59_trim/turb_trim_fwd: 41 outputs, t 4785.1 to 4985.1 ms
+   content: 4785.1ms N=4.478e+18 W=78.18J 4805.1ms N=4.489e+18 W=77.54J 4825.1ms N=4.489e+18 W=77.54J 4845.1ms N=4.489e+18 W=77.54J 4865.1ms N=4.489e+18 W=77.54J 4885.1ms N=4.489e+18 W=77.54J 4905.1ms N=4.489e+18 W=77.54J 4925.1ms N=4.489e+18 W=77.54J 4945.1ms N=4.489e+18 W=77.54J 4965.1ms N=4.489e+18 W=77.54J 4985.1ms N=4.489e+18 W=77.54J
+   4955.1->4960.1 ms: n max 7.9e-05 at R 0.886 Z 0.421 psiN 1.326 (0 % of cells > 1 %); Te max 2.7e-05 at R 1.129 Z -0.068 psiN 1.311 (0 % of cells > 1 %); phi max 0.1 V at R 0.637 Z -0.687 psiN 0.578
+   4960.1->4965.1 ms: n max 6.4e-05 at R 0.886 Z 0.421 psiN 1.326 (0 % of cells > 1 %); Te max 2.4e-05 at R 1.129 Z -0.068 psiN 1.311 (0 % of cells > 1 %); phi max 0.1 V at R 0.637 Z -0.687 psiN 0.578
+   4965.1->4970.1 ms: n max 6.4e-05 at R 0.886 Z 0.421 psiN 1.326 (0 % of cells > 1 %); Te max 2.4e-05 at R 1.129 Z -0.068 psiN 1.311 (0 % of cells > 1 %); phi max 0.1 V at R 0.637 Z -0.687 psiN 0.578
+   4970.1->4975.1 ms: n max 6.4e-05 at R 0.886 Z 0.421 psiN 1.326 (0 % of cells > 1 %); Te max 2.4e-05 at R 1.129 Z -0.068 psiN 1.311 (0 % of cells > 1 %); phi max 0.1 V at R 0.637 Z -0.687 psiN 0.578
+   4975.1->4980.1 ms: n max 6.4e-05 at R 0.886 Z 0.421 psiN 1.326 (0 % of cells > 1 %); Te max 2.4e-05 at R 1.129 Z -0.068 psiN 1.311 (0 % of cells > 1 %); phi max 0.1 V at R 0.637 Z -0.687 psiN 0.578
+   4980.1->4985.1 ms: n max 4.8e-05 at R 0.886 Z 0.421 psiN 1.326 (0 % of cells > 1 %); Te max 1.8e-05 at R 1.129 Z -0.068 psiN 1.311 (0 % of cells > 1 %); phi max 0.1 V at R 0.637 Z -0.687 psiN 0.578
+== t59_trim/turb_trim_rev: 41 outputs, t 2868.8 to 3068.8 ms
+   content: 2868.8ms N=3.980e+18 W=68.96J 2888.8ms N=3.984e+18 W=68.46J 2908.8ms N=3.984e+18 W=68.46J 2928.8ms N=3.984e+18 W=68.46J 2948.8ms N=3.984e+18 W=68.46J 2968.8ms N=3.984e+18 W=68.46J 2988.8ms N=3.984e+18 W=68.46J 3008.8ms N=3.984e+18 W=68.46J 3028.8ms N=3.984e+18 W=68.46J 3048.8ms N=3.984e+18 W=68.46J 3068.8ms N=3.984e+18 W=68.46J
+   3038.8->3043.8 ms: n max 3.1e-05 at R 0.631 Z -0.457 psiN 0.929 (0 % of cells > 1 %); Te max 4.9e-06 at R 0.627 Z -0.457 psiN 0.929 (0 % of cells > 1 %); phi max 0.2 V at R 0.668 Z -0.731 psiN 0.687
+   3043.8->3048.8 ms: n max 3.1e-05 at R 0.631 Z -0.457 psiN 0.929 (0 % of cells > 1 %); Te max 4.9e-06 at R 0.627 Z -0.457 psiN 0.929 (0 % of cells > 1 %); phi max 0.2 V at R 0.668 Z -0.731 psiN 0.687
+   3048.8->3053.8 ms: n max 3.1e-05 at R 0.631 Z -0.457 psiN 0.929 (0 % of cells > 1 %); Te max 4.9e-06 at R 0.627 Z -0.457 psiN 0.929 (0 % of cells > 1 %); phi max 0.2 V at R 0.668 Z -0.731 psiN 0.687
+   3053.8->3058.8 ms: n max 3.1e-05 at R 0.631 Z -0.457 psiN 0.929 (0 % of cells > 1 %); Te max 4.9e-06 at R 0.627 Z -0.457 psiN 0.929 (0 % of cells > 1 %); phi max 0.2 V at R 0.668 Z -0.731 psiN 0.687
+   3058.8->3063.8 ms: n max 3.1e-05 at R 0.631 Z -0.457 psiN 0.929 (0 % of cells > 1 %); Te max 4.9e-06 at R 0.627 Z -0.457 psiN 0.929 (0 % of cells > 1 %); phi max 0.2 V at R 0.668 Z -0.731 psiN 0.687
+   3063.8->3068.8 ms: n max 3.1e-05 at R 0.631 Z -0.457 psiN 0.929 (0 % of cells > 1 %); Te max 4.9e-06 at R 0.627 Z -0.457 psiN 0.929 (0 % of cells > 1 %); phi max 0.2 V at R 0.668 Z -0.731 psiN 0.687

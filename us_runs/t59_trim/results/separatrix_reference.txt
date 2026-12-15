@@ -9,3 +9,8 @@ tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplan
   Hermes-3 baseline, reversed              Te  36.2 eV   ne 4.93e+18 m^-3
   Hermes-3 reference of 14 Dec, reversed   Te  38.0 eV   ne 4.72e+18 m^-3
   Hermes-3 reference (TRIM), reversed      Te  37.8 eV   ne 4.74e+18 m^-3
+  Model 2 coefficients, forward            Te  40.5 eV   ne 4.78e+18 m^-3
+  Model 2 coefficients, reversed           Te  42.3 eV   ne 5.12e+18 m^-3
+  Model 3 coefficients, reversed           Te  51.0 eV   ne 4.45e+18 m^-3
+  turbulence coefficients, forward         Te  32.9 eV   ne 7.75e+18 m^-3
+  turbulence coefficients, reversed        Te  35.6 eV   ne 6.53e+18 m^-3

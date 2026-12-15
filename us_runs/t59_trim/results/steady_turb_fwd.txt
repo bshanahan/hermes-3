@@ -1,0 +1,1 @@
+t59_trim/turb_trim_fwd t 4985 ms (41 outputs) | change over last 25 ms: n 3.0e-04 Te 1.1e-04 Ti 6.7e-05 | heating 118.4 kW | Ee_sheath -47.5 Ei_sheath -40.4 Rd+_ex -20.6 Rd+_rec -0.0 E_exb_wall 0.0 Ed_target_recycle 10.7 Ed_target_refl -21.6

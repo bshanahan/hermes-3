@@ -5,6 +5,15 @@
 # on 15 Dec 2026 when the other sessions' jobs were paused. Same lock as slot.sh and slot2.sh.
 SLOT_LOCK=/home/shanahan/hermes-3-unstructured/us_runs/.slot.lock
 OWN_CWD=/home/shanahan/hermes-3-unstructured/us_runs
+# A one-core analysis of mine next to a waiting chain: `bash analysis.sh <command>` writes its PID to
+# $OWN_HOLD; while that process lives, `own` does not let a run start (8 ranks + 1 script would be 9 cores).
+OWN_HOLD=/home/shanahan/hermes-3-unstructured/us_runs/.own_hold
+own_held() {
+  local p
+  [ -e "$OWN_HOLD" ] || return 1
+  p=$(cat "$OWN_HOLD" 2>/dev/null)
+  [ -n "$p" ] && [ -d /proc/$p ]
+}
 own() {
   local n=${1:-8} mine all p state
   exec 9> "$SLOT_LOCK"
@@ -17,8 +26,8 @@ own() {
       all=$((all + 1))
       [ "$(readlink /proc/$p/cwd 2>/dev/null)" = "$OWN_CWD" ] && mine=$((mine + 1))
     done
-    [ $((mine + n)) -le 8 ] && [ $((all + n)) -le 16 ] && break
-    sleep 20
+    [ $((mine + n)) -le 8 ] && [ $((all + n)) -le 16 ] && ! own_held && break
+    sleep ${OWN_POLL:-3}   # 3 s since 15 Dec 2026 17:10: with 20 s the gaps between the other sessions' back-to-back runs were missed
   done
   ( sleep 45 ) &
   exec 9>&-
