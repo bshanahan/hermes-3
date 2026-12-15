@@ -1,3 +1,30 @@
+== ccSt_fwd
+  ions in the grid         4.297e+18    3.991e+18
+  neutrals in the grid     1.523e+17    8.326e+16
+  electron thermal energy       24.2         26.1  J
+  ion thermal energy            27.3         29.6  J
+   peak T_e 5.1 / 11.5 eV; peak n_e 11.35 / 7.58 e18; neutral density, row mean 1.57e+18 / 5.80e+17
+   peak T_e 12.6 / 15.2 eV; peak n_e 8.14 / 7.18 e18; neutral density, row mean 6.58e+17 / 7.14e+17
+  Ee_sheath             -36.18 kW
+  Ei_sheath             -20.48 kW
+  Ee_leak                -0.98 kW
+  Ed+_leak               -4.28 kW
+  Rd+_ex                -25.80 kW
+  Rd+_rec                -0.00 kW
+  Ed_target_refl         -8.86 kW
+  Ed_wall_refl          -44.04 kW
+  Ed_target_recycle       8.00 kW
+  Ed_pump                -0.84 kW
+  Edd+_cx                 1.83 kW
+  Ed+_iz                 26.66 kW
+  E_exb_wall              0.24 kW
+  Sd+_leak           -1.628e+20 /s
+  Sd_target_recycle   5.551e+21 /s
+  Sd_pump            -2.600e+20 /s
+  Sd+_iz              5.607e+21 /s
+  Sd+_rec            -1.243e+18 /s
+  Si_sheath          -5.352e+21 /s
+  Si_exb_wall         9.238e+19 /s
 == ccTC_fwd
   ions in the grid         4.899e+18    3.991e+18
   neutrals in the grid     1.575e+17    8.326e+16
@@ -25,6 +52,33 @@
   Sd+_rec            -1.682e+18 /s
   Si_sheath          -6.777e+21 /s
   Si_exb_wall         1.322e+20 /s
+== ccTCt_fwd
+  ions in the grid         4.211e+18    3.991e+18
+  neutrals in the grid     1.071e+17    8.326e+16
+  electron thermal energy       24.6         26.1  J
+  ion thermal energy            26.8         29.6  J
+   peak T_e 8.2 / 11.5 eV; peak n_e 8.42 / 7.58 e18; neutral density, row mean 7.65e+17 / 5.80e+17
+   peak T_e 15.6 / 15.2 eV; peak n_e 6.96 / 7.18 e18; neutral density, row mean 5.04e+17 / 7.14e+17
+  Ee_sheath             -37.44 kW
+  Ei_sheath             -24.21 kW
+  Ee_leak                -1.11 kW
+  Ed+_leak               -4.57 kW
+  Rd+_ex                -23.28 kW
+  Rd+_rec                -0.00 kW
+  Ed_target_refl         -8.22 kW
+  Ed_wall_refl          -42.08 kW
+  Ed_target_recycle       8.50 kW
+  Ed_pump                -0.78 kW
+  Edd+_cx                 1.80 kW
+  Ed+_iz                 26.15 kW
+  E_exb_wall              0.22 kW
+  Sd+_leak           -1.750e+20 /s
+  Sd_target_recycle   5.127e+21 /s
+  Sd_pump            -1.913e+20 /s
+  Sd+_iz              5.246e+21 /s
+  Sd+_rec            -9.446e+17 /s
+  Si_sheath          -4.944e+21 /s
+  Si_exb_wall         6.008e+19 /s
 == ccTL3_fwd
   ions in the grid         4.603e+18    3.991e+18
   neutrals in the grid     1.288e+17    8.326e+16

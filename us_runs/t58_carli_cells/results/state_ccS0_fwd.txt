@@ -1,0 +1,22 @@
+t58_carli_cells/ccS0_fwd at t = 0.636 s after the start from his state
+check that the state is his: median |n_e / his - 1| = 4.7e-06, |T_e / his - 1| = 8.4e-05
+== Hermes-3 terms at his state
+region                                     dNi/dt     dWe/dt     dWi/dt |   ionisation    radiation      Ee_cond      Ei_cond
+                                         [1e20/s]       [kW]       [kW] |     [1e20/s]         [kW]         [kW]         [kW]
+inside the separatrix                      -10.90      -6.51      43.73 |         9.97        -3.94        -0.00         0.00
+scrape-off layer above the X-point           8.55     -32.84      -9.10 |         7.52        -3.21       -48.40       -18.05
+region 3 of his file                         0.72      19.19       7.99 |         8.20        -3.64        24.47         8.96
+region 4 of his file, R < 0.75               0.09       0.01      -0.50 |         0.15        -0.08        -0.19        -0.30
+region 4 of his file, R > 0.75              -1.07      13.60       9.34 |        17.75        -8.14        24.12         9.39
+all cells                                   -2.61      -6.56      51.46 |        43.58       -19.01        -0.00         0.00
+totals: Si_sheath -4.39e+21  Sd+_iz 4.36e+21  Sd_target_recycle 4.52e+21  Sd_pump -1.79e+20  Sd+_leak -1.41e+20  Ee_sheath -44.7  Ei_sheath -28.6  Rd+_ex -19  Ed_wall_refl -42  Ed_target_refl -14.2  Ed_target_recycle 8.74  Edd+_cx 0.251  Ed+_iz 25  Ee_leak -1.02  Ed+_leak -4.44
+== Hermes-3 terms steady Hermes-3 run
+region                                     dNi/dt     dWe/dt     dWi/dt |   ionisation    radiation      Ee_cond      Ei_cond
+                                         [1e20/s]       [kW]       [kW] |     [1e20/s]         [kW]         [kW]         [kW]
+inside the separatrix                       -0.00      -0.00      -0.00 |        13.79        -5.45         0.00        -0.00
+scrape-off layer above the X-point          -0.00       0.00      -0.00 |        10.93        -4.71       -44.22       -16.26
+region 3 of his file                        -0.00      -0.00      -0.00 |        13.43        -6.14        22.15         7.13
+region 4 of his file, R < 0.75              -0.00      -0.00      -0.00 |         0.24        -0.14        -0.23         0.02
+region 4 of his file, R > 0.75              -0.00      -0.00      -0.00 |        35.87       -18.53        22.30         9.12
+all cells                                   -0.00      -0.00      -0.00 |        74.27       -34.98         0.00         0.00
+totals: Si_sheath -7.2e+21  Sd+_iz 7.43e+21  Sd_target_recycle 7.47e+21  Sd_pump -3.36e+20  Sd+_leak -1.74e+20  Ee_sheath -38.3  Ei_sheath -26.9  Rd+_ex -35  Ed_wall_refl -27.3  Ed_target_refl -7.41  Ed_target_recycle 10  Edd+_cx 38.2  Ed+_iz 22.3  Ee_leak -1.1  Ed+_leak -1.64

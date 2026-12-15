@@ -65,9 +65,10 @@ psin_of_rsep = lambda r: np.interp(R_sep + np.asarray(r)/100, _Rm, _pm)
 SELECT = "band"
 
 
-def line_cells(g, n, coord, mask, band=0.012, reach=0.04):
-    """Real cells along the line coord = 0, among those where `mask` holds"""
-    if SELECT == "band":
+def line_cells(g, n, coord, mask, band=0.012, reach=0.04, nearest=False):
+    """Real cells along the line coord = 0, among those where `mask` holds
+    (nearest: one cell per flux tube, the nearest within `reach`, whatever SELECT says)"""
+    if SELECT == "band" and not nearest:
         return np.flatnonzero((np.abs(coord) < band) & mask)
     tube = g["tube"][:n]
     out = []
@@ -80,8 +81,8 @@ def line_cells(g, n, coord, mask, band=0.012, reach=0.04):
     return np.array(out, int)
 
 
-def midplane_cells(g, n):
-    return line_cells(g, n, g["Z"][:n] - Z_OMP, g["R"][:n] > q["rmagx"])
+def midplane_cells(g, n, reach=0.04, nearest=False):
+    return line_cells(g, n, g["Z"][:n] - Z_OMP, g["R"][:n] > q["rmagx"], reach=reach, nearest=nearest)
 
 
 def load(run, grid=None, label=None):
@@ -122,7 +123,7 @@ def load(run, grid=None, label=None):
     # label of its flux tube stored in the grid file (TCVX21_CELL_LABEL=grid); on the 3555-cell grid the
     # two differ by 0.4 mm at the midplane (t57_audit/results/label_check.txt)
     psin_cell = grid_psin if (label or os.environ.get("TCVX21_CELL_LABEL")) == "grid" else psin
-    out = dict(r=r, g=g, n=n, t=r.t[it], Ne=Ne, Te=Te, Ti=Ti, gam=gam, qpar=qpar, qpar_ambipolar=qpar_ambipolar, psin=psin, psin_cell=psin_cell, grid_psin=grid_psin, wall=wall, L=L, R=R, fb=fb, Vi=Vi)
+    out = dict(label=label or os.environ.get("TCVX21_CELL_LABEL"), r=r, g=g, n=n, t=r.t[it], Ne=Ne, Te=Te, Ti=Ti, gam=gam, qpar=qpar, qpar_ambipolar=qpar_ambipolar, psin=psin, psin_cell=psin_cell, grid_psin=grid_psin, wall=wall, L=L, R=R, fb=fb, Vi=Vi)
     if r.has("phi"):
         # runs with drifts: potential, sheath current and the direction of the toroidal field
         Ve = r("Ve", True)[it]
@@ -205,7 +206,10 @@ def sim_profile(d, diag, obs):
     if obs in ("potential", "mach_number", "current") and "phi" not in d and not (obs == "mach_number"):
         return np.array([]), np.array([])
     if diag == "FHRP":
-        sel = midplane_cells(g, n)
+        # cells placed by the flux label of the grid may be long around the plasma (a SOLPS-ITER grid):
+        # the cell of each flux tube nearest the probe's height is taken within 10 cm instead of 4 cm
+        by_label = d.get("label") == "grid"
+        sel = midplane_cells(g, n, reach=0.10 if by_label else 0.04, nearest=by_label)
         cs = np.sqrt(qe*(d["Te"] + d["Ti"])/(2*1.67262192e-27))
         if obs == "mach_number":
             # dataset convention: positive = counter-clockwise seen from above = towards the outer
