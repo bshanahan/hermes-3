@@ -660,6 +660,59 @@ reflection by default so that it is compatible with a model of any dimensionalit
 .. doxygenstruct:: NeutralBoundary
    :members:
 
+.. _sec-reflection_table:
+
+Reflection tables from TRIM data
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The fraction of the particles that are reflected fast, and the energy they keep,
+depend on the wall material, the energy of the incident particles and their angle.
+EIRENE takes them from the `TRIM database <https://www.eirene.de/old_eirene/html/surface_data.html>`_,
+which tabulates the particle reflection coefficient :math:`R_N(E, \theta)` and the
+reflected energy for 12 impact energies and 7 angles, for many projectile-surface
+pairs (e.g. D on C, D on W).
+
+The script ``scripts/trim_reflection_table.py`` averages one TRIM file over the
+particles that reach the wall and writes a table that ``neutral_boundary`` and
+``recycling`` can read (option ``reflection_table``):
+
+.. code-block:: bash
+
+   python scripts/trim_reflection_table.py D_on_C.txt D_on_C_reflection.dat
+
+The incident particles are those of a Maxwellian of temperature :math:`T` with a
+flow along the wall that move towards the wall. For ions, the sheath adds the
+potential drop times the charge to the energy of their motion normal to the wall.
+This is the average used by the advanced fluid neutral (AFN) model of SOLPS-ITER
+(N. Horsten, G. Samaey and M. Baelmans, "Development and assessment of 2D fluid
+neutral models that include atomic databases and a microscopic reflection model",
+Nucl. Fusion 57 (2017) 116043, section 3.4).
+For each incident particle the table gives
+
+- :math:`R_N`, the fraction of the incident particles that come back as fast neutrals,
+- :math:`R_E`, the energy that these carry, per incident particle, divided by :math:`T`,
+
+as functions of
+
+- :math:`T` [eV], the temperature of the incident species,
+- :math:`S = Z e \Delta\phi / T`, the sheath potential drop times the charge over :math:`T`
+  (zero for neutrals and for ions that reach the wall across the magnetic field),
+- :math:`M = u_\parallel / \sqrt{2T/m}`, the flow speed along the wall over the thermal speed.
+
+The mean energy of an incident particle is :math:`(2 + S + M^2)T`, so
+:math:`R_E / (2 + S + M^2)` is the fraction of the incident energy that is
+reflected. Between the entries of the table :math:`R_N` and :math:`R_E` are
+linear in :math:`\log T`, :math:`S` and :math:`M`; outside it the nearest entry
+is used.
+
+The file is plain text: comment lines starting with ``#``; the numbers of
+entries in :math:`T`, :math:`S` and :math:`M`; the values of :math:`T` [eV],
+:math:`S` and :math:`M` (each increasing); then all values of :math:`R_N` and
+then all of :math:`R_E`, with :math:`M` varying fastest and :math:`T` slowest.
+
+.. doxygenclass:: ReflectionTable
+   :members:
+
 
 Others
 ~~~~~~~~~~~~~~~
