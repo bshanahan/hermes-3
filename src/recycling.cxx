@@ -18,7 +18,7 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
                             readWrite("species:{to}:{outputs}")}) {
 
   const Options& units = alloptions["units"];
-  const BoutReal Tnorm = units["eV"];
+  Tnorm = units["eV"];
 
   Options& options = alloptions[name];
 
@@ -67,6 +67,36 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
 
     from_species.insert(from);
     to_species.insert(to);
+
+    // Fast reflection of the ions from TRIM data (see
+    // scripts/trim_reflection_table.py), instead of a constant fraction and
+    // energy factor. Read before the constants, which must not be set for a
+    // wall with a table.
+    const std::string all_table =
+        from_options["reflection_table"]
+            .doc("File with fast reflection from TRIM data, for all walls. Empty: use "
+                 "the fast recycle fractions and energy factors")
+            .withDefault<std::string>("");
+    auto read_table = [&](const std::string& wall) {
+      const std::string path = from_options[wall + "_reflection_table"]
+                                   .doc("File with fast reflection from TRIM data at the "
+                                        + wall + ". Default: reflection_table")
+                                   .withDefault<std::string>(all_table);
+      if (path.empty()) {
+        return ReflectionTable{};
+      }
+      for (const auto& constant :
+           {wall + "_fast_recycle_fraction", wall + "_fast_recycle_energy_factor"}) {
+        if (from_options.isSet(constant)) {
+          throw BoutException("{}: {} cannot be set with a reflection table ({})", from,
+                              constant, path);
+        }
+      }
+      return ReflectionTable(path);
+    };
+    ReflectionTable target_table = read_table("target");
+    ReflectionTable sol_table = read_table("sol");
+    ReflectionTable pfr_table = read_table("pfr");
 
     density_floor =
         options["density_floor"].doc("Minimum density floor").withDefault(1e-7);
@@ -159,6 +189,9 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
                         target_fast_recycle_fraction, pfr_fast_recycle_fraction,
                         sol_fast_recycle_fraction, target_fast_recycle_energy_factor,
                         sol_fast_recycle_energy_factor, pfr_fast_recycle_energy_factor});
+    channels.back().target_table = std::move(target_table);
+    channels.back().sol_table = std::move(sol_table);
+    channels.back().pfr_table = std::move(pfr_table);
     // FIXME: These are global settings, but are being overwritten by each particular
     // recycling channel
 
@@ -180,6 +213,20 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
                        .withDefault<bool>(false);
   }
 
+  // Reflection tables need the ion mass, and at the targets the charge and
+  // the sheath potential drop
+  bool any_table = false;
+  bool target_table = false;
+  for (const auto& channel : channels) {
+    target_table |= target_recycle and !channel.target_table.empty();
+    any_table |= target_table or (sol_recycle and !channel.sol_table.empty())
+                 or (pfr_recycle and !channel.pfr_table.empty());
+  }
+  if (target_table) {
+    setPermissions(readIfSet("species:{from}:charge"));
+    setPermissions(readOnly("species:e:sheath_potential_drop"));
+  }
+
   if (sol_recycle or pfr_recycle) {
     setPermissions(readIfSet("species:{from}:energy_flow_xlow"));
     setPermissions(readIfSet("species:{from}:particle_flow_xlow"));
@@ -189,7 +236,11 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
   substitutePermissions(
       "from", std::vector<std::string>(from_species.begin(), from_species.end()));
   substitutePermissions("to_inputs", {"AA", "density", "pressure", "temperature"});
-  substitutePermissions("from_inputs", {"density", "velocity", "temperature"});
+  if (any_table) {
+    substitutePermissions("from_inputs", {"AA", "density", "velocity", "temperature"});
+  } else {
+    substitutePermissions("from_inputs", {"density", "velocity", "temperature"});
+  }
   substitutePermissions("outputs", {"density_source", "energy_source"});
 }
 
@@ -202,6 +253,7 @@ void Recycling::transform_impl(GuardedOptions& state) {
   const auto& dx = coord->dx();
   const auto& dz = coord->dz();
   const auto& g_22 = coord->g_22();
+  const auto& g22 = coord->g22();
 
   for (auto& channel : channels) {
     const GuardedOptions species_from = state["species"][channel.from];
@@ -219,6 +271,19 @@ void Recycling::transform_impl(GuardedOptions& state) {
     const Field3D Nnlim = floor(Nn, density_floor);
     const Field3D Pnlim = floor(Pn, pressure_floor);
     const Field3D Tnlim = Pnlim / Nnlim;
+
+    // Inputs for fast reflection from tables: ion mass, and at the targets
+    // the charge and the sheath potential drop (in the guard cells)
+    const bool target_table = target_recycle and !channel.target_table.empty();
+    const bool any_table = target_table or (sol_recycle and !channel.sol_table.empty())
+                           or (pfr_recycle and !channel.pfr_table.empty());
+    const BoutReal AAi = any_table ? get<BoutReal>(species_from["AA"]) : 1.0;
+    const BoutReal Zi = (target_table and species_from.isSet("charge"))
+                            ? get<BoutReal>(species_from["charge"])
+                            : 1.0;
+    const Field3D sheath_drop =
+        target_table ? get<Field3D>(state["species"]["e"]["sheath_potential_drop"])
+                     : Field3D{};
 
     // Recycling particle and energy sources will be added to these global sources
     // which are then passed to the density and pressure equations
@@ -284,6 +349,24 @@ void Recycling::transform_impl(GuardedOptions& state) {
                   * channel.target_fast_recycle_fraction // Fast recycling part
               + recycle_particle_flow * (1 - channel.target_fast_recycle_fraction)
                     * channel.target_energy; // Thermal recycling part
+
+          if (target_table) {
+            // Fast reflection from TRIM data. The ions reach the wall with the
+            // part of their parallel flow that is along the wall, and the sheath
+            // accelerates them along the normal. b.n is the ratio of the area
+            // normal to B to the surface area of the target.
+            const BoutReal da_surface = 0.25 * (J[i] + J[ig])
+                                        * (sqrt(g22[i]) + sqrt(g22[ig])) * 0.5
+                                        * (dx[i] + dx[ig]) * 0.5 * (dz[i] + dz[ig]);
+            const BoutReal bn = std::min(daparsheath / da_surface, 1.0);
+            const BoutReal ti = std::max(tisheath, 1e-10);
+            const BoutReal sheath = Zi * std::max(sheath_drop[ig], 0.0) / ti;
+            const BoutReal mach = std::abs(visheath) * sqrt(std::max(1. - SQ(bn), 0.0))
+                                  / sqrt(2. * ti / AAi);
+            recycle_energy_flow = recycle_particle_flow
+                                  * tableRecycleEnergy(channel.target_table, ti, sheath,
+                                                       mach, channel.target_energy);
+          }
 
           // Calculate neutral pump neutral sinks due to neutral impingement
           BoutReal pump_neutral_particle_sink = 0.0;
@@ -378,6 +461,24 @@ void Recycling::transform_impl(GuardedOptions& state) {
                   * channel.target_fast_recycle_fraction // Fast recycling part
               + recycle_particle_flow * (1 - channel.target_fast_recycle_fraction)
                     * channel.target_energy; // Thermal recycling part
+
+          if (target_table) {
+            // Fast reflection from TRIM data. The ions reach the wall with the
+            // part of their parallel flow that is along the wall, and the sheath
+            // accelerates them along the normal. b.n is the ratio of the area
+            // normal to B to the surface area of the target.
+            const BoutReal da_surface = 0.25 * (J[i] + J[ig])
+                                        * (sqrt(g22[i]) + sqrt(g22[ig])) * 0.5
+                                        * (dx[i] + dx[ig]) * 0.5 * (dz[i] + dz[ig]);
+            const BoutReal bn = std::min(daparsheath / da_surface, 1.0);
+            const BoutReal ti = std::max(tisheath, 1e-10);
+            const BoutReal sheath = Zi * std::max(sheath_drop[ig], 0.0) / ti;
+            const BoutReal mach = std::abs(visheath) * sqrt(std::max(1. - SQ(bn), 0.0))
+                                  / sqrt(2. * ti / AAi);
+            recycle_energy_flow = recycle_particle_flow
+                                  * tableRecycleEnergy(channel.target_table, ti, sheath,
+                                                       mach, channel.target_energy);
+          }
 
           // Calculate neutral pump neutral sinks due to neutral impingement
           BoutReal pump_neutral_particle_sink = 0.0;
@@ -496,6 +597,18 @@ void Recycling::transform_impl(GuardedOptions& state) {
                     * channel.sol_fast_recycle_fraction // Fast recycling part
                 + recycle_particle_flow * (1 - channel.sol_fast_recycle_fraction)
                       * channel.sol_energy; // Thermal recycling part
+
+            if (!channel.sol_table.empty()) {
+              // Fast reflection from TRIM data. The ions reach the wall across the
+              // field, without a sheath, with their parallel flow along the wall.
+              const auto i = indexAt(N, mesh->xend, iy, iz);
+              const auto ig = i.xp();
+              const BoutReal ti = std::max(0.5 * (T[i] + T[ig]), 1e-10);
+              const BoutReal mach = std::abs(0.5 * (V[i] + V[ig])) / sqrt(2. * ti / AAi);
+              recycle_energy_flow = recycle_particle_flow
+                                    * tableRecycleEnergy(channel.sol_table, ti, 0.0, mach,
+                                                         channel.sol_energy);
+            }
 
             // Calculate neutral pump neutral sinks due to neutral impingement
             BoutReal pump_neutral_particle_sink = 0.0;
@@ -619,6 +732,19 @@ void Recycling::transform_impl(GuardedOptions& state) {
                   + recycle_particle_flow * (1 - channel.pfr_fast_recycle_fraction)
                         * channel.pfr_energy; // Thermal recycling part
 
+              if (!channel.pfr_table.empty()) {
+                // Fast reflection from TRIM data. The ions reach the wall across the
+                // field, without a sheath, with their parallel flow along the wall.
+                const auto i = indexAt(N, mesh->xstart, iy, iz);
+                const auto ig = i.xm();
+                const BoutReal ti = std::max(0.5 * (T[i] + T[ig]), 1e-10);
+                const BoutReal mach =
+                    std::abs(0.5 * (V[i] + V[ig])) / sqrt(2. * ti / AAi);
+                recycle_energy_flow = recycle_particle_flow
+                                      * tableRecycleEnergy(channel.pfr_table, ti, 0.0,
+                                                           mach, channel.pfr_energy);
+              }
+
               // Calculate neutral pump neutral sinks due to neutral impingement
               // These are additional to particle sinks due to recycling
               BoutReal pump_neutral_particle_sink = 0.0;
@@ -704,6 +830,14 @@ void Recycling::transform_impl(GuardedOptions& state) {
     set<Field3D>(species_to["density_source"], density_source);
     set<Field3D>(species_to["energy_source"], energy_source);
   }
+}
+
+BoutReal Recycling::tableRecycleEnergy(const ReflectionTable& table, BoutReal ti,
+                                       BoutReal sheath, BoutReal mach,
+                                       BoutReal recycle_energy) const {
+  const auto fast = table.lookup(ti * Tnorm, sheath, mach);
+  return fast.energy * ti                         // Fast reflected
+         + (1. - fast.fraction) * recycle_energy; // Thermal
 }
 
 void Recycling::outputVars(Options& state) {

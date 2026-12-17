@@ -443,6 +443,50 @@ the word "target" with either "sol" or "pfr".
    target_fast_recycle_energy_factor = 0.70
    target_fast_recycle_fraction = 0.80
 
+Fast recycling from TRIM data
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Instead of the constants, the fraction of the ions that are reflected fast and the
+energy they keep can be taken from TRIM data (see :ref:`sec-reflection_table`),
+averaged over the ions that reach the wall. The recycled heat flux is then
+
+.. math::
+
+   \begin{aligned}
+   \Gamma_{E_{n}} &= R \times (R_E T_i + (1 - R_N) T_{R}) \Gamma_{N_{i}}
+   \end{aligned}
+
+where :math:`R_N` and :math:`R_E` are read from the table at the ion temperature
+:math:`T_i` and
+
+- at the targets, the ions reach the wall through the sheath. The sheath potential drop
+  :math:`\Delta\phi` (from `sheath_boundary` or `sheath_boundary_simple`) times the ion
+  charge gives :math:`S = Z e \Delta\phi / T_i`. The ions keep the part of their parallel
+  flow that is along the target, :math:`M = |v_{\parallel,i}| \sqrt{1 - (\mathbf{b}\cdot\mathbf{n})^2} / \sqrt{2T_i/m_i}`,
+  where :math:`\mathbf{b}\cdot\mathbf{n} = 1/\sqrt{g_{22} g^{22}}` is the ratio of the area normal to
+  :math:`\mathbf{B}` to the surface area of the target.
+- at the SOL and PFR walls, the ions reach the wall across the magnetic field, without a
+  sheath (:math:`S = 0`), and their parallel flow is along the wall,
+  :math:`M = |v_{\parallel,i}| / \sqrt{2T_i/m_i}`.
+
+The values are taken at the cell face. Unlike the constants, the table does not need
+`sheath_boundary_simple`; at the targets it needs a sheath component that gives the potential
+drop (`sheath_boundary` or `sheath_boundary_simple`). The options are set in the ion section:
+``reflection_table`` for all walls, or ``target_reflection_table``, ``sol_reflection_table``
+and ``pfr_reflection_table`` for one kind of wall. A wall with a table cannot also have
+``*_fast_recycle_fraction`` or ``*_fast_recycle_energy_factor`` set.
+
+.. code-block:: ini
+
+   [d+]
+   recycle_as = d
+   target_recycle = true
+   target_recycle_energy = 3   # Energy of the thermally recycled neutrals [eV]
+   reflection_table = D_on_C_reflection.dat
+
+   [d]
+   reflection_table = D_on_C_reflection.dat  # The same table for the neutrals (neutral_boundary)
+
 Neutral pump
 ^^^^^^^^^^^^^^^
 

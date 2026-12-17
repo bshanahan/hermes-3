@@ -3,6 +3,7 @@
 #define RECYCLING_H
 
 #include "component.hxx"
+#include "reflection_table.hxx"
 
 /// Convert fluxes of species at boundaries
 ///
@@ -43,6 +44,10 @@ private:
         pfr_fast_recycle_energy_factor; ///< Fraction of energy retained by fast recycled
                                         ///< neutrals
 
+    /// Fast reflection of the ions from TRIM data, used instead of the fast
+    /// recycle fraction and energy factor of a kind of wall if not empty
+    ReflectionTable target_table{}, sol_table{}, pfr_table{};
+
     // Recycling particle and energy sources for the different sources of recycling
     // These sources are per-channel and added to the `to` species
     /// Recycling density source for target recycling
@@ -72,6 +77,16 @@ private:
 
   BoutReal gamma_i; /// Sheath heat transmission coefficient
 
+  BoutReal Tnorm; ///< Temperature normalisation [eV]
+
+  /// Energy per recycled particle [normalised] at a wall whose fast
+  /// reflection comes from a table: for ions of temperature ti, with
+  /// sheath drop times charge over ti (sheath) and Mach number along the
+  /// wall (mach), the fast-reflected fraction R_N comes back with energy
+  /// R_E * ti per incident ion and the rest with the recycling energy.
+  BoutReal tableRecycleEnergy(const ReflectionTable& table, BoutReal ti, BoutReal sheath,
+                              BoutReal mach, BoutReal recycle_energy) const;
+
   Field3D density_source,
       energy_source;          ///< Recycling particle and energy sources for all locations
   Field3D energy_flow_xlow;   ///< Cell edge fluxes used for calculating
@@ -93,6 +108,9 @@ private:
   ///     - density
   ///     - velocity
   ///     - temperature
+  ///     - AA, charge  [with a reflection table]
+  ///   - e
+  ///     - sheath_potential_drop  [with a reflection table at the targets]
   ///   - <to species>
   ///     - AA
   ///     - density

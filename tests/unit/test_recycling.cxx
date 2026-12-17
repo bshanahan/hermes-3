@@ -18,6 +18,11 @@ using namespace bout::globals;
 
 #include <bout/field_factory.hxx> // For generating functions
 
+#include <cmath>
+#include <fstream>
+#include <memory>
+#include <string>
+
 // Reuse the "standard" fixture for FakeMesh
 using RecyclingTest = FakeMeshFixture;
 
@@ -197,4 +202,189 @@ TEST_F(RecyclingTest, WallPumpRecycling) {
       }
     }
   }
+}
+
+namespace {
+/// Reflection table, independent of T (1 and 100 eV), linear in S (0, 4)
+/// and M (0, 2), so that its interpolation is exact:
+///   R_N = 0.1 + 0.05 S + 0.1 M,  R_E = 0.5 + 0.25 S + 0.2 M
+std::string writeLinearTable(const std::string& name) {
+  const std::string path = ::testing::TempDir() + "hermes_recycling_" + name + ".dat";
+  std::ofstream file(path);
+  file << "# test table\n2 2 2\n1 100\n0 4\n0 2\n"
+       << "0.1 0.3 0.3 0.5\n0.1 0.3 0.3 0.5\n"
+       << "0.5 0.9 1.5 1.9\n0.5 0.9 1.5 1.9\n";
+  return path;
+}
+
+BoutReal linearRN(BoutReal S, BoutReal M) { return 0.1 + 0.05 * S + 0.1 * M; }
+BoutReal linearRE(BoutReal S, BoutReal M) { return 0.5 + 0.25 * S + 0.2 * M; }
+
+/// Uniform d+ ions flowing to the upper target and d neutrals, with the
+/// sheath potential drop set everywhere
+Options ionState(BoutReal ti, BoutReal vi, BoutReal charge, BoutReal drop,
+                 bool with_drop = true) {
+  Options state;
+  state["species"]["d+"]["AA"] = 2.0;
+  state["species"]["d+"]["charge"] = charge;
+  state["species"]["d+"]["density"] = 1.0;
+  state["species"]["d+"]["velocity"] = vi;
+  state["species"]["d+"]["temperature"] = ti;
+  state["species"]["d+"]["pressure"] = ti;
+
+  state["species"]["d"]["AA"] = 2.0;
+  state["species"]["d"]["density"] = 1.0;
+  state["species"]["d"]["velocity"] = 0.0;
+  state["species"]["d"]["temperature"] = 1.0;
+  state["species"]["d"]["pressure"] = 1.0;
+
+  if (with_drop) {
+    state["species"]["e"]["sheath_potential_drop"] = Field3D{drop};
+  }
+  return state;
+}
+} // namespace
+
+// With a table at the targets, a fraction R_N of the recycled ions comes
+// back with energy R_E * T_i each, the rest with the recycling energy
+TEST_F(RecyclingTest, TargetReflectionTableUniform) {
+  const std::string path = ::testing::TempDir() + "hermes_recycling_uniform.dat";
+  {
+    std::ofstream file(path);
+    file << "2 1 1\n1 100\n0\n0\n0.3 0.3\n1.2 1.2\n";
+  }
+  Options options;
+  options["units"]["eV"] = 1.0;
+  options["test"]["species"] = "d+";
+  options["d+"]["recycle_as"] = "d";
+  options["d+"]["target_recycle"] = true;
+  options["d+"]["target_reflection_table"] = path;
+
+  Options state = ionState(2.0, 1.0, 1.0, 0.0);
+  Recycling component("test", options, nullptr);
+  component.declareAllSpecies({"d+", "d", "e"});
+  component.transform(state);
+
+  const Field3D density_source = state["species"]["d"]["density_source"];
+  const Field3D energy_source = state["species"]["d"]["energy_source"];
+
+  // Unit metric: flux 1 through area 1 into volume 1; recycling energy 3 eV
+  const BoutReal expected = 1.2 * 2.0 + (1 - 0.3) * 3.0;
+  for (RangeIterator r = mesh->iterateBndryUpperY(); !r.isDone(); r++) {
+    for (int jz = 0; jz < mesh->LocalNz; jz++) {
+      auto i = indexAt(energy_source, r.ind, mesh->yend, jz);
+      EXPECT_NEAR(density_source[i], 1.0, 1e-12);
+      EXPECT_NEAR(energy_source[i], expected, 1e-12);
+    }
+  }
+}
+
+// The sheath drop times the charge, over T_i, and the part of the
+// parallel flow along the target set the incident ions of the table
+TEST_F(RecyclingTest, TargetReflectionTableSheathAndFlow) {
+  // Field lines at b.n = 1/2 to the target: area normal to B 1, target
+  // surface area 2, cell volume 2
+  auto coords = std::make_shared<Coordinates>(
+      mesh, Field2D{1.0}, Field2D{1.0}, Field2D{1.0}, Field2D{2.0}, Field2D{1.0},
+      Field2D{1.0}, Field2D{1.0}, Field2D{1.0}, Field2D{0.0}, Field2D{0.0}, Field2D{0.0},
+      Field2D{1.0}, Field2D{4.0}, Field2D{1.0}, Field2D{0.0}, Field2D{0.0}, Field2D{0.0},
+      Field2D{0.0}, Field2D{0.0});
+  static_cast<FakeMesh*>(mesh)->setCoordinates(coords);
+
+  Options options;
+  options["units"]["eV"] = 1.0;
+  options["test"]["species"] = "d+";
+  options["d+"]["recycle_as"] = "d";
+  options["d+"]["target_recycle"] = true;
+  options["d+"]["reflection_table"] = writeLinearTable("sheath");
+
+  const BoutReal ti = 1.0, vi = 2.0, charge = 2.0, drop = 0.75;
+  Options state = ionState(ti, vi, charge, drop);
+  Recycling component("test", options, nullptr);
+  component.declareAllSpecies({"d+", "d", "e"});
+  component.transform(state);
+
+  const Field3D density_source = state["species"]["d"]["density_source"];
+  const Field3D energy_source = state["species"]["d"]["energy_source"];
+
+  const BoutReal S = charge * drop / ti;                                 // 1.5
+  const BoutReal M = vi * std::sqrt(1 - 0.25) / std::sqrt(2 * ti / 2.0); // sqrt(3)
+  const BoutReal flow_per_volume = 1.0 * vi * 1.0 / 2.0;
+  const BoutReal expected =
+      flow_per_volume * (linearRE(S, M) * ti + (1 - linearRN(S, M)) * 3.0);
+  for (RangeIterator r = mesh->iterateBndryUpperY(); !r.isDone(); r++) {
+    for (int jz = 0; jz < mesh->LocalNz; jz++) {
+      auto i = indexAt(energy_source, r.ind, mesh->yend, jz);
+      EXPECT_NEAR(density_source[i], flow_per_volume, 1e-12);
+      EXPECT_NEAR(energy_source[i], expected, 1e-12);
+    }
+  }
+}
+
+// At the SOL and PFR walls the ions arrive across the field: no sheath,
+// and their parallel flow is along the wall
+TEST_F(RecyclingTest, WallReflectionTable) {
+  auto* fake_mesh = static_cast<FakeMesh*>(mesh);
+  // No closed field lines, so the inner X edge is a PFR wall
+  fake_mesh->ix_separatrix = 0;
+
+  for (const bool is_sol : {true, false}) {
+    Options options;
+    options["units"]["eV"] = 1.0;
+    options["test"]["species"] = "d+";
+    options["d+"]["recycle_as"] = "d";
+    options["d+"]["sol_recycle"] = is_sol;
+    options["d+"]["pfr_recycle"] = !is_sol;
+    options["d+"]["reflection_table"] = writeLinearTable("wall");
+
+    const BoutReal ti = 1.0, vi = 2.0;
+    const BoutReal outflow = is_sol ? 1.0 : -1.0;
+    Options state = ionState(ti, vi, 1.0, 5.0);
+    state["species"]["d+"]["particle_flow_xlow"] = Field3D{outflow};
+    state["species"]["d+"]["energy_flow_xlow"] = Field3D{outflow};
+
+    Recycling component("test", options, nullptr);
+    component.declareAllSpecies({"d+", "d", "e"});
+    component.transform(state);
+
+    const Field3D energy_source = state["species"]["d"]["energy_source"];
+    const BoutReal M = vi / std::sqrt(2 * ti / 2.0); // 2
+    const BoutReal expected = linearRE(0.0, M) * ti + (1 - linearRN(0.0, M)) * 3.0;
+
+    const char* region = is_sol ? "SOL" : "PFR";
+    const int ix = is_sol ? mesh->xend : mesh->xstart;
+    for (int iy = mesh->ystart; iy <= mesh->yend; iy++) {
+      for (int iz = 0; iz < mesh->LocalNz; iz++) {
+        EXPECT_NEAR(energy_source(ix, iy, iz), expected, 1e-12) << region;
+      }
+    }
+  }
+}
+
+// A wall with a table cannot also have the fast recycling constants, and
+// a table at the targets needs the sheath potential drop
+TEST_F(RecyclingTest, ReflectionTableErrors) {
+  const std::string path = writeLinearTable("errors");
+  for (const std::string constant :
+       {"target_fast_recycle_fraction", "target_fast_recycle_energy_factor"}) {
+    Options options;
+    options["units"]["eV"] = 1.0;
+    options["test"]["species"] = "d+";
+    options["d+"]["recycle_as"] = "d";
+    options["d+"]["target_recycle"] = true;
+    options["d+"]["reflection_table"] = path;
+    options["d+"][constant] = 0.5;
+    EXPECT_THROW(Recycling("test", options, nullptr), BoutException) << constant;
+  }
+
+  Options options;
+  options["units"]["eV"] = 1.0;
+  options["test"]["species"] = "d+";
+  options["d+"]["recycle_as"] = "d";
+  options["d+"]["target_recycle"] = true;
+  options["d+"]["target_reflection_table"] = path;
+  Options state = ionState(1.0, 1.0, 1.0, 0.0, false);
+  Recycling component("test", options, nullptr);
+  component.declareAllSpecies({"d+", "d", "e"});
+  EXPECT_THROW(component.transform(state), BoutException);
 }
