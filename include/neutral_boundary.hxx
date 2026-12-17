@@ -20,6 +20,7 @@
 /// Maxwellian, 2 T n v_th, minus the energy of the neutrals that are
 /// reflected fast and of those that come back thermally at the
 /// Franck-Condon energy, where v_th = (1/4) sqrt(8 T / (pi m)).
+/// It acts on the surface area of the wall (see wall_area.hxx).
 /// The fast fraction and their energy are constants for each kind of
 /// wall (target, SOL, PFR), or are read from a table made from TRIM data
 /// (see ReflectionTable).
@@ -63,6 +64,10 @@ private:
   bool upper_y; ///< Boundary condition at upper y?
   bool sol;     ///< Boundary condition at sol?
   bool pfr;     ///< Boundary condition at pfr?
+
+  /// Neutrals reach the targets over the surface area of the target
+  /// (true) or over the area normal to the magnetic field (false)
+  bool target_surface_area;
 
   ///
   /// state

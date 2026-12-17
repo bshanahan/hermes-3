@@ -1,6 +1,7 @@
 
 #include "../include/recycling.hxx"
 #include "../include/hermes_utils.hxx" // For indexAt
+#include "../include/wall_area.hxx"
 
 #include <bout/constants.hxx>
 #include <bout/coordinates.hxx>
@@ -213,6 +214,13 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
                        .withDefault<bool>(false);
   }
 
+  pump_target_surface_area =
+      options["pump_target_surface_area"]
+          .doc("Do pumps at the targets absorb neutrals over the surface area of the "
+               "target? If false, over the area normal to the magnetic field, which is "
+               "smaller by the factor b.n (the area used before this option existed)")
+          .withDefault<bool>(true);
+
   // Reflection tables need the ion mass, and at the targets the charge and
   // the sheath potential drop
   bool any_table = false;
@@ -252,8 +260,6 @@ void Recycling::transform_impl(GuardedOptions& state) {
   const auto& dy = coord->dy();
   const auto& dx = coord->dx();
   const auto& dz = coord->dz();
-  const auto& g_22 = coord->g_22();
-  const auto& g22 = coord->g22();
 
   for (auto& channel : channels) {
     const GuardedOptions species_from = state["species"][channel.from];
@@ -321,8 +327,9 @@ void Recycling::transform_impl(GuardedOptions& state) {
           BoutReal flux = -0.5 * (N[i] + N[ig]) * 0.5 * (V[i] + V[ig]);
           flux = std::max(flux, 0.0);
 
-          BoutReal daparsheath = (J[i] + J[ig]) / (sqrt(g_22[i]) + sqrt(g_22[ig])) * 0.5
-                                 * (dx[i] + dx[ig]) * 0.5 * (dz[i] + dz[ig]);
+          // Area normal to B, crossed by the ion flow, and area of the target
+          const BoutReal daparsheath = wall_area::yPerpendicular(*coord, i, ig);
+          const BoutReal da_surface = wall_area::ySurface(*coord, i, ig);
           BoutReal volume = J[i] * dx[i] * dy[i] * dz[i];
 
           // If cell is a pump, overwrite multiplier with pump multiplier
@@ -355,9 +362,6 @@ void Recycling::transform_impl(GuardedOptions& state) {
             // part of their parallel flow that is along the wall, and the sheath
             // accelerates them along the normal. b.n is the ratio of the area
             // normal to B to the surface area of the target.
-            const BoutReal da_surface = 0.25 * (J[i] + J[ig])
-                                        * (sqrt(g22[i]) + sqrt(g22[ig])) * 0.5
-                                        * (dx[i] + dx[ig]) * 0.5 * (dz[i] + dz[ig]);
             const BoutReal bn = std::min(daparsheath / da_surface, 1.0);
             const BoutReal ti = std::max(tisheath, 1e-10);
             const BoutReal sheath = Zi * std::max(sheath_drop[ig], 0.0) / ti;
@@ -386,15 +390,17 @@ void Recycling::transform_impl(GuardedOptions& state) {
             BoutReal v_th =
                 0.25 * sqrt(8 * tnsheath / (PI * AAn)); // Stangeby p.69 eqns. 2.21, 2.24
 
+            // Neutrals reach the pump over the surface area of the target, or
+            // over the area normal to B
+            const BoutReal dapump = pump_target_surface_area ? da_surface : daparsheath;
+
             // Calculate particle and energy fluxes of neutrals hitting the pump
-            // Assume thermal velocity greater than perpendicular velocity and use it for
-            // flux calc
-            BoutReal pump_neutral_particle_flow = v_th * nnsheath * daparsheath; // [s^-1]
+            BoutReal pump_neutral_particle_flow = v_th * nnsheath * dapump; // [s^-1]
             pump_neutral_particle_sink = pump_neutral_particle_flow / volume
                                          * (1 - multiplier); // Particle sink [s^-1 m^-3]
 
             BoutReal pump_neutral_energy_flow =
-                2.0 * tnsheath * v_th * nnsheath * daparsheath; // [W]
+                2.0 * tnsheath * v_th * nnsheath * dapump; // [W]
             pump_neutral_energy_sink =
                 pump_neutral_energy_flow / volume * (1 - multiplier); // heatsink [W m^-3]
 
@@ -432,8 +438,9 @@ void Recycling::transform_impl(GuardedOptions& state) {
           BoutReal flux = 0.5 * (N[i] + N[ig]) * 0.5 * (V[i] + V[ig]);
           flux = std::max(flux, 0.0);
 
-          BoutReal daparsheath = (J[i] + J[ig]) / (sqrt(g_22[i]) + sqrt(g_22[ig])) * 0.5
-                                 * (dx[i] + dx[ig]) * 0.5 * (dz[i] + dz[ig]);
+          // Area normal to B, crossed by the ion flow, and area of the target
+          const BoutReal daparsheath = wall_area::yPerpendicular(*coord, i, ig);
+          const BoutReal da_surface = wall_area::ySurface(*coord, i, ig);
 
           BoutReal volume = J[i] * dx[i] * dy[i] * dz[i];
 
@@ -467,9 +474,6 @@ void Recycling::transform_impl(GuardedOptions& state) {
             // part of their parallel flow that is along the wall, and the sheath
             // accelerates them along the normal. b.n is the ratio of the area
             // normal to B to the surface area of the target.
-            const BoutReal da_surface = 0.25 * (J[i] + J[ig])
-                                        * (sqrt(g22[i]) + sqrt(g22[ig])) * 0.5
-                                        * (dx[i] + dx[ig]) * 0.5 * (dz[i] + dz[ig]);
             const BoutReal bn = std::min(daparsheath / da_surface, 1.0);
             const BoutReal ti = std::max(tisheath, 1e-10);
             const BoutReal sheath = Zi * std::max(sheath_drop[ig], 0.0) / ti;
@@ -498,15 +502,17 @@ void Recycling::transform_impl(GuardedOptions& state) {
             BoutReal v_th =
                 0.25 * sqrt(8 * tnsheath / (PI * AAn)); // Stangeby p.69 eqns. 2.21, 2.24
 
+            // Neutrals reach the pump over the surface area of the target, or
+            // over the area normal to B
+            const BoutReal dapump = pump_target_surface_area ? da_surface : daparsheath;
+
             // Calculate particle and energy fluxes of neutrals hitting the pump
-            // Assume thermal velocity greater than perpendicular velocity and use it for
-            // flux calc
-            BoutReal pump_neutral_particle_flow = v_th * nnsheath * daparsheath; // [s^-1]
+            BoutReal pump_neutral_particle_flow = v_th * nnsheath * dapump; // [s^-1]
             pump_neutral_particle_sink = pump_neutral_particle_flow / volume
                                          * (1 - multiplier); // Particle sink [s^-1 m^-3]
 
             BoutReal pump_neutral_energy_flow =
-                2.0 * tnsheath * v_th * nnsheath * daparsheath; // [W]
+                2.0 * tnsheath * v_th * nnsheath * dapump; // [W]
             pump_neutral_energy_sink =
                 pump_neutral_energy_flow / volume * (1 - multiplier); // heatsink [W m^-3]
 
@@ -636,16 +642,8 @@ void Recycling::transform_impl(GuardedOptions& state) {
                   0.25
                   * sqrt(8 * tnsheath / (PI * AAn)); // Stangeby p.69 eqns. 2.21, 2.24
 
-              // Convert dy to poloidal length: dl = dy * sqrt(g22) = dy * h_theta
-              // Convert dz to toroidal length:  = dz*sqrt(g_33) = dz * R = 2piR
-              // Calculate radial wall area in [m^2]
-              // Calculate final cell volume [m^3]
-              BoutReal dpolsheath =
-                  0.5 * (coord->dy()[i] + coord->dy()[ig]) * 1
-                  / (0.5 * (sqrt(coord->g22()[i]) + sqrt(coord->g22()[ig])));
-              BoutReal dtorsheath = 0.5 * (coord->dz()[i] + coord->dz()[ig]) * 0.5
-                                    * (sqrt(coord->g_33()[i]) + sqrt(coord->g_33()[ig]));
-              BoutReal dasheath = dpolsheath * dtorsheath; // [m^2]
+              // Surface area of the wall [m^2] and volume of the final cell [m^3]
+              const BoutReal dasheath = wall_area::xSurface(*coord, i, ig);
               BoutReal dv =
                   coord->J()[i] * coord->dx()[i] * coord->dy()[i] * coord->dz()[i];
 
@@ -772,17 +770,8 @@ void Recycling::transform_impl(GuardedOptions& state) {
                     0.25
                     * sqrt(8 * tnsheath / (PI * AAn)); // Stangeby p.69 eqns. 2.21, 2.24
 
-                // Convert dy to poloidal length: dl = dy * sqrt(g22) = dy * h_theta
-                // Convert dz to toroidal length:  = dz*sqrt(g_33) = dz * R = 2piR
-                // Calculate radial wall area in [m^2]
-                // Calculate final cell volume [m^3]
-                BoutReal dpolsheath =
-                    0.5 * (coord->dy()[i] + coord->dy()[ig]) * 1
-                    / (0.5 * (sqrt(coord->g22()[i]) + sqrt(coord->g22()[ig])));
-                BoutReal dtorsheath =
-                    0.5 * (coord->dz()[i] + coord->dz()[ig]) * 0.5
-                    * (sqrt(coord->g_33()[i]) + sqrt(coord->g_33()[ig]));
-                BoutReal dasheath = dpolsheath * dtorsheath; // [m^2]
+                // Surface area of the wall [m^2] and volume of the final cell [m^3]
+                const BoutReal dasheath = wall_area::xSurface(*coord, i, ig);
                 BoutReal dv =
                     coord->J()[i] * coord->dx()[i] * coord->dy()[i] * coord->dz()[i];
 

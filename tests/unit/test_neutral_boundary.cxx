@@ -5,6 +5,7 @@
 #include "test_extras.hxx" // FakeMesh
 
 #include "../../include/neutral_boundary.hxx"
+#include "basis_coordinates.hxx"
 
 /// Global mesh
 namespace bout {
@@ -118,6 +119,15 @@ void checkThermalReflTemperature(Wall wall) {
       }
     }
   }
+}
+
+/// Heat flux to a wall with the default reflection parameters (energy
+/// reflection factor 0.75, fast reflection fraction 0.8, T_FC = 3 eV)
+BoutReal defaultHeatFlux(BoutReal Nn, BoutReal Tn, BoutReal AA, BoutReal Tnorm) {
+  const BoutReal v_th = 0.25 * std::sqrt(8 * Tn / (PI * AA));
+  const BoutReal T_FC = 3.0 / Tnorm;
+  return 2 * Nn * Tn * v_th - (0.75 * 0.8) * 2 * Nn * Tn * v_th
+         - (1 - 0.8) * T_FC * Nn * v_th;
 }
 
 /// Write a reflection table with two temperatures (1 and 100 eV), one
@@ -302,4 +312,51 @@ TEST_F(NeutralBoundaryTest, TableAndConstants) {
   options["d"]["target_reflection_table"] = path;
   options["d"]["sol_fast_refl_fraction"] = 0.5;
   EXPECT_NO_THROW(NeutralBoundary("d", options, nullptr));
+}
+
+// Neutrals reach the targets over the surface area of the target, which
+// is 1/b.n times the area normal to B
+TEST_F(NeutralBoundaryTest, TargetSurfaceArea) {
+  constexpr BoutReal bn = 0.25;
+  static_cast<FakeMesh*>(mesh)->setCoordinates(basis_coordinates::tiltedField(mesh, bn));
+  constexpr BoutReal Tnorm = 5.0, Nn = 1.2, Tn = 0.4, AA = 2.0;
+
+  Options options;
+  options["units"]["eV"] = Tnorm;
+  const Field3D source = neutralBoundaryEnergySource(options, Nn, Tn);
+
+  Options projected;
+  projected["units"]["eV"] = Tnorm;
+  projected["d"]["neutral_boundary_target_surface_area"] = false;
+  const Field3D source_projected = neutralBoundaryEnergySource(projected, Nn, Tn);
+
+  // Target surface area 1, area normal to B and cell volume b.n
+  const BoutReal q = defaultHeatFlux(Nn, Tn, AA, Tnorm);
+  const auto cells = wallCells(source, Wall::target);
+  ASSERT_FALSE(cells.empty());
+  for (const auto& i : cells) {
+    EXPECT_NEAR(source[i], -q / bn, 1e-12 * q / bn);
+    EXPECT_NEAR(source_projected[i], -q, 1e-12 * q);
+  }
+}
+
+// At the SOL and PFR walls the heat flux acts on the exact area of the
+// cell face, also on a non-orthogonal grid
+TEST_F(NeutralBoundaryTest, WallSurfaceArea) {
+  const basis_coordinates::Skewed grid;
+  static_cast<FakeMesh*>(mesh)->setCoordinates(grid.coordinates(mesh));
+  static_cast<FakeMesh*>(mesh)->ix_separatrix = 0; // PFR wall at inner X
+  constexpr BoutReal Tnorm = 5.0, Nn = 1.2, Tn = 0.4, AA = 2.0;
+  const BoutReal expected =
+      -defaultHeatFlux(Nn, Tn, AA, Tnorm) * grid.xSurface() / grid.volume();
+
+  for (const Wall wall : {Wall::sol, Wall::pfr}) {
+    Options options = wallOptions(wall, Tnorm);
+    const Field3D source = neutralBoundaryEnergySource(options, Nn, Tn);
+    const auto cells = wallCells(source, wall);
+    ASSERT_FALSE(cells.empty());
+    for (const auto& i : cells) {
+      EXPECT_NEAR(source[i], expected, 1e-12 * std::abs(expected)) << wallName(wall);
+    }
+  }
 }

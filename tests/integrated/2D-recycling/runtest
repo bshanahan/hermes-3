@@ -128,6 +128,7 @@ Mi = 2
 params = [
     "J",
     "g_22",
+    "g22",
     "dx",
     "dy",
     "dz",
@@ -214,9 +215,20 @@ def reconstruct_target_recycle(name):
     for param in params:
         sheath[param] = at_sheath(d[param], i, g)
 
+    # Area normal to B, crossed by the ion flow
     daparsheath = (
         (d["J"][i] + d["J"][g])
         / (np.sqrt(d["g_22"][i]) + np.sqrt(d["g_22"][g]))
+        * 0.5
+        * (d["dx"][i] + d["dx"][g])
+        * 0.5
+        * (d["dz"][i] + d["dz"][g])
+    )
+    # Surface area of the target, reached by the neutrals
+    dasurface = (
+        0.25
+        * (d["J"][i] + d["J"][g])
+        * (np.sqrt(d["g22"][i]) + np.sqrt(d["g22"][g]))
         * 0.5
         * (d["dx"][i] + d["dx"][g])
         * 0.5
@@ -254,12 +266,12 @@ def reconstruct_target_recycle(name):
     tnsheath = 0.5 * (d["Td"][i] + tnguard)
     v_th = 0.25 * np.sqrt(8 * tnsheath / (np.pi * Mi))
 
-    pump_neutral_particle_flow = v_th * nnsheath * daparsheath
+    pump_neutral_particle_flow = v_th * nnsheath * dasurface
     pump_neutral_particle_sink = (
         pump_neutral_particle_flow / volume * (1 - target_multiplier)
     )
 
-    pump_neutral_energy_flow = 2 * tnsheath * v_th * nnsheath * daparsheath
+    pump_neutral_energy_flow = 2 * tnsheath * v_th * nnsheath * dasurface
     pump_neutral_energy_sink = (
         pump_neutral_energy_flow / volume * (1 - target_multiplier)
     )

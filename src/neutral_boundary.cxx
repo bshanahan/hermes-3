@@ -4,6 +4,7 @@
 using bout::globals::mesh;
 
 #include "../include/neutral_boundary.hxx"
+#include "../include/wall_area.hxx"
 
 NeutralBoundary::NeutralBoundary(std::string name, Options& alloptions,
                                  [[maybe_unused]] Solver* solver)
@@ -27,6 +28,12 @@ NeutralBoundary::NeutralBoundary(std::string name, Options& alloptions,
                 .withDefault<bool>(true);
   sol = options["neutral_boundary_sol"].doc("Boundary on SOL?").withDefault<bool>(false);
   pfr = options["neutral_boundary_pfr"].doc("Boundary on PFR?").withDefault<bool>(false);
+  target_surface_area =
+      options["neutral_boundary_target_surface_area"]
+          .doc("Do neutrals reach the targets over the surface area of the target? If "
+               "false, over the area normal to the magnetic field, which is smaller by "
+               "the factor b.n (the area used before this option existed)")
+          .withDefault<bool>(true);
 
   // Fast reflection from TRIM data (see scripts/trim_reflection_table.py),
   // instead of a constant fraction and energy factor
@@ -162,11 +169,10 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
         BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, target_fast_refl_fraction,
                                      target_energy_refl_factor, target_table);
 
-        // Cross-sectional area in XZ plane:
-        BoutReal da = (coord->J()[i] + coord->J()[im])
-                      / (sqrt(coord->g_22()[i]) + sqrt(coord->g_22()[im])) * 0.5
-                      * (coord->dx()[i] + coord->dx()[im]) * 0.5
-                      * (coord->dz()[i] + coord->dz()[im]); // [m^2]
+        // Area of the target, or the area normal to B
+        const BoutReal da = target_surface_area
+                                ? wall_area::ySurface(*coord, i, im)
+                                : wall_area::yPerpendicular(*coord, i, im);
 
         // Multiply by area to get energy flow (power)
         BoutReal flow = q * da; // [W]
@@ -217,11 +223,10 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
         BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, target_fast_refl_fraction,
                                      target_energy_refl_factor, target_table);
 
-        // Cross-sectional area in XZ plane:
-        BoutReal da = (coord->J()[i] + coord->J()[ip])
-                      / (sqrt(coord->g_22()[i]) + sqrt(coord->g_22()[ip])) * 0.5
-                      * (coord->dx()[i] + coord->dx()[ip]) * 0.5
-                      * (coord->dz()[i] + coord->dz()[ip]); // [m^2]
+        // Area of the target, or the area normal to B
+        const BoutReal da = target_surface_area
+                                ? wall_area::ySurface(*coord, i, ip)
+                                : wall_area::yPerpendicular(*coord, i, ip);
 
         // Multiply by area to get energy flow (power)
         BoutReal flow = q * da; // [W]
@@ -258,18 +263,8 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
           BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, sol_fast_refl_fraction,
                                        sol_energy_refl_factor, sol_table);
 
-          // Multiply by radial cell area to get power
-          // Expanded form of the calculation for clarity
-
-          // Converts dy to poloidal length: dl = dy / sqrt(g22) = dy * h_theta
-          BoutReal dpol = 0.5 * (coord->dy()[i] + coord->dy()[ig]) * 1
-                          / (0.5 * (sqrt(coord->g22()[i]) + sqrt(coord->g22()[ig])));
-
-          // Converts dz to toroidal length:  = dz*sqrt(g_33) = dz * R = 2piR
-          BoutReal dtor = 0.5 * (coord->dz()[i] + coord->dz()[ig]) * 0.5
-                          * (sqrt(coord->g_33()[i]) + sqrt(coord->g_33()[ig]));
-
-          BoutReal da = dpol * dtor; // [m^2]
+          // Surface area of the wall
+          const BoutReal da = wall_area::xSurface(*coord, i, ig);
 
           // Multiply by area to get energy flow (power)
           BoutReal flow = q * da; // [W]
@@ -310,18 +305,8 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
           BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, pfr_fast_refl_fraction,
                                        pfr_energy_refl_factor, pfr_table);
 
-          // Multiply by radial cell area to get power
-          // Expanded form of the calculation for clarity
-
-          // Converts dy to poloidal length: dl = dy / sqrt(g22) = dy * h_theta
-          BoutReal dpol = 0.5 * (coord->dy()[i] + coord->dy()[ig]) * 1
-                          / (0.5 * (sqrt(coord->g22()[i]) + sqrt(coord->g22()[ig])));
-
-          // Converts dz to toroidal length:  = dz*sqrt(g_33) = dz * R = 2piR
-          BoutReal dtor = 0.5 * (coord->dz()[i] + coord->dz()[ig]) * 0.5
-                          * (sqrt(coord->g_33()[i]) + sqrt(coord->g_33()[ig]));
-
-          BoutReal da = dpol * dtor; // [m^2]
+          // Surface area of the wall
+          const BoutReal da = wall_area::xSurface(*coord, i, ig);
 
           // Multiply by area to get energy flow (power)
           BoutReal flow = q * da; // [W]

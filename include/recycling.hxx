@@ -69,6 +69,9 @@ private:
   bool target_recycle{false}, sol_recycle{false}, pfr_recycle{false},
       neutral_pump{false}; ///< Flags for enabling recycling in different regions
   bool diagnose;           ///< Save additional post-processing variables?
+  /// Pumps at the targets absorb neutrals over the surface area of the
+  /// target (true) or over the area normal to the magnetic field (false)
+  bool pump_target_surface_area{true};
   bool has_sheath_boundary_simple{
       false}; ///< Whether sheath_boundary_simple component is available
 

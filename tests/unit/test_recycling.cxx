@@ -5,6 +5,7 @@
 #include "test_extras.hxx" // FakeMesh
 
 #include "../../include/recycling.hxx"
+#include "basis_coordinates.hxx"
 
 /// Global mesh
 namespace bout {
@@ -16,12 +17,14 @@ extern Mesh* mesh;
 // The unit tests use the global mesh
 using namespace bout::globals;
 
+#include <bout/constants.hxx>
 #include <bout/field_factory.hxx> // For generating functions
 
 #include <cmath>
 #include <fstream>
 #include <memory>
 #include <string>
+#include <utility>
 
 // Reuse the "standard" fixture for FakeMesh
 using RecyclingTest = FakeMeshFixture;
@@ -387,4 +390,87 @@ TEST_F(RecyclingTest, ReflectionTableErrors) {
   Recycling component("test", options, nullptr);
   component.declareAllSpecies({"d+", "d", "e"});
   EXPECT_THROW(component.transform(state), BoutException);
+}
+
+namespace {
+/// Ions at rest, so nothing is recycled, and uniform d neutrals at a pump
+/// with albedo 1/2. Returns the density and energy sources of d.
+std::pair<Field3D, Field3D> pumpSources(Options& options, bool walls) {
+  static_cast<FakeMesh*>(mesh)->setGridDataSource(
+      new FakeGridDataSource({{"is_pump", 1.0}}));
+  options["units"]["eV"] = 1.0;
+  options["test"]["species"] = "d+";
+  options["d+"]["recycle_as"] = "d";
+  options["d+"]["neutral_pump"] = true;
+  options["d+"]["pump_recycle_multiplier"] = 0.5;
+
+  Options state = ionState(1.0, 0.0, 1.0, 0.0, false);
+  if (walls) {
+    state["species"]["d+"]["particle_flow_xlow"] = Field3D{0.0};
+    state["species"]["d+"]["energy_flow_xlow"] = Field3D{0.0};
+  }
+  Recycling component("test", options, nullptr);
+  component.declareAllSpecies({"d+", "d"});
+  component.transform(state);
+  return {get<Field3D>(state["species"]["d"]["density_source"]),
+          get<Field3D>(state["species"]["d"]["energy_source"])};
+}
+
+/// Neutrals (n = T = 1, AA = 2) hitting area da of a pump with albedo 1/2
+/// next to a cell of the given volume: particle and energy sinks
+std::pair<BoutReal, BoutReal> pumpSinks(BoutReal da, BoutReal volume) {
+  const BoutReal v_th = 0.25 * std::sqrt(8 / (PI * 2.0));
+  return {v_th * da / volume * 0.5, 2.0 * v_th * da / volume * 0.5};
+}
+} // namespace
+
+// Pumps at the targets absorb the neutrals that reach the surface area of
+// the target, 1/b.n times the area normal to B
+TEST_F(RecyclingTest, TargetPumpSurfaceArea) {
+  constexpr BoutReal bn = 0.25;
+  static_cast<FakeMesh*>(mesh)->setCoordinates(basis_coordinates::tiltedField(mesh, bn));
+
+  for (const bool surface : {true, false}) {
+    Options options;
+    options["d+"]["target_recycle"] = true;
+    if (!surface) {
+      options["test"]["pump_target_surface_area"] = false;
+    }
+    const auto [density_source, energy_source] = pumpSources(options, false);
+
+    // Target surface area 1, area normal to B and cell volume b.n
+    const auto [particle_sink, energy_sink] = pumpSinks(surface ? 1.0 : bn, bn);
+    for (RangeIterator r = mesh->iterateBndryUpperY(); !r.isDone(); r++) {
+      for (int jz = 0; jz < mesh->LocalNz; jz++) {
+        auto i = indexAt(density_source, r.ind, mesh->yend, jz);
+        EXPECT_NEAR(density_source[i], -particle_sink, 1e-12) << surface;
+        EXPECT_NEAR(energy_source[i], -energy_sink, 1e-12) << surface;
+      }
+    }
+  }
+}
+
+// Pumps at the SOL and PFR walls absorb the neutrals that reach the exact
+// area of the cell face, also on a non-orthogonal grid
+TEST_F(RecyclingTest, WallPumpSurfaceArea) {
+  const basis_coordinates::Skewed grid;
+  static_cast<FakeMesh*>(mesh)->setCoordinates(grid.coordinates(mesh));
+  static_cast<FakeMesh*>(mesh)->ix_separatrix = 0; // PFR wall at inner X
+
+  const auto [particle_sink, energy_sink] = pumpSinks(grid.xSurface(), grid.volume());
+  for (const bool is_sol : {true, false}) {
+    Options options;
+    options["d+"]["sol_recycle"] = is_sol;
+    options["d+"]["pfr_recycle"] = !is_sol;
+    const auto [density_source, energy_source] = pumpSources(options, true);
+
+    const char* region = is_sol ? "SOL" : "PFR";
+    const int ix = is_sol ? mesh->xend : mesh->xstart;
+    for (int iy = mesh->ystart; iy <= mesh->yend; iy++) {
+      for (int iz = 0; iz < mesh->LocalNz; iz++) {
+        EXPECT_NEAR(density_source(ix, iy, iz), -particle_sink, 1e-12) << region;
+        EXPECT_NEAR(energy_source(ix, iy, iz), -energy_sink, 1e-12) << region;
+      }
+    }
+  }
 }

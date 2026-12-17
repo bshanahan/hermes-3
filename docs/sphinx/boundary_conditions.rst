@@ -527,6 +527,11 @@ The heat loss rate :math:`\Gamma_{E_{n}}` is calculated as:
 
 Where the incident heat flux is for a static maxwellian in 1D (see Stangeby p.69, eqn 2.30).
 
+These fluxes act on the surface area of the wall, as in ``neutral_boundary``
+(see :ref:`sec-neutral_boundary`). At the targets, setting
+``pump_target_surface_area = false`` in the ``[recycling]`` section uses the area
+normal to the magnetic field instead, as before this option existed.
+
 A cell must satisfy the following conditions to be considered part of the pump:
  1. Is the final domain cell before the guard cells
  2. Is on the SOL or PFR edge
@@ -675,6 +680,15 @@ formula corresponds to the 1 dimensional static Maxwellian heat flux and :math:`
 corresponding 1D static Maxwellian thermal velocity (Stangeby p.69).
 The thermal heat flux represents a monoenergetic distribution at :math:`T_{n}=T_{FC}` and
 is therefore calculated with a simpler formula.
+
+The heat flux acts on the surface area of the wall. At the targets (surfaces of constant
+:math:`y`) this is :math:`J\sqrt{g^{22}}\,dx\,dz`, which is larger than the area normal to
+the magnetic field, :math:`J/\sqrt{g_{22}}\,dx\,dz`, by :math:`1/(\mathbf{b}\cdot\mathbf{n})`
+(10-20 at grazing targets). Setting ``neutral_boundary_target_surface_area = false`` uses
+the area normal to the magnetic field, as before this option existed. At the SOL and PFR
+walls (surfaces of constant :math:`x`) the area is :math:`J\sqrt{g^{11}}\,dy\,dz`. Both
+are exact on orthogonal and non-orthogonal grids; metric quantities are averaged
+between the last cell and the guard cell.
 
 
 Since different regions of the tokamak feature different incidence angles and may feature
