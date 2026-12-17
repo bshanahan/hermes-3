@@ -474,3 +474,73 @@ TEST_F(RecyclingTest, WallPumpSurfaceArea) {
     }
   }
 }
+
+// The pumps give neutral_boundary the fraction of the incident neutrals
+// they absorb, 1 - albedo, in the guard cell beyond each pumped wall face,
+// summed over the channels into the neutral species
+TEST_F(RecyclingTest, PumpAbsorbedFraction) {
+  auto* fake_mesh = static_cast<FakeMesh*>(mesh);
+  fake_mesh->setGridDataSource(new FakeGridDataSource({{"is_pump", 1.0}}));
+  fake_mesh->ix_separatrix = 0; // PFR wall at inner X
+
+  for (const bool two_channels : {false, true}) {
+    Options options;
+    options["units"]["eV"] = 1.0;
+    options["test"]["species"] = two_channels ? "d+, d2+" : "d+";
+    for (const std::string ion : {"d+", "d2+"}) {
+      options[ion]["recycle_as"] = "d";
+      options[ion]["target_recycle"] = true;
+      options[ion]["sol_recycle"] = true;
+      options[ion]["pfr_recycle"] = true;
+      options[ion]["neutral_pump"] = true;
+      options[ion]["pump_recycle_multiplier"] = 0.75;
+    }
+    Options state = ionState(1.0, 1.0, 1.0, 0.0, false);
+    state["species"]["d2+"] = state["species"]["d+"].copy();
+    for (const std::string ion : {"d+", "d2+"}) {
+      state["species"][ion]["particle_flow_xlow"] = Field3D{0.0};
+      state["species"][ion]["energy_flow_xlow"] = Field3D{0.0};
+    }
+
+    Recycling component("test", options, nullptr);
+    component.declareAllSpecies({"d+", "d2+", "d"});
+    component.transform(state);
+
+    const Field3D fraction = state["species"]["d"]["pump_absorbed_fraction"];
+    const BoutReal expected = two_channels ? 0.5 : 0.25;
+    Field3D reference{0.0};
+    for (RangeIterator r = mesh->iterateBndryLowerY(); !r.isDone(); r++) {
+      for (int jz = 0; jz < mesh->LocalNz; jz++) {
+        reference[indexAt(reference, r.ind, mesh->ystart - 1, jz)] = expected;
+      }
+    }
+    for (RangeIterator r = mesh->iterateBndryUpperY(); !r.isDone(); r++) {
+      for (int jz = 0; jz < mesh->LocalNz; jz++) {
+        reference[indexAt(reference, r.ind, mesh->yend + 1, jz)] = expected;
+      }
+    }
+    for (int iy = 0; iy < mesh->LocalNy; iy++) {
+      for (int iz = 0; iz < mesh->LocalNz; iz++) {
+        reference(mesh->xend + 1, iy, iz) = expected;
+        reference(mesh->xstart - 1, iy, iz) = expected;
+      }
+    }
+    BOUT_FOR(i, fraction.getRegion("RGN_ALL")) {
+      EXPECT_DOUBLE_EQ(fraction[i], reference[i]) << i.x() << " " << i.y();
+    }
+  }
+}
+
+// Without pumps there is no absorbed fraction
+TEST_F(RecyclingTest, NoPumpNoAbsorbedFraction) {
+  Options options;
+  options["units"]["eV"] = 1.0;
+  options["test"]["species"] = "d+";
+  options["d+"]["recycle_as"] = "d";
+  options["d+"]["target_recycle"] = true;
+  Options state = ionState(1.0, 1.0, 1.0, 0.0, false);
+  Recycling component("test", options, nullptr);
+  component.declareAllSpecies({"d+", "d"});
+  component.transform(state);
+  EXPECT_FALSE(state["species"]["d"].isSet("pump_absorbed_fraction"));
+}

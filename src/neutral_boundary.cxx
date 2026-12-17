@@ -12,6 +12,7 @@ NeutralBoundary::NeutralBoundary(std::string name, Options& alloptions,
                      {writeBoundaryFinal("species:{name}:{outputs}"),
                       writeBoundaryFinalIfSet("species:{name}:{conditional_outputs}"),
                       readWrite("species:{name}:energy_source"),
+                      readIfSet("species:{name}:pump_absorbed_fraction"),
                       readOnly("species:{name}:AA")}) {
 
   auto& options = alloptions[name];
@@ -129,6 +130,17 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
           ? toFieldAligned(getNonFinal<Field3D>(species["energy_source"]))
           : zeroFrom(Nn);
 
+  // Fraction of the incident neutrals that pumps absorb (set by recycling),
+  // in the guard cell beyond each wall face. Recycling removes these
+  // neutrals with their energy, so only the rest are reflected here.
+  const Field3D absorbed_fraction =
+      IS_SET(species["pump_absorbed_fraction"])
+          ? toFieldAligned(get<Field3D>(species["pump_absorbed_fraction"]))
+          : zeroFrom(Nn);
+  auto reflected = [&](const Ind3D& ig) {
+    return std::max(1. - absorbed_fraction[ig], 0.0);
+  };
+
   Coordinates* coord = mesh->getCoordinates();
   target_energy_source = 0;
   wall_energy_source = 0;
@@ -165,9 +177,11 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
         const BoutReal v_th =
             0.25 * sqrt(8 * tnsheath / (PI * AA)); // Stangeby p.69 eqns. 2.21, 2.24
 
-        // Outgoing neutral heat flux [W/m^2]
-        BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, target_fast_refl_fraction,
-                                     target_energy_refl_factor, target_table);
+        // Outgoing neutral heat flux [W/m^2], of the neutrals that are not pumped
+        const BoutReal q =
+            reflected(im)
+            * coolingHeatFlux(nnsheath, tnsheath, v_th, target_fast_refl_fraction,
+                              target_energy_refl_factor, target_table);
 
         // Area of the target, or the area normal to B
         const BoutReal da = target_surface_area
@@ -219,9 +233,11 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
         const BoutReal v_th =
             0.25 * sqrt(8 * tnsheath / (PI * AA)); // Stangeby p.69 eqns. 2.21, 2.24
 
-        // Outgoing neutral heat flux [W/m^2]
-        BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, target_fast_refl_fraction,
-                                     target_energy_refl_factor, target_table);
+        // Outgoing neutral heat flux [W/m^2], of the neutrals that are not pumped
+        const BoutReal q =
+            reflected(ip)
+            * coolingHeatFlux(nnsheath, tnsheath, v_th, target_fast_refl_fraction,
+                              target_energy_refl_factor, target_table);
 
         // Area of the target, or the area normal to B
         const BoutReal da = target_surface_area
@@ -259,9 +275,11 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
           const BoutReal v_th =
               0.25 * sqrt(8 * tnsheath / (PI * AA)); // Stangeby p.69 eqns. 2.21, 2.24
 
-          // Outgoing neutral heat flux [W/m^2]
-          BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, sol_fast_refl_fraction,
-                                       sol_energy_refl_factor, sol_table);
+          // Outgoing neutral heat flux [W/m^2], of the neutrals that are not pumped
+          const BoutReal q =
+              reflected(ig)
+              * coolingHeatFlux(nnsheath, tnsheath, v_th, sol_fast_refl_fraction,
+                                sol_energy_refl_factor, sol_table);
 
           // Surface area of the wall
           const BoutReal da = wall_area::xSurface(*coord, i, ig);
@@ -301,9 +319,11 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
           const BoutReal v_th =
               0.25 * sqrt(8 * tnsheath / (PI * AA)); // Stangeby p.69 eqns. 2.21, 2.24
 
-          // Outgoing neutral heat flux [W/m^2]
-          BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, pfr_fast_refl_fraction,
-                                       pfr_energy_refl_factor, pfr_table);
+          // Outgoing neutral heat flux [W/m^2], of the neutrals that are not pumped
+          const BoutReal q =
+              reflected(ig)
+              * coolingHeatFlux(nnsheath, tnsheath, v_th, pfr_fast_refl_fraction,
+                                pfr_energy_refl_factor, pfr_table);
 
           // Surface area of the wall
           const BoutReal da = wall_area::xSurface(*coord, i, ig);

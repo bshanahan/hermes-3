@@ -532,6 +532,12 @@ These fluxes act on the surface area of the wall, as in ``neutral_boundary``
 ``pump_target_surface_area = false`` in the ``[recycling]`` section uses the area
 normal to the magnetic field instead, as before this option existed.
 
+The absorbed neutrals leave the domain with their energy, so they are not
+reflected. The recycling component gives the absorbed fraction :math:`1 - M_{p}` of
+each pumped wall face to ``neutral_boundary`` (as ``pump_absorbed_fraction`` of the
+neutral species, in the guard cell beyond the face), which applies its heat flux
+only to the remaining fraction :math:`M_{p}`.
+
 A cell must satisfy the following conditions to be considered part of the pump:
  1. Is the final domain cell before the guard cells
  2. Is on the SOL or PFR edge
@@ -688,7 +694,9 @@ the magnetic field, :math:`J/\sqrt{g_{22}}\,dx\,dz`, by :math:`1/(\mathbf{b}\cdo
 the area normal to the magnetic field, as before this option existed. At the SOL and PFR
 walls (surfaces of constant :math:`x`) the area is :math:`J\sqrt{g^{11}}\,dy\,dz`. Both
 are exact on orthogonal and non-orthogonal grids; metric quantities are averaged
-between the last cell and the guard cell.
+between the last cell and the guard cell. On wall faces with a neutral pump
+(see :ref:`sec-recycling`), the heat flux is multiplied by the fraction of the
+neutrals that the pump does not absorb.
 
 
 Since different regions of the tokamak feature different incidence angles and may feature

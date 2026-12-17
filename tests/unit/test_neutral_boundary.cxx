@@ -360,3 +360,39 @@ TEST_F(NeutralBoundaryTest, WallSurfaceArea) {
     }
   }
 }
+
+// Neutrals absorbed by a pump (recycling) are not reflected: the heat flux
+// acts only on the rest. The fraction is read in the guard cells.
+TEST_F(NeutralBoundaryTest, PumpedNeutralsNotReflected) {
+  static_cast<FakeMesh*>(mesh)->ix_separatrix = 0; // PFR wall at inner X
+  constexpr BoutReal Tnorm = 5.0, Nn = 1.2, Tn = 0.4;
+  constexpr BoutReal absorbed = 0.3;
+
+  for (const Wall wall : {Wall::target, Wall::sol, Wall::pfr}) {
+    Options options = wallOptions(wall, Tnorm);
+    const Field3D source = neutralBoundaryEnergySource(options, Nn, Tn);
+
+    // The fraction in the guard cells only
+    Field3D fraction{0.0};
+    BOUT_FOR(i, fraction.getRegion("RGN_GUARDS")) { fraction[i] = absorbed; }
+
+    NeutralBoundary component("d", options, nullptr);
+    Options state;
+    state["species"]["d"]["AA"] = 2.0;
+    state["species"]["d"]["density"] = Nn;
+    state["species"]["d"]["temperature"] = Tn;
+    state["species"]["d"]["pressure"] = Nn * Tn;
+    state["species"]["d"]["pump_absorbed_fraction"] = fraction;
+    component.transform(state);
+    const Field3D source_pumped = get<Field3D>(state["species"]["d"]["energy_source"]);
+
+    const auto cells = wallCells(source, wall);
+    ASSERT_FALSE(cells.empty());
+    for (const auto& i : cells) {
+      EXPECT_LT(source[i], 0.0) << wallName(wall);
+      EXPECT_NEAR(source_pumped[i], (1 - absorbed) * source[i],
+                  1e-12 * std::abs(source[i]))
+          << wallName(wall);
+    }
+  }
+}

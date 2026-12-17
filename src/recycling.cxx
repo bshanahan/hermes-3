@@ -10,12 +10,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 
 using bout::globals::mesh;
 
 Recycling::Recycling(std::string name, Options& alloptions, Solver*)
     : NamedComponent(name, {readOnly("species:{from}:{from_inputs}"),
-                            readOnly("species:{to}:{to_inputs}"),
+                            readOnly("species:{to}:AA"),
+                            readOnly("species:{to}:{to_inputs}", Regions::Interior),
                             readWrite("species:{to}:{outputs}")}) {
 
   const Options& units = alloptions["units"];
@@ -235,6 +237,12 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
     setPermissions(readOnly("species:e:sheath_potential_drop"));
   }
 
+  // Fraction of the incident neutrals that the pumps absorb on each wall
+  // face, for neutral_boundary
+  if (neutral_pump) {
+    setPermissions(writeFinal("species:{to}:pump_absorbed_fraction"));
+  }
+
   if (sol_recycle or pfr_recycle) {
     setPermissions(readIfSet("species:{from}:energy_flow_xlow"));
     setPermissions(readIfSet("species:{from}:particle_flow_xlow"));
@@ -243,7 +251,7 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
                         std::vector<std::string>(to_species.begin(), to_species.end()));
   substitutePermissions(
       "from", std::vector<std::string>(from_species.begin(), from_species.end()));
-  substitutePermissions("to_inputs", {"AA", "density", "pressure", "temperature"});
+  substitutePermissions("to_inputs", {"density", "pressure", "temperature"});
   if (any_table) {
     substitutePermissions("from_inputs", {"AA", "density", "velocity", "temperature"});
   } else {
@@ -253,6 +261,7 @@ Recycling::Recycling(std::string name, Options& alloptions, Solver*)
 }
 
 void Recycling::transform_impl(GuardedOptions& state) {
+  std::map<std::string, Field3D> absorbed_fractions;
 
   // Get metric tensor components
   Coordinates* coord = mesh->getCoordinates();
@@ -268,11 +277,18 @@ void Recycling::transform_impl(GuardedOptions& state) {
     const Field3D V = get<Field3D>(species_from["velocity"]);    // Parallel flow velocity
     const Field3D T = get<Field3D>(species_from["temperature"]); // Ion temperature
 
+    // The pumps use the neutrals in the domain only, so that recycling
+    // can come before neutral_boundary, which sets their boundaries
     GuardedOptions species_to = state["species"][channel.to];
-    const Field3D Nn = get<Field3D>(species_to["density"]);
-    const Field3D Pn = get<Field3D>(species_to["pressure"]);
-    const Field3D Tn = get<Field3D>(species_to["temperature"]);
+    const Field3D Nn = GET_NOBOUNDARY(Field3D, species_to["density"]);
+    const Field3D Pn = GET_NOBOUNDARY(Field3D, species_to["pressure"]);
+    const Field3D Tn = GET_NOBOUNDARY(Field3D, species_to["temperature"]);
     const BoutReal AAn = get<BoutReal>(species_to["AA"]);
+
+    // Fraction of the incident neutrals absorbed by the pumps, in the guard
+    // cell beyond each wall face. Summed over the channels into a species.
+    Field3D& absorbed_fraction =
+        absorbed_fractions.try_emplace(channel.to, zeroFrom(Nn)).first->second;
 
     const Field3D Nnlim = floor(Nn, density_floor);
     const Field3D Pnlim = floor(Pn, pressure_floor);
@@ -408,6 +424,8 @@ void Recycling::transform_impl(GuardedOptions& state) {
             // Save to pump diagnostic
             channel.pump_density_source[i] -= pump_neutral_particle_sink;
             channel.pump_energy_source[i] -= pump_neutral_energy_sink;
+
+            absorbed_fraction[ig] += 1 - multiplier;
           }
 
           // Put recycling sources into diagnostic
@@ -520,6 +538,8 @@ void Recycling::transform_impl(GuardedOptions& state) {
             // Save to pump diagnostic
             channel.pump_density_source[i] -= pump_neutral_particle_sink;
             channel.pump_energy_source[i] -= pump_neutral_energy_sink;
+
+            absorbed_fraction[ig] += 1 - multiplier;
           }
 
           // Put recycling sources into diagnostic
@@ -666,6 +686,8 @@ void Recycling::transform_impl(GuardedOptions& state) {
               channel.pump_density_source(mesh->xend, iy, iz) -=
                   pump_neutral_particle_sink;
               channel.pump_energy_source(mesh->xend, iy, iz) -= pump_neutral_energy_sink;
+
+              absorbed_fraction[ig] += 1 - multiplier;
             }
 
             // Save to wall diagnostic
@@ -796,6 +818,8 @@ void Recycling::transform_impl(GuardedOptions& state) {
                     pump_neutral_particle_sink;
                 channel.pump_energy_source(mesh->xstart, iy, iz) -=
                     pump_neutral_energy_sink;
+
+                absorbed_fraction[ig] += 1 - multiplier;
               }
 
               // Save to wall diagnostic, pumped or not (pump sinks have their own)
@@ -818,6 +842,12 @@ void Recycling::transform_impl(GuardedOptions& state) {
     // Put the updated sources back into the state
     set<Field3D>(species_to["density_source"], density_source);
     set<Field3D>(species_to["energy_source"], energy_source);
+  }
+
+  if (neutral_pump) {
+    for (const auto& [to, absorbed_fraction] : absorbed_fractions) {
+      set<Field3D>(state["species"][to]["pump_absorbed_fraction"], absorbed_fraction);
+    }
   }
 }
 

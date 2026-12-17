@@ -116,16 +116,19 @@ private:
   ///     - sheath_potential_drop  [with a reflection table at the targets]
   ///   - <to species>
   ///     - AA
-  ///     - density
-  ///     - pressure
-  ///     - temperature
+  ///     - density      [in the domain]
+  ///     - pressure     [in the domain]
+  ///     - temperature  [in the domain]
   ///
   /// Outputs
   ///
   /// - species
-  ///   - <species>
+  ///   - <to species>
   ///     - density_source
   ///     - energy_source
+  ///     - pump_absorbed_fraction  [with neutral_pump] Fraction of the
+  ///       incident neutrals absorbed by the pumps, in the guard cell beyond
+  ///       each wall face, for neutral_boundary
   ///
   void transform_impl(GuardedOptions& state) override;
 };

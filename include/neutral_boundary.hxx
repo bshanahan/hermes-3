@@ -20,7 +20,8 @@
 /// Maxwellian, 2 T n v_th, minus the energy of the neutrals that are
 /// reflected fast and of those that come back thermally at the
 /// Franck-Condon energy, where v_th = (1/4) sqrt(8 T / (pi m)).
-/// It acts on the surface area of the wall (see wall_area.hxx).
+/// It acts on the surface area of the wall (see wall_area.hxx), and only
+/// on the neutrals that are not absorbed by a pump (see Recycling).
 /// The fast fraction and their energy are constants for each kind of
 /// wall (target, SOL, PFR), or are read from a table made from TRIM data
 /// (see ReflectionTable).
@@ -79,6 +80,9 @@ private:
   ///      - velocity [if set] Zero boundary
   ///      - momentum [if set] Zero boundary
   ///      - energy_source  Adds wall losses
+  ///      - pump_absorbed_fraction [if set] Fraction of the incident
+  ///                       neutrals absorbed by a pump, in the guard cell
+  ///                       beyond each wall face. Read only.
   ///
   void transform_impl(GuardedOptions& state) override;
 };
