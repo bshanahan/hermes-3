@@ -3,6 +3,7 @@
 #define NEUTRAL_BOUNDARY_H
 
 #include "component.hxx"
+#include "reflection_table.hxx"
 
 /// Per-species boundary condition for neutral particles at
 /// sheath (Y) boundaries.
@@ -15,10 +16,13 @@
 ///
 /// Adds an energy sink corresponding to a flux of heat to the walls.
 ///
-/// Heat flux into the wall is
-///   q = gamma_heat * n * T * v_th
-///
-/// where v_th = sqrt(eT/m) is the thermal speed
+/// Heat flux into the wall is the incident energy flux of a static
+/// Maxwellian, 2 T n v_th, minus the energy of the neutrals that are
+/// reflected fast and of those that come back thermally at the
+/// Franck-Condon energy, where v_th = (1/4) sqrt(8 T / (pi m)).
+/// The fast fraction and their energy are constants for each kind of
+/// wall (target, SOL, PFR), or are read from a table made from TRIM data
+/// (see ReflectionTable).
 ///
 struct NeutralBoundary : public NamedComponent<NeutralBoundary> {
   NeutralBoundary(std::string name, Options& options, Solver*);
@@ -38,6 +42,18 @@ private:
   /// Temperature of thermally reflected (Franck-Condon) neutrals, normalised.
   /// Set in eV by the option `thermal_refl_temperature` (default 3 eV)
   BoutReal thermal_refl_temperature;
+
+  /// Fast reflection from TRIM data, used instead of the fast reflection
+  /// fraction and energy factor of a kind of wall if not empty
+  ReflectionTable target_table, sol_table, pfr_table;
+
+  /// Heat flux [normalised] that neutrals of density nn and temperature tn
+  /// at the wall take out of the domain: the incident energy minus the
+  /// energy of the fast and thermally reflected neutrals. v_th is the
+  /// one-way particle flux divided by the density.
+  BoutReal coolingHeatFlux(BoutReal nn, BoutReal tn, BoutReal v_th,
+                           BoutReal fast_refl_fraction, BoutReal energy_refl_factor,
+                           const ReflectionTable& table) const;
 
   Field3D target_energy_source, wall_energy_source; ///< Diagnostic for power loss
 

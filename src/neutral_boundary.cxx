@@ -28,6 +28,37 @@ NeutralBoundary::NeutralBoundary(std::string name, Options& alloptions,
   sol = options["neutral_boundary_sol"].doc("Boundary on SOL?").withDefault<bool>(false);
   pfr = options["neutral_boundary_pfr"].doc("Boundary on PFR?").withDefault<bool>(false);
 
+  // Fast reflection from TRIM data (see scripts/trim_reflection_table.py),
+  // instead of a constant fraction and energy factor
+  const std::string all_table =
+      options["reflection_table"]
+          .doc("File with fast reflection from TRIM data, for all walls. Empty: use "
+               "the fast reflection fractions and energy factors")
+          .withDefault<std::string>("");
+
+  // Table for one kind of wall ("target", "sol" or "pfr"). The constants
+  // of that wall must not be set if it has a table.
+  auto read_table = [&](const std::string& wall) {
+    const std::string path = options[wall + "_reflection_table"]
+                                 .doc("File with fast reflection from TRIM data at the "
+                                      + wall + ". Default: reflection_table")
+                                 .withDefault<std::string>(all_table);
+    if (path.empty()) {
+      return ReflectionTable{};
+    }
+    for (const auto& constant :
+         {wall + "_fast_refl_fraction", wall + "_energy_refl_factor"}) {
+      if (options.isSet(constant)) {
+        throw BoutException("{}: {} cannot be set with a reflection table ({})", name,
+                            constant, path);
+      }
+    }
+    return ReflectionTable(path);
+  };
+  target_table = read_table("target");
+  sol_table = read_table("sol");
+  pfr_table = read_table("pfr");
+
   target_energy_refl_factor = options["target_energy_refl_factor"]
                                   .doc("Fraction of energy retained by neutral particles "
                                        "after wall reflection at target")
@@ -127,19 +158,9 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
         const BoutReal v_th =
             0.25 * sqrt(8 * tnsheath / (PI * AA)); // Stangeby p.69 eqns. 2.21, 2.24
 
-        // Approach adapted from D. Power thesis 2023
-        const BoutReal T_FC = thermal_refl_temperature; // Franck-Condon temp
-
         // Outgoing neutral heat flux [W/m^2]
-        // This is rearranged from Power for clarity - note definition of v_th.
-        // Uses standard Stangeby 1D static Maxwellian particle/heat fluxes for fast terms
-        // and simply Q = T * particle flux for the monoenergetic thermal reflected
-        // population.
-        BoutReal q = 2 * nnsheath * tnsheath * v_th // Incident energy
-                     - (target_energy_refl_factor * target_fast_refl_fraction) * 2
-                           * nnsheath * tnsheath * v_th // Fast reflected energy
-                     - (1 - target_fast_refl_fraction) * T_FC * nnsheath
-                           * v_th; // Thermal reflected energy
+        BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, target_fast_refl_fraction,
+                                     target_energy_refl_factor, target_table);
 
         // Cross-sectional area in XZ plane:
         BoutReal da = (coord->J()[i] + coord->J()[im])
@@ -192,16 +213,9 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
         const BoutReal v_th =
             0.25 * sqrt(8 * tnsheath / (PI * AA)); // Stangeby p.69 eqns. 2.21, 2.24
 
-        // Approach adapted from D. Power thesis 2023
-        const BoutReal T_FC = thermal_refl_temperature; // Franck-Condon temp
-
         // Outgoing neutral heat flux [W/m^2]
-        // This is rearranged from Power for clarity - note definition of v_th.
-        BoutReal q = 2 * nnsheath * tnsheath * v_th // Incident energy
-                     - (target_energy_refl_factor * target_fast_refl_fraction) * 2
-                           * nnsheath * tnsheath * v_th // Fast reflected energy
-                     - (1 - target_fast_refl_fraction) * T_FC * nnsheath
-                           * v_th; // Thermal reflected energy
+        BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, target_fast_refl_fraction,
+                                     target_energy_refl_factor, target_table);
 
         // Cross-sectional area in XZ plane:
         BoutReal da = (coord->J()[i] + coord->J()[ip])
@@ -240,16 +254,9 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
           const BoutReal v_th =
               0.25 * sqrt(8 * tnsheath / (PI * AA)); // Stangeby p.69 eqns. 2.21, 2.24
 
-          // Approach adapted from D. Power thesis 2023
-          const BoutReal T_FC = thermal_refl_temperature; // Franck-Condon temp
-
           // Outgoing neutral heat flux [W/m^2]
-          // This is rearranged from Power for clarity - note definition of v_th.
-          BoutReal q = 2 * nnsheath * tnsheath * v_th // Incident energy
-                       - (sol_energy_refl_factor * sol_fast_refl_fraction) * 2 * nnsheath
-                             * tnsheath * v_th // Fast reflected energy
-                       - (1 - sol_fast_refl_fraction) * T_FC * nnsheath
-                             * v_th; // Thermal reflected energy
+          BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, sol_fast_refl_fraction,
+                                       sol_energy_refl_factor, sol_table);
 
           // Multiply by radial cell area to get power
           // Expanded form of the calculation for clarity
@@ -299,16 +306,9 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
           const BoutReal v_th =
               0.25 * sqrt(8 * tnsheath / (PI * AA)); // Stangeby p.69 eqns. 2.21, 2.24
 
-          // Approach adapted from D. Power thesis 2023
-          const BoutReal T_FC = thermal_refl_temperature; // Franck-Condon temp
-
           // Outgoing neutral heat flux [W/m^2]
-          // This is rearranged from Power for clarity - note definition of v_th.
-          BoutReal q = 2 * nnsheath * tnsheath * v_th // Incident energy
-                       - (pfr_energy_refl_factor * pfr_fast_refl_fraction) * 2 * nnsheath
-                             * tnsheath * v_th // Fast reflected energy
-                       - (1 - pfr_fast_refl_fraction) * T_FC * nnsheath
-                             * v_th; // Thermal reflected energy
+          BoutReal q = coolingHeatFlux(nnsheath, tnsheath, v_th, pfr_fast_refl_fraction,
+                                       pfr_energy_refl_factor, pfr_table);
 
           // Multiply by radial cell area to get power
           // Expanded form of the calculation for clarity
@@ -353,6 +353,30 @@ void NeutralBoundary::transform_impl(GuardedOptions& state) {
   // Set energy source (negative in cell next to sheath)
   // Note: energy_source includes any sources previously set in other components
   set(species["energy_source"], fromFieldAligned(energy_source));
+}
+
+BoutReal NeutralBoundary::coolingHeatFlux(BoutReal nn, BoutReal tn, BoutReal v_th,
+                                          BoutReal fast_refl_fraction,
+                                          BoutReal energy_refl_factor,
+                                          const ReflectionTable& table) const {
+  // Approach adapted from D. Power thesis 2023
+  const BoutReal T_FC = thermal_refl_temperature; // Franck-Condon temp
+
+  if (table.empty()) {
+    // This is rearranged from Power for clarity - note definition of v_th.
+    // Uses standard Stangeby 1D static Maxwellian particle/heat fluxes for fast terms
+    // and simply Q = T * particle flux for the monoenergetic thermal reflected
+    // population.
+    return 2 * nn * tn * v_th // Incident energy
+           - (energy_refl_factor * fast_refl_fraction) * 2 * nn * tn * v_th // Fast
+           - (1 - fast_refl_fraction) * T_FC * nn * v_th; // Thermal reflected energy
+  }
+
+  // Fast reflected fraction and their energy per incident neutral (over T),
+  // averaged over a Maxwellian at rest (no sheath, no flow along the wall)
+  const auto fast = table.lookup(tn * Tnorm, 0.0, 0.0);
+  return (2 - fast.energy) * nn * tn * v_th        // Incident minus fast reflected energy
+         - (1 - fast.fraction) * T_FC * nn * v_th; // Thermal reflected energy
 }
 
 void NeutralBoundary::outputVars(Options& state) {

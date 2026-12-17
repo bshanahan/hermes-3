@@ -657,6 +657,30 @@ reflection by default so that it is compatible with a model of any dimensionalit
 
    thermal_refl_temperature = 3.0  # Franck-Condon temperature [eV]
 
+Instead of the constants, the fast reflection can be taken from TRIM data
+(see :ref:`sec-reflection_table`). With a table, :math:`R_f` and
+:math:`\alpha_n` are replaced by the averages over the neutrals that reach the wall
+(a Maxwellian at rest at the temperature of the neutrals at the wall):
+
+.. math::
+   \begin{aligned}
+   Q_{cool} &= (2 - R_E) n_{n} T_{n} v_{th}^{x} - (1 - R_N) T_{FC} n_{n} v_{th}^{x}
+   \end{aligned}
+
+which is the formula above with :math:`R_N = R_f` and :math:`R_E = 2 R_f \alpha_n`.
+The option ``reflection_table`` sets the table for all walls; ``target_reflection_table``,
+``sol_reflection_table`` and ``pfr_reflection_table`` set it for one kind of wall.
+A wall with a table cannot also have the constants set. Paths are relative to the
+directory in which Hermes-3 is run.
+
+.. code-block:: ini
+
+   [d]
+   type = ... , neutral_boundary
+
+   reflection_table = D_on_C_reflection.dat  # All walls
+   # target_reflection_table = D_on_W_reflection.dat  # A different target material
+
 .. doxygenstruct:: NeutralBoundary
    :members:
 

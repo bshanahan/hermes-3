@@ -19,6 +19,8 @@ using namespace bout::globals;
 #include <bout/constants.hxx>
 
 #include <cmath>
+#include <fstream>
+#include <string>
 #include <vector>
 
 // Reuse the "standard" fixture for FakeMesh
@@ -117,6 +119,78 @@ void checkThermalReflTemperature(Wall wall) {
     }
   }
 }
+
+/// Write a reflection table with two temperatures (1 and 100 eV), one
+/// sheath drop and one Mach number, and return its path
+std::string writeTable(const std::string& name, BoutReal rn_1eV, BoutReal rn_100eV,
+                       BoutReal re_1eV, BoutReal re_100eV) {
+  const std::string path =
+      ::testing::TempDir() + "hermes_neutral_boundary_" + name + ".dat";
+  std::ofstream file(path);
+  file << "# test table\n2 1 1\n1 100\n0\n0\n"
+       << rn_1eV << " " << rn_100eV << "\n"
+       << re_1eV << " " << re_100eV << "\n";
+  return path;
+}
+
+std::string wallName(Wall wall) {
+  switch (wall) {
+  case Wall::target:
+    return "target";
+  case Wall::sol:
+    return "sol";
+  case Wall::pfr:
+    return "pfr";
+  }
+  return "";
+}
+
+/// Options applying neutral_boundary only to the given wall
+Options wallOptions(Wall wall, BoutReal Tnorm) {
+  Options options;
+  options["units"]["eV"] = Tnorm;
+  auto& d = options["d"];
+  if (wall != Wall::target) {
+    d["neutral_boundary_lower_y"] = false;
+    d["neutral_boundary_upper_y"] = false;
+    d[std::string("neutral_boundary_") + wallName(wall)] = true;
+  }
+  return options;
+}
+
+/// A table with the same values at every temperature gives the same
+/// energy source as the constants it stands for: R_N is the fast
+/// reflection fraction and R_E = 2 * energy factor * fraction
+void checkUniformTable(Wall wall, bool table_for_all_walls) {
+  constexpr BoutReal Tnorm = 3.0;
+  constexpr BoutReal Nn = 0.7;
+  constexpr BoutReal Tn = 1.3;
+  constexpr BoutReal fraction = 0.6;
+  constexpr BoutReal factor = 0.7;
+  const std::string name = wallName(wall);
+
+  Options constants = wallOptions(wall, Tnorm);
+  constants["d"][name + "_fast_refl_fraction"] = fraction;
+  constants["d"][name + "_energy_refl_factor"] = factor;
+  const Field3D source_constants = neutralBoundaryEnergySource(constants, Nn, Tn);
+
+  Options table = wallOptions(wall, Tnorm);
+  const std::string path =
+      writeTable(name, fraction, fraction, 2 * factor * fraction, 2 * factor * fraction);
+  table["d"][table_for_all_walls ? std::string("reflection_table")
+                                 : name + "_reflection_table"] = path;
+  const Field3D source_table = neutralBoundaryEnergySource(table, Nn, Tn);
+
+  const auto cells = wallCells(source_table, wall);
+  ASSERT_FALSE(cells.empty());
+  for (const auto& i : cells) {
+    EXPECT_LT(source_constants[i], 0.0);
+  }
+  for (const auto& i : source_table.getRegion("RGN_NOBNDRY")) {
+    EXPECT_NEAR(source_table[i], source_constants[i],
+                1e-12 * std::abs(source_constants[i]));
+  }
+}
 } // namespace
 
 // Without the option, thermally reflected neutrals have the Franck-Condon
@@ -169,4 +243,63 @@ TEST_F(NeutralBoundaryTest, ThermalReflTemperaturePFR) {
   // The PFR boundary is only applied where Y is not periodic
   static_cast<FakeMesh*>(mesh)->ix_separatrix = 0;
   checkThermalReflTemperature(Wall::pfr);
+}
+
+TEST_F(NeutralBoundaryTest, UniformTableTarget) {
+  checkUniformTable(Wall::target, false);
+  checkUniformTable(Wall::target, true);
+}
+
+TEST_F(NeutralBoundaryTest, UniformTableSOL) {
+  checkUniformTable(Wall::sol, false);
+  checkUniformTable(Wall::sol, true);
+}
+
+TEST_F(NeutralBoundaryTest, UniformTablePFR) {
+  static_cast<FakeMesh*>(mesh)->ix_separatrix = 0;
+  checkUniformTable(Wall::pfr, false);
+  checkUniformTable(Wall::pfr, true);
+}
+
+// The table is read at the temperature of the neutrals at the wall [eV]
+TEST_F(NeutralBoundaryTest, TableAtWallTemperature) {
+  constexpr BoutReal Tnorm = 2.0; // eV
+  constexpr BoutReal Nn = 1.1;
+  constexpr BoutReal Tn = 5.0; // Normalised: 10 eV, half way from 1 to 100 eV in log T
+  constexpr BoutReal AA = 2.0;
+
+  Options options;
+  options["units"]["eV"] = Tnorm;
+  options["d"]["target_reflection_table"] = writeTable("temperature", 0.2, 0.6, 0.5, 1.0);
+  const Field3D source = neutralBoundaryEnergySource(options, Nn, Tn);
+
+  // R_N = 0.4 and R_E = 0.75 at 10 eV
+  const BoutReal v_th = 0.25 * std::sqrt(8 * Tn / (PI * AA));
+  const BoutReal T_FC = 3.0 / Tnorm;
+  const BoutReal q = (2 - 0.75) * Nn * Tn * v_th - (1 - 0.4) * T_FC * Nn * v_th;
+
+  const auto cells = wallCells(source, Wall::target);
+  ASSERT_FALSE(cells.empty());
+  for (const auto& i : cells) {
+    EXPECT_NEAR(source[i], -q, 1e-12 * std::abs(q));
+  }
+}
+
+// A wall with a table cannot also have the constants
+TEST_F(NeutralBoundaryTest, TableAndConstants) {
+  const std::string path = writeTable("conflict", 0.5, 0.5, 0.5, 0.5);
+  for (const std::string constant :
+       {"target_fast_refl_fraction", "target_energy_refl_factor"}) {
+    Options options;
+    options["units"]["eV"] = 1.0;
+    options["d"]["reflection_table"] = path;
+    options["d"][constant] = 0.5;
+    EXPECT_THROW(NeutralBoundary("d", options, nullptr), BoutException) << constant;
+  }
+  // Constants of a wall without a table are allowed
+  Options options;
+  options["units"]["eV"] = 1.0;
+  options["d"]["target_reflection_table"] = path;
+  options["d"]["sol_fast_refl_fraction"] = 0.5;
+  EXPECT_NO_THROW(NeutralBoundary("d", options, nullptr));
 }
