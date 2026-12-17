@@ -1,0 +1,6 @@
+electron  lnL NRL e-e        faces 1110  fitted coefficient: median 0.2109  16-84% 0.2077..0.2166
+electron  lnL B2 Braginskii  faces 1110  fitted coefficient: median 0.2018  16-84% 0.2005..0.2040
+electron  lnL 12             faces 1110  fitted coefficient: median 0.2146  16-84% 0.2024..0.2202
+viscosity lnL Wesson i-i     faces 1121  fitted coefficient: median 0.4753  16-84% 0.4512..0.5021
+viscosity lnL 12             faces 1121  fitted coefficient: median 0.5311  16-84% 0.4934..0.5450
+viscosity lnL B2 Braginskii  faces 1121  fitted coefficient: median 0.4993  16-84% 0.4974..0.5030

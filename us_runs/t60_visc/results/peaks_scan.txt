@@ -1,0 +1,7 @@
+                                                            outer-target Te [eV]        inner-target Te [eV]  outer-target q_par [MW/m2]       outer-target n [1e18]       inner-target n [1e18]
+alpha_e 0.1                                                      18.31 at  0.31 cm             19.86 at  0.31 cm              7.37 at  0.03 cm              6.92 at -0.12 cm              7.36 at  0.15 cm
+alpha_e 0.2                                                      20.18 at  0.23 cm             21.81 at  0.15 cm              7.27 at  0.03 cm              6.61 at -0.04 cm              6.06 at  0.09 cm
+alpha_e 0.3                                                      20.77 at  0.15 cm             22.48 at  0.15 cm              7.29 at  0.03 cm              7.41 at -0.04 cm              5.32 at  0.09 cm
+alpha_e 1.0                                                      20.21 at  0.15 cm             25.43 at  0.03 cm              9.85 at  0.03 cm              5.35 at  0.03 cm              4.37 at -0.21 cm
+tcvx21/solps_carli2026/calibration/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.38e+18 m^-3, Te 30.4 eV, Ti 37.1 eV
+SOLPS-ITER Model 1, forward                                      11.55 at  0.32 cm             15.18 at  0.17 cm              3.76 at  0.05 cm              7.58 at  0.05 cm              7.18 at  0.05 cm

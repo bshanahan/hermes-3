@@ -1,0 +1,36 @@
+t60_visc/vref_fwd, output -1: 3555 cells; below 1e17 m^-3: 1383 cells (38.9 % of cells, 57.65 % of the volume); below 1e16: 987; below 1e15: 714
+  e conduction (alpha 0.2): faces 3474, touched by the floor 1329; heat moved through all faces 3068.6 kW, through touched faces 2.742 kW (0.09 %)
+      limiter factor on touched faces: median 0.999 with floor 1e17, 0.986 with 1e16, 0.785 without floor
+      floor 1e16: face flows change by 0.416 kW in total (0.014 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.007 kW (sum of |change|)
+      floor none: face flows change by 0.420 kW in total (0.014 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.007 kW (sum of |change|)
+  d+ conduction (alpha 10): faces 3474, touched by the floor 1329; heat moved through all faces 1767.7 kW, through touched faces 1.649 kW (0.09 %)
+      limiter factor on touched faces: median 0.999 with floor 1e17, 0.991 with 1e16, 0.955 without floor
+      floor 1e16: face flows change by 0.037 kW in total (0.002 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.002 kW (sum of |change|)
+      floor none: face flows change by 0.044 kW in total (0.003 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.002 kW (sum of |change|)
+  d+ viscosity (alpha 0.666667): faces touched by the floor 1329; share of the viscous momentum flow through them 1.13 %
+      floor 1e16: face flows change by 0.463 % of the total
+      floor none: face flows change by 0.487 % of the total
+t60_visc/vref_rev, output -1: 3555 cells; below 1e17 m^-3: 1388 cells (39.0 % of cells, 52.57 % of the volume); below 1e16: 856; below 1e15: 637
+  e conduction (alpha 0.2): faces 3474, touched by the floor 1333; heat moved through all faces 3299.6 kW, through touched faces 2.697 kW (0.08 %)
+      limiter factor on touched faces: median 0.996 with floor 1e17, 0.973 with 1e16, 0.791 without floor
+      floor 1e16: face flows change by 0.408 kW in total (0.012 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.031 kW (sum of |change|)
+      floor none: face flows change by 0.413 kW in total (0.013 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.031 kW (sum of |change|)
+  d+ conduction (alpha 10): faces 3474, touched by the floor 1333; heat moved through all faces 2635.7 kW, through touched faces 0.943 kW (0.04 %)
+      limiter factor on touched faces: median 0.998 with floor 1e17, 0.99 with 1e16, 0.96 without floor
+      floor 1e16: face flows change by 0.021 kW in total (0.001 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.000 kW (sum of |change|)
+      floor none: face flows change by 0.032 kW in total (0.001 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.000 kW (sum of |change|)
+  d+ viscosity (alpha 0.666667): faces touched by the floor 1333; share of the viscous momentum flow through them 0.91 %
+      floor 1e16: face flows change by 0.397 % of the total
+      floor none: face flows change by 0.416 % of the total
+t60_visc/floor16_fwd, output -1: 3555 cells; below 1e17 m^-3: 1375 cells (38.7 % of cells, 57.21 % of the volume); below 1e16: 938; below 1e15: 493
+  e conduction (alpha 0.2): faces 3474, touched by the floor 1322; heat moved through all faces 3069.1 kW, through touched faces 2.741 kW (0.09 %)
+      limiter factor on touched faces: median 0.993 with floor 1e17, 0.949 with 1e16, 0.814 without floor
+      floor 1e16: face flows change by 0.529 kW in total (0.017 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.001 kW (sum of |change|)
+      floor none: face flows change by 0.535 kW in total (0.017 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.001 kW (sum of |change|)
+  d+ conduction (alpha 10): faces 3474, touched by the floor 1322; heat moved through all faces 1767.5 kW, through touched faces 1.561 kW (0.09 %)
+      limiter factor on touched faces: median 0.999 with floor 1e17, 0.993 with 1e16, 0.978 without floor
+      floor 1e16: face flows change by 0.042 kW in total (0.002 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.001 kW (sum of |change|)
+      floor none: face flows change by 0.044 kW in total (0.003 % of the heat moved); net conduction source of the cells >= 1e17 changes by 0.001 kW (sum of |change|)
+  d+ viscosity (alpha 0.666667): faces touched by the floor 1322; share of the viscous momentum flow through them 1.50 %
+      floor 1e16: face flows change by 0.826 % of the total
+      floor none: face flows change by 0.856 % of the total

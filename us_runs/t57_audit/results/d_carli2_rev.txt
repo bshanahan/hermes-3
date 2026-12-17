@@ -1,23 +1,23 @@
 tcvx21/solps_carli2026_more/reversed_field/Model_2 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.24e+18 m^-3, Te 39.0 eV, Ti 32.7 eV
 tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.37e+18 m^-3, Te 33.7 eV, Ti 35.3 eV
-                             SOLPS-ITER, Hermes-3, M the same, r SOLPS-ITER, Hermes-3, r
-FHRP density                        0.69        0.61        0.62        0.93        0.61
-FHRP electron_temp                  0.37        0.28        0.27        0.23        0.25
-FHRP jsat                           0.86        1.51        1.51        1.00        1.17
-TS density                          0.95        1.14        1.20        0.84        1.27
-TS electron_temp                    1.12        1.95        2.06        1.33        1.91
-LFS-LP density                      2.11        2.42        2.42        4.12        1.71
-LFS-LP electron_temp                1.49        2.85        2.95        0.76        1.46
-LFS-LP jsat                         3.13        2.56        2.65        3.75        2.18
-LFS-IR q_parallel                   4.00        4.81        4.82        1.90        5.56
-HFS-LP density                      1.12        1.99        2.05        1.17        1.61
-HFS-LP electron_temp                2.66        5.19        5.34        1.05        2.04
-HFS-LP jsat                         1.47        2.92        2.96        1.18        2.52
-FHRP potential                      1.12        1.50        1.50        1.24        1.16
-FHRP mach_number                    3.83        5.04        5.14        3.49        4.53
-LFS-LP potential                    2.61        2.72        2.78        2.92        1.84
-HFS-LP potential                    2.69        2.23        2.52        2.95        2.01
-LFS-LP current                      1.88        2.72        2.72        3.14        2.55
-HFS-LP current                      2.36        3.54        3.60        2.84        3.59
-mean of 12 profiles                 1.66        2.35        2.40        1.52        1.86
-mean of 6 drift observables         2.42        2.96        3.04        2.76        2.61
+                             SOLPS-ITER, Hermes-3, M the same, r SOLPS-ITER, Hermes-3, u Hermes-3, r
+FHRP density                        0.69        0.61        0.62        0.93        0.61        0.62
+FHRP electron_temp                  0.37        0.28        0.27        0.23        0.25        0.25
+FHRP jsat                           0.86        1.51        1.51        1.00        1.17        1.13
+TS density                          0.95        1.14        1.20        0.84        1.27        1.29
+TS electron_temp                    1.12        1.95        2.06        1.33        1.91        2.00
+LFS-LP density                      2.11        2.42        2.42        4.12        1.71        1.66
+LFS-LP electron_temp                1.49        2.85        2.95        0.76        1.46        1.54
+LFS-LP jsat                         3.13        2.56        2.65        3.75        2.18        2.10
+LFS-IR q_parallel                   4.00        4.81        4.82        1.90        5.56        5.66
+HFS-LP density                      1.12        1.99        2.05        1.17        1.61        1.64
+HFS-LP electron_temp                2.66        5.19        5.34        1.05        2.04        2.19
+HFS-LP jsat                         1.47        2.92        2.96        1.18        2.52        2.61
+FHRP potential                      1.12        1.50        1.50        1.24        1.16        1.14
+FHRP mach_number                    3.83        5.04        5.14        3.49        4.53        4.62
+LFS-LP potential                    2.61        2.72        2.78        2.92        1.84        1.82
+HFS-LP potential                    2.69        2.23        2.52        2.95        2.01        2.01
+LFS-LP current                      1.88        2.72        2.72        3.14        2.55        2.71
+HFS-LP current                      2.36        3.54        3.60        2.84        3.59        3.71
+mean of 12 profiles                 1.66        2.35        2.40        1.52        1.86        1.89
+mean of 6 drift observables         2.42        2.96        3.04        2.76        2.61        2.67

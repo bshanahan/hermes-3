@@ -1,0 +1,23 @@
+tcvx21/solps_carli2026/calibration/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.38e+18 m^-3, Te 30.4 eV, Ti 37.1 eV
+tcvx21/solps_carli2026/calibration/Model_1_kinetic (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.28e+18 m^-3, Te 33.6 eV, Ti 59.0 eV
+Hermes-3, reference                      mean d: forward 1.88, reversed 3.06
+Hermes-3, draft                          mean d: forward 1.97, reversed 3.94
+SOLPS-ITER, fluid neutrals               mean d: forward 1.67, reversed 4.78
+SOLPS-ITER, kinetic neutrals and carbon  mean d: forward 1.98, reversed 4.54
+SOLPS-ITER standard (Wang et al. 2024)   mean d: forward 2.36, reversed 2.47
+wrote figs_audit/fig_tcv_carli_forward
+tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.37e+18 m^-3, Te 33.7 eV, Ti 35.3 eV
+Hermes-3, reference                      mean d: forward 2.79, reversed 1.89
+Hermes-3, draft                          mean d: forward 2.34, reversed 1.63
+SOLPS-ITER                               mean d: forward 2.08, reversed 1.52
+SOLPS-ITER standard (Wang et al. 2024)   mean d: forward 2.36, reversed 2.47
+wrote figs_audit/fig_tcv_carli_reversed
+tcvx21/solps_carli2026/calibration/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.38e+18 m^-3, Te 30.4 eV, Ti 37.1 eV
+tcvx21/solps_carli2026/reversed_field/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 5.37e+18 m^-3, Te 33.7 eV, Ti 35.3 eV
+tcvx21/solps_carli2026/calibration/Model_1_kinetic (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.28e+18 m^-3, Te 33.6 eV, Ti 59.0 eV
+Hermes-3, forward                        FHRP/potential/forward 0.73 FHRP/potential/forward/common 0.77 FHRP/mach_number/forward 3.16 FHRP/mach_number/forward/common 3.16 LFS-LP/potential/forward 1.53 LFS-LP/potential/forward/common 1.39 HFS-LP/potential/forward 1.94 HFS-LP/potential/forward/common 2.04 LFS-LP/current/forward 2.98 LFS-LP/current/forward/common 3.22 HFS-LP/current/forward 3.81 HFS-LP/current/forward/common 3.93
+Hermes-3, reversed                       FHRP/potential/reversed 1.14 FHRP/potential/reversed/common 1.27 FHRP/mach_number/reversed 4.62 FHRP/mach_number/reversed/common 4.62 LFS-LP/potential/reversed 1.82 LFS-LP/potential/reversed/common 1.93 HFS-LP/potential/reversed 2.01 HFS-LP/potential/reversed/common 2.03 LFS-LP/current/reversed 2.71 LFS-LP/current/reversed/common 2.89 HFS-LP/current/reversed 3.71 HFS-LP/current/reversed/common 3.69
+SOLPS-ITER, forward                      FHRP/potential/forward 1.07 FHRP/potential/forward/common 1.07 FHRP/mach_number/forward 1.54 FHRP/mach_number/forward/common 1.54 LFS-LP/potential/forward 2.25 LFS-LP/potential/forward/common 2.25 HFS-LP/potential/forward 3.83 HFS-LP/potential/forward/common 3.83 LFS-LP/current/forward 2.56 LFS-LP/current/forward/common 2.56 HFS-LP/current/forward 7.02 HFS-LP/current/forward/common 7.02
+SOLPS-ITER, reversed                     FHRP/potential/reversed 1.24 FHRP/potential/reversed/common 1.24 FHRP/mach_number/reversed 3.49 FHRP/mach_number/reversed/common 3.49 LFS-LP/potential/reversed 2.92 LFS-LP/potential/reversed/common 2.92 HFS-LP/potential/reversed 2.95 HFS-LP/potential/reversed/common 2.95 LFS-LP/current/reversed 3.14 LFS-LP/current/reversed/common 3.14 HFS-LP/current/reversed 2.84 HFS-LP/current/reversed/common 2.84
+SOLPS-ITER, forward, kinetic             FHRP/potential/forward 1.04 FHRP/potential/forward/common 1.04 FHRP/mach_number/forward 2.75 FHRP/mach_number/forward/common 2.75 LFS-LP/potential/forward 2.74 LFS-LP/potential/forward/common 2.74 HFS-LP/potential/forward 4.39 HFS-LP/potential/forward/common 4.39 LFS-LP/current/forward 2.65 LFS-LP/current/forward/common 2.65 HFS-LP/current/forward 4.71 HFS-LP/current/forward/common 4.71
+wrote figs_audit/fig_tcv_carli_observables

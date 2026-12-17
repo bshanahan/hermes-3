@@ -1,0 +1,22 @@
+tcvx21/solps_carli2026/calibration/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.38e+18 m^-3, Te 30.4 eV, Ti 37.1 eV
+                             viscosity l reference o SOLPS-ITER,
+FHRP density                        0.96        0.97        0.86
+FHRP electron_temp                  0.31        0.31        0.41
+FHRP jsat                           1.34        1.45        1.09
+TS density                          0.94        0.93        1.19
+TS electron_temp                    1.76        1.73        1.64
+LFS-LP density                      1.91        1.95        4.20
+LFS-LP electron_temp                1.37        1.32        1.27
+LFS-LP jsat                         2.17        2.14        2.19
+LFS-IR q_parallel                   5.23        5.28        2.85
+HFS-LP density                      2.18        2.20        2.01
+HFS-LP electron_temp                3.16        3.12        1.27
+HFS-LP jsat                         1.28        1.31        1.01
+FHRP potential                      0.73        0.75        1.07
+FHRP mach_number                    3.16        3.24        1.54
+LFS-LP potential                    1.53        1.54        2.25
+HFS-LP potential                    1.94        2.07        3.83
+LFS-LP current                      2.98        2.92        2.56
+HFS-LP current                      3.81        3.81        7.02
+mean of 12 profiles                 1.88        1.89        1.67
+mean of 6 drift observables         2.36        2.39        3.05

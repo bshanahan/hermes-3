@@ -1,0 +1,22 @@
+tcvx21/solps_carli2026/calibration/Model_1 (SOLPS-ITER): 1440 cells | midplane cell nearest the separatrix (0.05 cm): n_e 6.38e+18 m^-3, Te 30.4 eV, Ti 37.1 eV
+                             alpha_e 0.1 alpha_e 0.2 alpha_e 0.3 alpha_e 1.0 SOLPS-ITER,
+FHRP density                        0.96        0.96        0.97        0.95        0.86
+FHRP electron_temp                  0.30        0.31        0.33        0.36        0.41
+FHRP jsat                           1.31        1.34        1.35        1.36        1.09
+TS density                          0.93        0.94        0.94        0.92        1.19
+TS electron_temp                    2.27        1.76        1.65        1.54        1.64
+LFS-LP density                      2.17        1.91        1.85        2.07        4.20
+LFS-LP electron_temp                1.34        1.37        1.34        1.29        1.27
+LFS-LP jsat                         2.26        2.17        2.15        2.43        2.19
+LFS-IR q_parallel                   5.13        5.23        5.26        5.64        2.85
+HFS-LP density                      2.54        2.18        2.20        2.47        2.01
+HFS-LP electron_temp                2.97        3.16        3.17        3.28        1.27
+HFS-LP jsat                         1.26        1.28        1.34        1.52        1.01
+FHRP potential                      0.68        0.73        0.75        0.73        1.07
+FHRP mach_number                    3.03        3.16        3.19        3.17        1.54
+LFS-LP potential                    1.81        1.53        1.51        1.64        2.25
+HFS-LP potential                    2.07        1.94        1.95        1.99        3.83
+LFS-LP current                      3.07        2.98        3.00        2.87        2.56
+HFS-LP current                      3.85        3.81        3.89        4.12        7.02
+mean of 12 profiles                 1.95        1.88        1.88        1.99        1.67
+mean of 6 drift observables         2.42        2.36        2.38        2.42        3.05
