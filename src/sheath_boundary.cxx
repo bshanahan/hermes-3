@@ -98,6 +98,7 @@ SheathBoundary::SheathBoundary(std::string name, Options& alloptions, Solver*)
                                readIfSet("species:e:{e_whole_domain}"),
                                writeBoundaryFinal("species:e:{e_boundary}"),
                                readWrite("species:e:energy_source"),
+                               writeFinal("species:e:sheath_potential_drop"),
                                writeBoundaryFinalIfSet("species:e:{e_optional}"),
                                writeBoundaryReadInteriorIfSet("species:e:pressure"),
                                readIfSet("species:{ions}:adiabatic"),
@@ -571,6 +572,10 @@ void SheathBoundary::transform_impl(GuardedOptions& state) {
           ? toFieldAligned(getNonFinal<Field3D>(electrons["energy_source"]))
           : zeroFrom(Ne);
 
+  // Potential drop across the sheath, phi_sheath - phi_wall, in the guard cells.
+  // Used e.g. for the energy of ions reaching the wall.
+  Field3D sheath_drop = zeroFrom(Ne);
+
   if (lower_y) {
     for (RangeIterator r = mesh->iterateBndryLowerY(); !r.isDone(); r++) {
       for (int jz = 0; jz < mesh->LocalNz; jz++) {
@@ -598,6 +603,8 @@ void SheathBoundary::transform_impl(GuardedOptions& state) {
             floor_potential ? floor(0.5 * (phi[im] + phi[i]),
                                     phi_wall) // Electron saturation at phi = phi_wall
                             : 0.5 * (phi[im] + phi[i]);
+
+        sheath_drop[im] = phisheath - phi_wall;
 
         // Electron sheath heat transmission
         const BoutReal gamma_e = floor(
@@ -667,6 +674,8 @@ void SheathBoundary::transform_impl(GuardedOptions& state) {
                                     phi_wall) // Electron saturation at phi = phi_wall
                             : 0.5 * (phi[ip] + phi[i]);
 
+        sheath_drop[ip] = phisheath - phi_wall;
+
         // Electron sheath heat transmission
         const BoutReal gamma_e = floor(
             (2 / (1. - Ge)) + ((phisheath - phi_wall) / floor(tesheath, 1e-5)), 0.0);
@@ -713,6 +722,7 @@ void SheathBoundary::transform_impl(GuardedOptions& state) {
   setBoundary(electrons["density"], fromFieldAligned(Ne));
   setBoundary(electrons["temperature"], fromFieldAligned(Te));
   setBoundary(electrons["pressure"], fromFieldAligned(Pe));
+  set(electrons["sheath_potential_drop"], fromFieldAligned(sheath_drop));
 
   //////////////////////////////////////////////////////////////////
   // Iterate through all ions

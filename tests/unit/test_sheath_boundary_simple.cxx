@@ -237,3 +237,58 @@ TEST_F(SheathBoundarySimpleTest, CalculatePotential) {
     }
   }
 }
+
+// The potential drop across the sheath, phi_sheath - phi_wall, is given to
+// other components in the guard cells at both Y boundaries
+TEST_F(SheathBoundarySimpleTest, SheathPotentialDrop) {
+  const WithQuietOutput quiet{output_info};
+  const BoutReal phi_wall = 0.7;
+  Options options{{"test", {{"always_set_phi", true}, {"wall_potential", phi_wall}}}};
+  options["units"]["eV"] = 1.0; // Voltage normalisation
+
+  SheathBoundarySimple component("test", options, nullptr);
+  component.declareAllSpecies({"e", "h+"});
+
+  Field3D N = FieldFactory::get()->create3D("1 + y", &options, mesh);
+  BoutReal Te = 2.0;
+  BoutReal Ti = 3.0;
+  BoutReal Zi = 1.1;
+  const BoutReal si = 0.5;
+
+  Options state{{"species",
+                 {// Electrons
+                  {"e", {{"density", N}, {"temperature", Te}, {"velocity", 0.0}}},
+                  // Ion species
+                  {"h+",
+                   {{"density", si * N},
+                    {"temperature", Ti},
+                    {"AA", 1.0},
+                    {"charge", Zi},
+                    {"velocity", 0.0}}}}}};
+
+  component.transform(state);
+
+  ASSERT_TRUE(state["species"]["e"].isSet("sheath_potential_drop"));
+  const Field3D drop = state["species"]["e"]["sheath_potential_drop"];
+  const Field3D phi = state["fields"]["phi"];
+
+  // Golden answer of CalculatePotential, without the wall potential
+  const BoutReal drop_ref = 5.9177;
+
+  for (RangeIterator r = mesh->iterateBndryUpperY(); !r.isDone(); r++) {
+    for (int jz = 0; jz < mesh->LocalNz; jz++) {
+      EXPECT_NEAR(drop(r.ind, mesh->yend + 1, jz), drop_ref, 1e-3);
+      EXPECT_NEAR(drop(r.ind, mesh->yend + 1, jz), phi(r.ind, mesh->yend, jz) - phi_wall,
+                  1e-12);
+      EXPECT_EQ(drop(r.ind, mesh->yend, jz), 0.0);
+    }
+  }
+  for (RangeIterator r = mesh->iterateBndryLowerY(); !r.isDone(); r++) {
+    for (int jz = 0; jz < mesh->LocalNz; jz++) {
+      EXPECT_NEAR(drop(r.ind, mesh->ystart - 1, jz),
+                  phi(r.ind, mesh->ystart, jz) - phi_wall, 1e-12);
+      EXPECT_GT(drop(r.ind, mesh->ystart - 1, jz), 0.0);
+      EXPECT_EQ(drop(r.ind, mesh->ystart, jz), 0.0);
+    }
+  }
+}

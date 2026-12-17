@@ -218,6 +218,12 @@ disable this behaviour and fix the Bohm condition explicitly. This can be done b
 to ``true`` in the `evolve_pressure` component. Note that this has been observed to increase numerical oscillations near
 the boundary and is not recommended.
 
+Both `sheath_boundary_simple` and `sheath_boundary` give the potential drop across the
+sheath, :math:`\phi_{sheath} - \phi_{wall}` (normalised), to other components as
+``species:e:sheath_potential_drop``. It is a field that is zero except in the guard cells
+next to the Y boundaries. `recycling` uses it for the energy of the ions that reach the
+wall (see :ref:`sec-recycling`).
+
 .. _sheath_boundary:
 
 sheath_boundary
@@ -309,6 +315,8 @@ This setting is controlled in the input file using `bohm_smoothing`:
    [sheath_boundary]
    bohm_smoothing = 0.005
 
+Like `sheath_boundary_simple`, `sheath_boundary` gives the potential drop across the sheath
+to other components as ``species:e:sheath_potential_drop`` (in the guard cells).
 
 .. _sec-sheath_boundary_insulating:
 

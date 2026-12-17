@@ -58,6 +58,7 @@ SheathBoundarySimple::SheathBoundarySimple(std::string name, Options& alloptions
                                writeBoundaryFinal("species:e:{e_boundary}"),
                                readWrite("species:e:energy_source"),
                                readWrite("species:e:energy_flow_ylow"),
+                               writeFinal("species:e:sheath_potential_drop"),
                                writeBoundaryFinalIfSet("species:e:{e_optional}"),
                                writeBoundaryReadInteriorIfSet("species:e:pressure"),
                                readIfSet("species:{all_species}:charge"),
@@ -343,6 +344,10 @@ void SheathBoundarySimple::transform_impl(GuardedOptions& state) {
 
   hflux_e = zeroFrom(electron_energy_source); // sheath heat flux for diagnostics
 
+  // Potential drop across the sheath, phi_sheath - phi_wall, in the guard cells.
+  // Used e.g. for the energy of ions reaching the wall.
+  Field3D sheath_drop = zeroFrom(Ne);
+
   if (lower_y) {
     for (RangeIterator r = mesh->iterateBndryLowerY(); !r.isDone(); r++) {
       for (int jz = 0; jz < mesh->LocalNz; jz++) {
@@ -367,6 +372,7 @@ void SheathBoundarySimple::transform_impl(GuardedOptions& state) {
         const BoutReal phi_wall = wall_potential[i];
         const BoutReal phisheath = floor(
             0.5 * (phi[im] + phi[i]), phi_wall); // Electron saturation at phi = phi_wall
+        sheath_drop[im] = phisheath - phi_wall;
 
         // Electron velocity into sheath (< 0)
         // Equal to Bohm for single ions and no currents
@@ -434,6 +440,7 @@ void SheathBoundarySimple::transform_impl(GuardedOptions& state) {
         const BoutReal phi_wall = wall_potential[i];
         const BoutReal phisheath = floor(
             0.5 * (phi[ip] + phi[i]), phi_wall); // Electron saturation at phi = phi_wall
+        sheath_drop[ip] = phisheath - phi_wall;
 
         // Electron velocity into sheath (> 0)
         BoutReal vesheath = sqrt(tesheath / (TWOPI * Me)) * (1. - Ge)
@@ -489,6 +496,7 @@ void SheathBoundarySimple::transform_impl(GuardedOptions& state) {
   // Set energy source (negative in cell next to sheath)
   // Note: electron_energy_source includes any sources previously set in other components
   set(electrons["energy_source"], fromFieldAligned(electron_energy_source));
+  set(electrons["sheath_potential_drop"], fromFieldAligned(sheath_drop));
 
   // Add the total sheath power flux to the tracker of y power flows
   // WARNING: this is only the additional source and is missing advection
